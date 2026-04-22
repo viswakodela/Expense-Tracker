@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BD13FCEC2F97032D0005AAAE /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD13FCEB2F97032D0005AAAE /* MobileDesignSystem */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Expense Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -36,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD13FCEC2F97032D0005AAAE /* MobileDesignSystem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 			);
 			name = "Expense Tracker";
 			packageProductDependencies = (
+				BD13FCEB2F97032D0005AAAE /* MobileDesignSystem */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -107,6 +113,9 @@
 			);
 			mainGroup = BDD0B5CC2F956D6B007602B5;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BD13FCEA2F97032D0005AAAE /* XCLocalSwiftPackageReference "../MobileDesignSystem" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BDD0B5D62F956D6B007602B5 /* Products */;
 			projectDirPath = "";
@@ -366,6 +375,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BD13FCEA2F97032D0005AAAE /* XCLocalSwiftPackageReference "../MobileDesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../MobileDesignSystem;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BD13FCEB2F97032D0005AAAE /* MobileDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MobileDesignSystem;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = BDD0B5CD2F956D6B007602B5 /* Project object */;
 }
