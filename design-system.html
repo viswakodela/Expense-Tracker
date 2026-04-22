@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM TOKENS
+   Light mode = :root
+   Dark mode  = [data-theme="dark"]
+═══════════════════════════════════════════════ */
+
+:root {
+  /* ── Brand / Primary ── */
+  --color-primary:          #4B4BDE;
+  --color-primary-light:    #EEF0FF;   /* tinted bg for active states */
+  --color-primary-gradient: linear-gradient(135deg, #4B4BDE 0%, #7B7BF0 100%);
+  --color-primary-shadow:   rgba(75, 75, 222, 0.32);
+  --color-primary-shadow-lg:rgba(75, 75, 222, 0.42);
+
+  /* ── Semantic / Status ── */
+  --color-success:          #34C759;   /* on-track, positive, toggle-on */
+  --color-warning:          #FF9500;   /* Food category, caution states */
+  --color-danger:           #FF3B30;   /* destructive actions, over-budget */
+  --color-purple:           #AF52DE;   /* Notifications / misc category */
+
+  /* ── Category palette ── */
+  --cat-food-bg:            #FFF3E0;
+  --cat-food-icon:          #FF9500;
+  --cat-transport-bg:       #EEF2FF;
+  --cat-transport-icon:     #4B4BDE;
+  --cat-health-bg:          #FFE4E4;
+  --cat-health-icon:        #FF3B30;
+  --cat-entertainment-bg:   #F3E8FF;
+  --cat-entertainment-icon: #AF52DE;
+  --cat-housing-bg:         #E8F5E9;
+  --cat-housing-icon:       #34C759;
+  --cat-other-bg:           #F2F2F7;
+  --cat-other-icon:         #8E8E93;
+
+  /* ── Backgrounds ── */
+  --bg-app:                 #F2F2F7;   /* phone / screen background */
+  --bg-card:                #FFFFFF;   /* white cards, sheets, rows */
+  --bg-card-elevated:       #FFFFFF;   /* same in light; differs in dark */
+  --bg-surface:             #F2F2F7;   /* input fields, secondary fills */
+  --bg-surface-alt:         #E5E5EA;   /* icon bg, close buttons, toggles off */
+  --bg-hero:                #1C1C1E;   /* dark budget card on light bg */
+  --bg-primary-tint:        #F7F7FF;   /* budget mini bar container */
+  --bg-sheet-scrim:         #BCBCBC;   /* dimmed screen behind bottom sheet */
+
+  /* ── Text ── */
+  --text-primary:           #1C1C1E;   /* headings, body, amounts */
+  --text-secondary:         #8E8E93;   /* subtitles, labels, placeholders */
+  --text-tertiary:          #C7C7CC;   /* chevrons, very muted text */
+  --text-on-hero:           #FFFFFF;   /* text on dark budget card */
+  --text-on-hero-muted:     rgba(255, 255, 255, 0.55);
+  --text-on-hero-faint:     rgba(255, 255, 255, 0.45);
+  --text-on-hero-cents:     rgba(255, 255, 255, 0.60);
+  --text-link:              #4B4BDE;   /* "See all", active tabs */
+  --text-danger:            #FF3B30;
+
+  /* ── Borders & Dividers ── */
+  --border-card:            #F2F2F7;           /* row dividers inside cards */
+  --border-field:           rgba(60,60,67,0.10);
+  --border-tab-bar:         rgba(60,60,67,0.12);
+  --border-active:          #4B4BDE;
+
+  /* ── UI Components ── */
+  --tab-bar-bg:             rgba(249, 249, 249, 0.94);
+  --toggle-on:              #34C759;
+  --toggle-off:             #E5E5EA;
+  --toggle-thumb:           #FFFFFF;
+  --sheet-handle:           #D1D1D6;
+  --progress-track:         rgba(255, 255, 255, 0.15); /* on dark hero card */
+  --progress-fill:          #34C759;
+  --progress-fill-primary:  #4B4BDE;   /* profile mini bar */
+  --progress-track-light:   #E5E5EA;   /* on light background */
+
+  /* ── Shadows ── */
+  --shadow-phone:
+    0 0 0 1.5px #2a2a2a,
+    0 0 0 3px #1a1a1a,
+    0 40px 100px rgba(0,0,0,0.6);
+  --shadow-fab:             0 6px 20px rgba(75,75,222,0.42);
+  --shadow-btn-primary:     0 6px 20px rgba(75,75,222,0.32);
+  --shadow-btn-sm:          0 4px 14px rgba(75,75,222,0.40);
+  --shadow-toggle-thumb:    0 2px 6px rgba(0,0,0,0.20);
+}
+
+/* ─── DARK MODE OVERRIDES ─── */
+[data-theme="dark"] {
+  /* ── Brand stays the same in dark ── */
+  --color-primary:          #6E6EF0;   /* slightly lighter for dark bg contrast */
+  --color-primary-light:    #1E1E3A;
+  --color-primary-shadow:   rgba(110, 110, 240, 0.30);
+  --color-primary-shadow-lg:rgba(110, 110, 240, 0.40);
+
+  /* ── Semantic stays recognizable ── */
+  --color-success:          #30D158;
+  --color-warning:          #FF9F0A;
+  --color-danger:           #FF453A;
+  --color-purple:           #BF5AF2;
+
+  /* ── Category palette — lighter tints for dark surfaces ── */
+  --cat-food-bg:            #2C2200;
+  --cat-food-icon:          #FF9F0A;
+  --cat-transport-bg:       #1A1A3A;
+  --cat-transport-icon:     #6E6EF0;
+  --cat-health-bg:          #2C0F0F;
+  --cat-health-icon:        #FF453A;
+  --cat-entertainment-bg:   #22103A;
+  --cat-entertainment-icon: #BF5AF2;
+  --cat-housing-bg:         #0F2415;
+  --cat-housing-icon:       #30D158;
+  --cat-other-bg:           #2C2C2E;
+  --cat-other-icon:         #636366;
+
+  /* ── Backgrounds ── */
+  --bg-app:                 #000000;
+  --bg-card:                #1C1C1E;
+  --bg-card-elevated:       #2C2C2E;
+  --bg-surface:             #2C2C2E;
+  --bg-surface-alt:         #3A3A3C;
+  --bg-hero:                #2C2C2E;   /* hero card on dark bg lifts slightly */
+  --bg-primary-tint:        #1A1A2E;
+  --bg-sheet-scrim:         #1C1C1E;
+
+  /* ── Text ── */
+  --text-primary:           #FFFFFF;
+  --text-secondary:         #8E8E93;   /* same — already neutral */
+  --text-tertiary:          #48484A;
+  --text-on-hero:           #FFFFFF;
+  --text-on-hero-muted:     rgba(255, 255, 255, 0.55);
+  --text-on-hero-faint:     rgba(255, 255, 255, 0.35);
+  --text-on-hero-cents:     rgba(255, 255, 255, 0.50);
+  --text-link:              #6E6EF0;
+  --text-danger:            #FF453A;
+
+  /* ── Borders & Dividers ── */
+  --border-card:            #2C2C2E;
+  --border-field:           rgba(255,255,255,0.08);
+  --border-tab-bar:         rgba(255,255,255,0.10);
+  --border-active:          #6E6EF0;
+
+  /* ── UI Components ── */
+  --tab-bar-bg:             rgba(28, 28, 30, 0.94);
+  --toggle-on:              #30D158;
+  --toggle-off:             #3A3A3C;
+  --toggle-thumb:           #FFFFFF;
+  --sheet-handle:           #3A3A3C;
+  --progress-track:         rgba(255, 255, 255, 0.12);
+  --progress-fill:          #30D158;
+  --progress-fill-primary:  #6E6EF0;
+  --progress-track-light:   #3A3A3C;
+
+  /* ── Shadows (softer on dark) ── */
+  --shadow-fab:             0 6px 20px rgba(0,0,0,0.50);
+  --shadow-btn-primary:     0 6px 20px rgba(110,110,240,0.30);
+  --shadow-btn-sm:          0 4px 14px rgba(110,110,240,0.30);
+}
+
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY SCALE
+═══════════════════════════════════════════════ */
+:root {
+  --font-family:        'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:          'JetBrains Mono', monospace;
+
+  /* Size scale */
+  --text-xs:    10px;   /* tab labels */
+  --text-sm:    12px;   /* sub-labels, hints, section headers */
+  --text-base:  13px;   /* body small, transaction subtitles */
+  --text-md:    14px;   /* page month, field text, sheet subtitle */
+  --text-lg:    15px;   /* transaction names, settings rows, buttons sm */
+  --text-xl:    17px;   /* section titles, primary button */
+  --text-2xl:   18px;   /* avatar name */
+  --text-3xl:   24px;   /* sheet title, stat values */
+  --text-4xl:   30px;   /* page title */
+  --text-5xl:   42px;   /* budget amount on hero card */
+  --text-6xl:   44px;   /* amount input in sheet */
+
+  /* Weight scale */
+  --weight-regular:   400;
+  --weight-medium:    500;
+  --weight-semibold:  600;
+  --weight-bold:      700;
+  --weight-extrabold: 800;
+
+  /* Letter spacing */
+  --tracking-tight-xs:  -0.2px;
+  --tracking-tight-sm:  -0.3px;
+  --tracking-tight-md:  -0.4px;
+  --tracking-tight-lg:  -0.6px;
+  --tracking-tight-xl:  -0.8px;
+  --tracking-tight-2xl: -1.5px;
+  --tracking-wide:       0.5px;
+  --tracking-wider:      0.6px;
+}
+
+
+/* ═══════════════════════════════════════════════
+   BORDER RADIUS SCALE
+═══════════════════════════════════════════════ */
+:root {
+  --radius-xs:   8px;    /* settings row icons, small chips */
+  --radius-sm:   12px;   /* preset buttons, small cards */
+  --radius-md:   14px;   /* detail field groups, rollover row */
+  --radius-lg:   16px;   /* stat cards, transaction cards, buttons */
+  --radius-xl:   20px;   /* budget card, avatar card */
+  --radius-2xl:  22px;   /* bottom sheet top corners */
+  --radius-full: 9999px; /* pills, tabs, FAB, avatar, toggles */
+  --radius-phone: 52px;  /* phone shell */
+}
+
+
+/* ═══════════════════════════════════════════════
+   SPACING SCALE
+═══════════════════════════════════════════════ */
+:root {
+  --space-1:   2px;
+  --space-2:   4px;
+  --space-3:   6px;
+  --space-4:   8px;
+  --space-5:   10px;
+  --space-6:   12px;
+  --space-7:   14px;
+  --space-8:   16px;
+  --space-9:   20px;
+  --space-10:  24px;
+  --space-11:  28px;
+  --space-12:  32px;
+  --space-14:  40px;
+  --space-16:  48px;
+}
+
+
+/* ══════════════════════════════════
+   PAGE CHROME
+══════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-family);
+  background: #0A0A0F;
+  color: #E8E8F0;
+  min-height: 100vh;
+  padding: 48px 40px 80px;
+}
+
+/* Theme toggle */
+.theme-toggle-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 56px;
+}
+.ds-wordmark {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  flex: 1;
+}
+.theme-label {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  font-weight: 500;
+}
+.toggle-switch {
+  width: 48px; height: 26px;
+  background: #4B4BDE;
+  border-radius: 13px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-switch.off { background: #3A3A3C; }
+.toggle-switch-thumb {
+  width: 22px; height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px; right: 2px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.toggle-switch.off .toggle-switch-thumb { transform: translateX(-22px); }
+
+/* Section heading */
+.ds-section {
+  margin-bottom: 48px;
+}
+.ds-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Token label */
+.token-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.token-value {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(255,255,255,0.2);
+  margin-top: 2px;
+}
+
+/* ══════════════════════════════════
+   COLOR SWATCHES
+══════════════════════════════════ */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 14px;
+}
+.swatch-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 28px 0 12px;
+}
+.swatch-group-title:first-child { margin-top: 0; }
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+}
+.swatch-color {
+  width: 100%;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+}
+.swatch-color.has-gradient {
+  background: var(--color-primary-gradient);
+}
+
+/* ══════════════════════════════════
+   TYPOGRAPHY SPECIMENS
+══════════════════════════════════ */
+.type-specimen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.type-row {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.type-row:last-child { border-bottom: none; }
+.type-meta {
+  width: 200px;
+  flex-shrink: 0;
+}
+.type-role {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+}
+.type-spec {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(255,255,255,0.18);
+  margin-top: 3px;
+}
+.type-sample { color: #fff; flex: 1; }
+
+/* ══════════════════════════════════
+   RADIUS SCALE
+══════════════════════════════════ */
+.radius-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.radius-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.radius-box {
+  background: rgba(75,75,222,0.18);
+  border: 1.5px solid rgba(75,75,222,0.4);
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ══════════════════════════════════
+   COMPONENT TOKENS TABLE
+══════════════════════════════════ */
+.token-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.token-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+  padding: 0 16px 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.token-table td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+.token-table tr:last-child td { border-bottom: none; }
+.td-token { font-family: var(--font-mono); font-size: 12px; color: #8E8EF5; }
+.td-desc { font-size: 13px; color: rgba(255,255,255,0.5); }
+.td-light { font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,0.35); }
+.td-dark  { font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,0.35); }
+.color-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ══════════════════════════════════
+   LIVE PREVIEW PANEL
+══════════════════════════════════ */
+.preview-panel {
+  background: var(--bg-app);
+  border-radius: 20px;
+  padding: 24px 20px;
+  max-width: 360px;
+}
+
+/* Budget card */
+.preview-budget-card {
+  background: var(--bg-hero);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.preview-budget-label {
+  font-size: var(--text-md);
+  color: var(--text-on-hero-muted);
+  font-weight: var(--weight-regular);
+  margin-bottom: 6px;
+}
+.preview-budget-amount {
+  font-size: var(--text-5xl);
+  font-weight: var(--weight-extrabold);
+  color: var(--text-on-hero);
+  letter-spacing: var(--tracking-tight-2xl);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.preview-budget-amount sup {
+  font-size: 22px;
+  font-weight: var(--weight-bold);
+  vertical-align: top;
+  margin-top: 6px;
+  display: inline-block;
+}
+.preview-budget-amount .cents {
+  font-size: 22px;
+  font-weight: var(--weight-medium);
+  color: var(--text-on-hero-cents);
+}
+.preview-progress-wrap {
+  height: 6px;
+  background: var(--progress-track);
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.preview-progress-fill {
+  height: 100%;
+  width: 71%;
+  background: var(--progress-fill);
+  border-radius: 3px;
+}
+.preview-budget-footer {
+  display: flex;
+  justify-content: space-between;
+}
+.preview-budget-footer-left {
+  font-size: var(--text-base);
+  color: var(--text-on-hero-faint);
+}
+.preview-budget-pct {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-success);
+}
+
+/* Stat cards */
+.preview-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.preview-stat-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+.preview-stat-label {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.preview-stat-value {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-extrabold);
+  color: var(--text-primary);
+  letter-spacing: var(--tracking-tight-xl);
+  margin-bottom: 2px;
+}
+.preview-stat-sub {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-success);
+}
+.preview-stat-sub.neutral {
+  color: var(--text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+/* Txn rows */
+.preview-txn-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.preview-txn-row {
+  display: flex;
+  align-items: center;
+  padding: 13px 16px;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-card);
+}
+.preview-txn-row:last-child { border-bottom: none; }
+.preview-txn-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.preview-txn-info { flex: 1; }
+.preview-txn-name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  letter-spacing: var(--tracking-tight-xs);
+}
+.preview-txn-sub {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+.preview-txn-amount {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  letter-spacing: var(--tracking-tight-sm);
+}
+
+/* Primary button */
+.preview-btn {
+  margin-top: 16px;
+  width: 100%;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  font-family: var(--font-family);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight-xs);
+  cursor: pointer;
+  box-shadow: var(--shadow-btn-primary);
+}
+
+/* Category chips */
+.preview-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+.preview-cat-chip {
+  background: var(--bg-surface);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+.preview-cat-chip.active {
+  background: var(--cat-food-bg);
+  border-color: var(--cat-food-icon);
+  color: var(--cat-food-icon);
+}
+
+/* Settings row */
+.preview-settings-group {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-top: 14px;
+}
+.preview-settings-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-card);
+}
+.preview-settings-row:last-child { border-bottom: none; }
+.preview-settings-icon {
+  width: 30px; height: 30px;
+  background: var(--color-primary-light);
+  border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.preview-settings-label {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
+  flex: 1;
+}
+.preview-settings-value {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+/* Toggle demo */
+.preview-toggle {
+  width: 51px; height: 31px;
+  background: var(--toggle-on);
+  border-radius: var(--radius-full);
+  position: relative;
+  flex-shrink: 0;
+}
+.preview-toggle-thumb {
+  width: 27px; height: 27px;
+  background: var(--toggle-thumb);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px; right: 2px;
+  box-shadow: var(--shadow-toggle-thumb);
+}
+
+</style>
+</head>
+<body>
+
+<div class="theme-toggle-bar">
+  <span class="ds-wordmark">Expense Tracker · Design System v1.0</span>
+  <span class="theme-label">Light</span>
+  <div class="toggle-switch off" id="themeSwitch" onclick="toggleTheme()">
+    <div class="toggle-switch-thumb"></div>
+  </div>
+  <span class="theme-label">Dark</span>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     1. COLOR TOKENS
+═══════════════════════════════════ -->
+<div class="ds-section">
+  <div class="ds-section-title">01 · Color Tokens</div>
+
+  <!-- Brand -->
+  <div class="swatch-group-title">Brand / Primary</div>
+  <div class="swatch-grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#4B4BDE;"></div>
+      <div class="token-name">--color-primary</div>
+      <div class="token-value">Light #4B4BDE · Dark #6E6EF0</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#EEF0FF;"></div>
+      <div class="token-name">--color-primary-light</div>
+      <div class="token-value">Light #EEF0FF · Dark #1E1E3A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color has-gradient"></div>
+      <div class="token-name">--color-primary-gradient</div>
+      <div class="token-value">#4B4BDE → #7B7BF0</div>
+    </div>
+  </div>
+
+  <!-- Semantic -->
+  <div class="swatch-group-title">Semantic / Status</div>
+  <div class="swatch-grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#34C759;"></div>
+      <div class="token-name">--color-success</div>
+      <div class="token-value">Light #34C759 · Dark #30D158</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FF9500;"></div>
+      <div class="token-name">--color-warning</div>
+      <div class="token-value">Light #FF9500 · Dark #FF9F0A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FF3B30;"></div>
+      <div class="token-name">--color-danger</div>
+      <div class="token-value">Light #FF3B30 · Dark #FF453A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#AF52DE;"></div>
+      <div class="token-name">--color-purple</div>
+      <div class="token-value">Light #AF52DE · Dark #BF5AF2</div>
+    </div>
+  </div>
+
+  <!-- Backgrounds -->
+  <div class="swatch-group-title">Backgrounds</div>
+  <div class="swatch-grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#F2F2F7; border-color:rgba(0,0,0,0.08);"></div>
+      <div class="token-name">--bg-app</div>
+      <div class="token-value">Light #F2F2F7 · Dark #000000</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FFFFFF; border-color:rgba(0,0,0,0.08);"></div>
+      <div class="token-name">--bg-card</div>
+      <div class="token-value">Light #FFFFFF · Dark #1C1C1E</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#F2F2F7; border-color:rgba(0,0,0,0.08);"></div>
+      <div class="token-name">--bg-surface</div>
+      <div class="token-value">Light #F2F2F7 · Dark #2C2C2E</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#E5E5EA; border-color:rgba(0,0,0,0.08);"></div>
+      <div class="token-name">--bg-surface-alt</div>
+      <div class="token-value">Light #E5E5EA · Dark #3A3A3C</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#1C1C1E;"></div>
+      <div class="token-name">--bg-hero</div>
+      <div class="token-value">Light #1C1C1E · Dark #2C2C2E</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#F7F7FF; border-color:rgba(0,0,0,0.08);"></div>
+      <div class="token-name">--bg-primary-tint</div>
+      <div class="token-value">Light #F7F7FF · Dark #1A1A2E</div>
+    </div>
+  </div>
+
+  <!-- Text -->
+  <div class="swatch-group-title">Text</div>
+  <div class="swatch-grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#1C1C1E;"></div>
+      <div class="token-name">--text-primary</div>
+      <div class="token-value">Light #1C1C1E · Dark #FFFFFF</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#8E8E93;"></div>
+      <div class="token-name">--text-secondary</div>
+      <div class="token-value">#8E8E93 (both modes)</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#C7C7CC;"></div>
+      <div class="token-name">--text-tertiary</div>
+      <div class="token-value">Light #C7C7CC · Dark #48484A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#4B4BDE;"></div>
+      <div class="token-name">--text-link</div>
+      <div class="token-value">Light #4B4BDE · Dark #6E6EF0</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FF3B30;"></div>
+      <div class="token-name">--text-danger</div>
+      <div class="token-value">Light #FF3B30 · Dark #FF453A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FFFFFF; border-color:rgba(0,0,0,0.08);"></div>
+      <div class="token-name">--text-on-hero</div>
+      <div class="token-value">#FFFFFF (both modes)</div>
+    </div>
+  </div>
+
+  <!-- Category palette -->
+  <div class="swatch-group-title">Category Palette</div>
+  <div class="swatch-grid">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FFF3E0; border-color:rgba(0,0,0,0.06);"></div>
+      <div class="token-name">--cat-food-bg</div>
+      <div class="token-value">Light #FFF3E0 · Dark #2C2200</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FF9500;"></div>
+      <div class="token-name">--cat-food-icon</div>
+      <div class="token-value">Light #FF9500 · Dark #FF9F0A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#EEF2FF; border-color:rgba(0,0,0,0.06);"></div>
+      <div class="token-name">--cat-transport-bg</div>
+      <div class="token-value">Light #EEF2FF · Dark #1A1A3A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#4B4BDE;"></div>
+      <div class="token-name">--cat-transport-icon</div>
+      <div class="token-value">Light #4B4BDE · Dark #6E6EF0</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FFE4E4; border-color:rgba(0,0,0,0.06);"></div>
+      <div class="token-name">--cat-health-bg</div>
+      <div class="token-value">Light #FFE4E4 · Dark #2C0F0F</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#FF3B30;"></div>
+      <div class="token-name">--cat-health-icon</div>
+      <div class="token-value">Light #FF3B30 · Dark #FF453A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#F3E8FF; border-color:rgba(0,0,0,0.06);"></div>
+      <div class="token-name">--cat-entertainment-bg</div>
+      <div class="token-value">Light #F3E8FF · Dark #22103A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#AF52DE;"></div>
+      <div class="token-name">--cat-entertainment-icon</div>
+      <div class="token-value">Light #AF52DE · Dark #BF5AF2</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#E8F5E9; border-color:rgba(0,0,0,0.06);"></div>
+      <div class="token-name">--cat-housing-bg</div>
+      <div class="token-value">Light #E8F5E9 · Dark #0F2415</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#34C759;"></div>
+      <div class="token-name">--cat-housing-icon</div>
+      <div class="token-value">Light #34C759 · Dark #30D158</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     2. TYPOGRAPHY SCALE
+═══════════════════════════════════ -->
+<div class="ds-section">
+  <div class="ds-section-title">02 · Typography Scale</div>
+  <div class="type-specimen-list">
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Budget Amount</div>
+        <div class="type-spec">42px · 800 · -1.5px</div>
+      </div>
+      <div class="type-sample" style="font-size:42px;font-weight:800;letter-spacing:-1.5px;line-height:1;">$2,148</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Input Amount</div>
+        <div class="type-spec">44px · 800 · -1.5px</div>
+      </div>
+      <div class="type-sample" style="font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;">$3,000</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Page Title</div>
+        <div class="type-spec">30px · 800 · -0.8px</div>
+      </div>
+      <div class="type-sample" style="font-size:30px;font-weight:800;letter-spacing:-0.8px;">My Expenses</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Sheet Title</div>
+        <div class="type-spec">24px · 800 · -0.6px</div>
+      </div>
+      <div class="type-sample" style="font-size:24px;font-weight:800;letter-spacing:-0.6px;">Add expense</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Stat Value</div>
+        <div class="type-spec">24px · 800 · -0.8px</div>
+      </div>
+      <div class="type-sample" style="font-size:24px;font-weight:800;letter-spacing:-0.8px;">$851</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Avatar Name</div>
+        <div class="type-spec">18px · 700 · -0.4px</div>
+      </div>
+      <div class="type-sample" style="font-size:18px;font-weight:700;letter-spacing:-0.4px;">Jordan Davis</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Section Title</div>
+        <div class="type-spec">17px · 700 · -0.3px</div>
+      </div>
+      <div class="type-sample" style="font-size:17px;font-weight:700;letter-spacing:-0.3px;">Recent transactions</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Primary Button</div>
+        <div class="type-spec">17px · 700 · -0.2px</div>
+      </div>
+      <div class="type-sample" style="font-size:17px;font-weight:700;letter-spacing:-0.2px;">Save expense</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Transaction Name / Row Label</div>
+        <div class="type-spec">15px · 600 · -0.2px</div>
+      </div>
+      <div class="type-sample" style="font-size:15px;font-weight:600;letter-spacing:-0.2px;">Whole Foods</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Settings Row / Body</div>
+        <div class="type-spec">15px · 500 · default</div>
+      </div>
+      <div class="type-sample" style="font-size:15px;font-weight:500;">Monthly Budget</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Page Month / Sheet Subtitle</div>
+        <div class="type-spec">14px · 400 · default</div>
+      </div>
+      <div class="type-sample" style="font-size:14px;font-weight:400;color:rgba(255,255,255,0.5);">April 2026</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Body Small / Stat Sub</div>
+        <div class="type-spec">13px · 400–600</div>
+      </div>
+      <div class="type-sample" style="font-size:13px;font-weight:400;color:#8E8E93;">On track · 13 days left</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Section Header / Hint</div>
+        <div class="type-spec">12px · 600 · 0.6px · UPPERCASE</div>
+      </div>
+      <div class="type-sample" style="font-size:12px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#8E8E93;">Category</div>
+    </div>
+
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-role">Tab Label</div>
+        <div class="type-spec">10px · 500 · default</div>
+      </div>
+      <div class="type-sample" style="font-size:10px;font-weight:500;color:#8E8E93;">Home</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     3. BORDER RADIUS SCALE
+═══════════════════════════════════ -->
+<div class="ds-section">
+  <div class="ds-section-title">03 · Border Radius Scale</div>
+  <div class="radius-row">
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:8px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-xs</div>
+      <div class="token-value" style="text-align:center;">8px</div>
+    </div>
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:12px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-sm</div>
+      <div class="token-value" style="text-align:center;">12px</div>
+    </div>
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:14px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-md</div>
+      <div class="token-value" style="text-align:center;">14px</div>
+    </div>
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:16px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-lg</div>
+      <div class="token-value" style="text-align:center;">16px</div>
+    </div>
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:20px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-xl</div>
+      <div class="token-value" style="text-align:center;">20px</div>
+    </div>
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:22px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-2xl</div>
+      <div class="token-value" style="text-align:center;">22px</div>
+    </div>
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:9999px; width:64px; height:32px;"></div>
+      <div class="token-name" style="text-align:center;">--radius-full</div>
+      <div class="token-value" style="text-align:center;">9999px</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     4. COMPONENT TOKENS TABLE
+═══════════════════════════════════ -->
+<div class="ds-section">
+  <div class="ds-section-title">04 · Component Token Reference</div>
+  <table class="token-table">
+    <thead>
+      <tr>
+        <th style="width:240px;">Token</th>
+        <th style="width:180px;">Light</th>
+        <th style="width:180px;">Dark</th>
+        <th>Usage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="td-token">--tab-bar-bg</td>
+        <td class="td-light"><span class="color-dot" style="background:rgba(249,249,249,0.94); border:1px solid #ccc;"></span>rgba(249,249,249,0.94)</td>
+        <td class="td-dark"><span class="color-dot" style="background:rgba(28,28,30,0.94);"></span>rgba(28,28,30,0.94)</td>
+        <td class="td-desc">Tab bar background with blur</td>
+      </tr>
+      <tr>
+        <td class="td-token">--border-tab-bar</td>
+        <td class="td-light"><span class="color-dot" style="background:rgba(60,60,67,0.12); border:1px solid #ccc;"></span>rgba(60,60,67,0.12)</td>
+        <td class="td-dark"><span class="color-dot" style="background:rgba(255,255,255,0.10);"></span>rgba(255,255,255,0.10)</td>
+        <td class="td-desc">Tab bar top border</td>
+      </tr>
+      <tr>
+        <td class="td-token">--border-card</td>
+        <td class="td-light"><span class="color-dot" style="background:#F2F2F7; border:1px solid #ccc;"></span>#F2F2F7</td>
+        <td class="td-dark"><span class="color-dot" style="background:#2C2C2E;"></span>#2C2C2E</td>
+        <td class="td-desc">Row dividers inside cards</td>
+      </tr>
+      <tr>
+        <td class="td-token">--sheet-handle</td>
+        <td class="td-light"><span class="color-dot" style="background:#D1D1D6; border:1px solid #ccc;"></span>#D1D1D6</td>
+        <td class="td-dark"><span class="color-dot" style="background:#3A3A3C;"></span>#3A3A3C</td>
+        <td class="td-desc">Bottom sheet drag handle</td>
+      </tr>
+      <tr>
+        <td class="td-token">--toggle-on</td>
+        <td class="td-light"><span class="color-dot" style="background:#34C759;"></span>#34C759</td>
+        <td class="td-dark"><span class="color-dot" style="background:#30D158;"></span>#30D158</td>
+        <td class="td-desc">iOS toggle, active state</td>
+      </tr>
+      <tr>
+        <td class="td-token">--toggle-off</td>
+        <td class="td-light"><span class="color-dot" style="background:#E5E5EA; border:1px solid #ccc;"></span>#E5E5EA</td>
+        <td class="td-dark"><span class="color-dot" style="background:#3A3A3C;"></span>#3A3A3C</td>
+        <td class="td-desc">iOS toggle, inactive state</td>
+      </tr>
+      <tr>
+        <td class="td-token">--progress-track</td>
+        <td class="td-light"><span class="color-dot" style="background:rgba(255,255,255,0.15);"></span>rgba(255,255,255,0.15)</td>
+        <td class="td-dark"><span class="color-dot" style="background:rgba(255,255,255,0.12);"></span>rgba(255,255,255,0.12)</td>
+        <td class="td-desc">Progress bar track on dark hero card</td>
+      </tr>
+      <tr>
+        <td class="td-token">--progress-track-light</td>
+        <td class="td-light"><span class="color-dot" style="background:#E5E5EA; border:1px solid #ccc;"></span>#E5E5EA</td>
+        <td class="td-dark"><span class="color-dot" style="background:#3A3A3C;"></span>#3A3A3C</td>
+        <td class="td-desc">Progress bar track on light bg</td>
+      </tr>
+      <tr>
+        <td class="td-token">--shadow-fab</td>
+        <td class="td-light" colspan="2" style="color:rgba(255,255,255,0.25); font-family: var(--font-mono); font-size:10px;">0 6px 20px rgba(75,75,222,0.42) / darker in dark mode</td>
+        <td class="td-desc">FAB button shadow</td>
+      </tr>
+      <tr>
+        <td class="td-token">--shadow-btn-primary</td>
+        <td class="td-light" colspan="2" style="color:rgba(255,255,255,0.25); font-family: var(--font-mono); font-size:10px;">0 6px 20px rgba(75,75,222,0.32)</td>
+        <td class="td-desc">Primary CTA button shadow</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════
+     5. LIVE PREVIEW
+═══════════════════════════════════ -->
+<div class="ds-section">
+  <div class="ds-section-title">05 · Live Preview — Token Rendering</div>
+
+  <div style="display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start;">
+
+    <!-- Light preview -->
+    <div>
+      <div class="swatch-group-title">Light mode</div>
+      <div class="preview-panel" style="--bg-app:#F2F2F7; --bg-hero:#1C1C1E; --bg-card:#fff; --bg-surface:#F2F2F7; --bg-surface-alt:#E5E5EA; --color-primary:#4B4BDE; --color-primary-light:#EEF0FF; --color-success:#34C759; --text-primary:#1C1C1E; --text-secondary:#8E8E93; --text-on-hero:#fff; --text-on-hero-muted:rgba(255,255,255,0.55); --text-on-hero-faint:rgba(255,255,255,0.45); --text-on-hero-cents:rgba(255,255,255,0.60); --progress-track:rgba(255,255,255,0.15); --progress-fill:#34C759; --progress-fill-primary:#4B4BDE; --progress-track-light:#E5E5EA; --border-card:#F2F2F7; --cat-food-bg:#FFF3E0; --cat-food-icon:#FF9500; --cat-transport-bg:#EEF2FF; --cat-transport-icon:#4B4BDE; --toggle-on:#34C759; --toggle-thumb:#fff; --shadow-toggle-thumb:0 2px 6px rgba(0,0,0,0.20); --shadow-btn-primary:0 6px 20px rgba(75,75,222,0.32); --radius-xl:20px; --radius-lg:16px; --radius-xs:8px; --radius-md:14px; --radius-full:9999px; --text-md:14px; --text-5xl:42px; --text-3xl:24px; --text-lg:15px; --text-base:13px; --text-sm:12px; --text-xl:17px; --text-2xl:18px; --weight-regular:400; --weight-medium:500; --weight-semibold:600; --weight-bold:700; --weight-extrabold:800; --tracking-tight-2xl:-1.5px; --tracking-tight-xl:-0.8px; --tracking-tight-xs:-0.2px; --tracking-tight-sm:-0.3px; --font-family:'Inter',sans-serif;">
+        <!-- Budget card -->
+        <div class="preview-budget-card">
+          <div class="preview-budget-label">Total spent this month</div>
+          <div class="preview-budget-amount"><sup>$</sup>2,148<span class="cents">.60</span></div>
+          <div class="preview-progress-wrap"><div class="preview-progress-fill"></div></div>
+          <div class="preview-budget-footer">
+            <div class="preview-budget-footer-left">$2,148 of $3,000</div>
+            <div class="preview-budget-pct">71% used</div>
+          </div>
+        </div>
+        <!-- Stat cards -->
+        <div class="preview-stat-row">
+          <div class="preview-stat-card">
+            <div class="preview-stat-label">Remaining</div>
+            <div class="preview-stat-value">$851</div>
+            <div class="preview-stat-sub">On track</div>
+          </div>
+          <div class="preview-stat-card">
+            <div class="preview-stat-label">Avg. per day</div>
+            <div class="preview-stat-value">$71</div>
+            <div class="preview-stat-sub neutral">13 days left</div>
+          </div>
+        </div>
+        <!-- Transactions -->
+        <div class="preview-txn-card">
+          <div class="preview-txn-row">
+            <div class="preview-txn-icon" style="background:var(--cat-food-bg);">🛍️</div>
+            <div class="preview-txn-info">
+              <div class="preview-txn-name">Whole Foods</div>
+              <div class="preview-txn-sub">Food · Today</div>
+            </div>
+            <div class="preview-txn-amount">-$84.20</div>
+          </div>
+          <div class="preview-txn-row">
+            <div class="preview-txn-icon" style="background:var(--cat-transport-bg);">🚗</div>
+            <div class="preview-txn-info">
+              <div class="preview-txn-name">Uber</div>
+              <div class="preview-txn-sub">Transport · Yesterday</div>
+            </div>
+            <div class="preview-txn-amount">-$18.50</div>
+          </div>
+        </div>
+        <!-- Settings row -->
+        <div class="preview-settings-group">
+          <div class="preview-settings-row">
+            <div class="preview-settings-icon">💰</div>
+            <div class="preview-settings-label">Monthly Budget</div>
+            <div class="preview-settings-value">$3,000</div>
+          </div>
+          <div class="preview-settings-row">
+            <div class="preview-settings-label" style="flex:1;">Rollover unused</div>
+            <div class="preview-toggle"><div class="preview-toggle-thumb"></div></div>
+          </div>
+        </div>
+        <!-- Primary button -->
+        <button class="preview-btn">Save expense</button>
+      </div>
+    </div>
+
+    <!-- Dark preview -->
+    <div>
+      <div class="swatch-group-title">Dark mode</div>
+      <div class="preview-panel" style="--bg-app:#000; --bg-hero:#2C2C2E; --bg-card:#1C1C1E; --bg-surface:#2C2C2E; --bg-surface-alt:#3A3A3C; --color-primary:#6E6EF0; --color-primary-light:#1E1E3A; --color-success:#30D158; --text-primary:#fff; --text-secondary:#8E8E93; --text-on-hero:#fff; --text-on-hero-muted:rgba(255,255,255,0.55); --text-on-hero-faint:rgba(255,255,255,0.35); --text-on-hero-cents:rgba(255,255,255,0.50); --progress-track:rgba(255,255,255,0.12); --progress-fill:#30D158; --progress-fill-primary:#6E6EF0; --progress-track-light:#3A3A3C; --border-card:#2C2C2E; --cat-food-bg:#2C2200; --cat-food-icon:#FF9F0A; --cat-transport-bg:#1A1A3A; --cat-transport-icon:#6E6EF0; --toggle-on:#30D158; --toggle-thumb:#fff; --shadow-toggle-thumb:0 2px 6px rgba(0,0,0,0.40); --shadow-btn-primary:0 6px 20px rgba(110,110,240,0.30); --radius-xl:20px; --radius-lg:16px; --radius-xs:8px; --radius-md:14px; --radius-full:9999px; --text-md:14px; --text-5xl:42px; --text-3xl:24px; --text-lg:15px; --text-base:13px; --text-sm:12px; --text-xl:17px; --text-2xl:18px; --weight-regular:400; --weight-medium:500; --weight-semibold:600; --weight-bold:700; --weight-extrabold:800; --tracking-tight-2xl:-1.5px; --tracking-tight-xl:-0.8px; --tracking-tight-xs:-0.2px; --tracking-tight-sm:-0.3px; --font-family:'Inter',sans-serif;">
+        <!-- Budget card -->
+        <div class="preview-budget-card">
+          <div class="preview-budget-label">Total spent this month</div>
+          <div class="preview-budget-amount"><sup>$</sup>2,148<span class="cents">.60</span></div>
+          <div class="preview-progress-wrap"><div class="preview-progress-fill"></div></div>
+          <div class="preview-budget-footer">
+            <div class="preview-budget-footer-left">$2,148 of $3,000</div>
+            <div class="preview-budget-pct">71% used</div>
+          </div>
+        </div>
+        <!-- Stat cards -->
+        <div class="preview-stat-row">
+          <div class="preview-stat-card">
+            <div class="preview-stat-label">Remaining</div>
+            <div class="preview-stat-value">$851</div>
+            <div class="preview-stat-sub">On track</div>
+          </div>
+          <div class="preview-stat-card">
+            <div class="preview-stat-label">Avg. per day</div>
+            <div class="preview-stat-value">$71</div>
+            <div class="preview-stat-sub neutral">13 days left</div>
+          </div>
+        </div>
+        <!-- Transactions -->
+        <div class="preview-txn-card">
+          <div class="preview-txn-row">
+            <div class="preview-txn-icon" style="background:var(--cat-food-bg);">🛍️</div>
+            <div class="preview-txn-info">
+              <div class="preview-txn-name">Whole Foods</div>
+              <div class="preview-txn-sub">Food · Today</div>
+            </div>
+            <div class="preview-txn-amount">-$84.20</div>
+          </div>
+          <div class="preview-txn-row">
+            <div class="preview-txn-icon" style="background:var(--cat-transport-bg);">🚗</div>
+            <div class="preview-txn-info">
+              <div class="preview-txn-name">Uber</div>
+              <div class="preview-txn-sub">Transport · Yesterday</div>
+            </div>
+            <div class="preview-txn-amount">-$18.50</div>
+          </div>
+        </div>
+        <!-- Settings row -->
+        <div class="preview-settings-group">
+          <div class="preview-settings-row">
+            <div class="preview-settings-icon">💰</div>
+            <div class="preview-settings-label">Monthly Budget</div>
+            <div class="preview-settings-value">$3,000</div>
+          </div>
+          <div class="preview-settings-row">
+            <div class="preview-settings-label" style="flex:1;">Rollover unused</div>
+            <div class="preview-toggle"><div class="preview-toggle-thumb"></div></div>
+          </div>
+        </div>
+        <!-- Primary button -->
+        <button class="preview-btn">Save expense</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+function toggleTheme() {
+  const sw = document.getElementById('themeSwitch');
+  sw.classList.toggle('off');
+}
+</script>
+
+</body>
+</html>
