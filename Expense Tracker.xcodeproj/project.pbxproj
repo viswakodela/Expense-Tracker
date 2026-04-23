@@ -10,6 +10,7 @@
 		BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
 		BD7342582F9ACECD0049A766 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342572F9ACECD0049A766 /* MobileDesignSystem */; };
 		BD7AA6762F9ACF42006B6D9E /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
+		BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +45,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */,
 				BD7AA6762F9ACF42006B6D9E /* MobileDesignSystem in Frameworks */,
 				BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */,
 				BD7342582F9ACECD0049A766 /* MobileDesignSystem in Frameworks */,
@@ -102,6 +104,7 @@
 				BD339CF42F9A90DE00519C2D /* MobileDesignSystem */,
 				BD7342542F9ACE8B0049A766 /* HomeFeature */,
 				BD7342572F9ACECD0049A766 /* MobileDesignSystem */,
+				BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -418,6 +421,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BD7342562F9ACECD0049A766 /* XCRemoteSwiftPackageReference "MobileDesignSystem" */;
 			productName = MobileDesignSystem;
+		};
+		BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AnalyticsFeature;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
