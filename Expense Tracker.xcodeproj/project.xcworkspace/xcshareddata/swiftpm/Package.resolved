@@ -1,0 +1,15 @@
+{
+  "originHash" : "ad2322403cb4dd7d2bb5d01c6f6ea731acd9a0b98e283e513da8ecd497062a74",
+  "pins" : [
+    {
+      "identity" : "mobiledesignsystem",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/viswakodela/MobileDesignSystem.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "fd05087005b3ee95b8150b5bab0ca50fdecb833d"
+      }
+    }
+  ],
+  "version" : 3
+}
