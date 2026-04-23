@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import MobileDesignSystem
 
 @main
 struct Expense_TrackerApp: App {
@@ -29,7 +30,8 @@ struct Expense_TrackerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeView()
+                .preferredTheme(.defaultTheme)
         }
         .modelContainer(sharedModelContainer)
     }
