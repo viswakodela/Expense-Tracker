@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
 		BD7342582F9ACECD0049A766 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342572F9ACECD0049A766 /* MobileDesignSystem */; };
+		BD7AA6762F9ACF42006B6D9E /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		BD7342522F9ACE360049A766 /* HomeFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = HomeFeature; path = DevelopmentPackages/HomeFeature; sourceTree = "<group>"; };
+		BD7AA7322F9ACFE4006B6D9E /* AnalyticsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AnalyticsFeature; path = DevelopmentPackages/AnalyticsFeature; sourceTree = "<group>"; };
 		BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Expense Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -42,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD7AA6762F9ACF42006B6D9E /* MobileDesignSystem in Frameworks */,
 				BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */,
 				BD7342582F9ACECD0049A766 /* MobileDesignSystem in Frameworks */,
 			);
@@ -60,6 +63,7 @@
 		BDD0B5CC2F956D6B007602B5 = {
 			isa = PBXGroup;
 			children = (
+				BD7AA7322F9ACFE4006B6D9E /* AnalyticsFeature */,
 				BD7342522F9ACE360049A766 /* HomeFeature */,
 				BDD0B5D72F956D6B007602B5 /* Expense Tracker */,
 				BD7342532F9ACE8B0049A766 /* Frameworks */,
