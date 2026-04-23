@@ -1,8 +1,8 @@
 //
-//  Item.swift
+//  Expense.swift
 //  Expense Tracker
 //
-//  Created by Viswa Kodela on 2026-04-19.
+//  Created by Viswa Kodela on 2026-04-23.
 //
 
 import Foundation
@@ -25,21 +25,5 @@ final class Expense {
         self.date = date
         self.categotry = categotry
         self.notes = notes
-    }
-}
-
-@Model
-final class MonthlyBudget {
-    var amount: Decimal?
-    var currency: String?
-    var date: Date?
-    
-    @Relationship(deleteRule: .cascade, inverse: \Expense.associatedBudget)
-    var expense: [Expense]?
-    
-    init(amount: Decimal? = nil, currency: String? = nil, date: Date? = .now) {
-        self.amount = amount
-        self.currency = currency
-        self.date = date
     }
 }
