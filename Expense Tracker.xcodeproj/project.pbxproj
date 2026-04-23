@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		BD339CF52F9A90DE00519C2D /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
+		BD41BC3C2F9A9BAB0065B1F9 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD41BC3B2F9A9BAB0065B1F9 /* MobileDesignSystem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BD339CF52F9A90DE00519C2D /* MobileDesignSystem in Frameworks */,
+				BD41BC3C2F9A9BAB0065B1F9 /* MobileDesignSystem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +86,7 @@
 			name = "Expense Tracker";
 			packageProductDependencies = (
 				BD339CF42F9A90DE00519C2D /* MobileDesignSystem */,
+				BD41BC3B2F9A9BAB0065B1F9 /* MobileDesignSystem */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -114,7 +117,7 @@
 			mainGroup = BDD0B5CC2F956D6B007602B5;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				BD339CF32F9A90DE00519C2D /* XCLocalSwiftPackageReference "../MobileDesignSystem" */,
+				BD41BC3A2F9A9BAB0065B1F9 /* XCRemoteSwiftPackageReference "MobileDesignSystem" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BDD0B5D62F956D6B007602B5 /* Products */;
@@ -376,16 +379,25 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		BD339CF32F9A90DE00519C2D /* XCLocalSwiftPackageReference "../MobileDesignSystem" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../MobileDesignSystem;
+/* Begin XCRemoteSwiftPackageReference section */
+		BD41BC3A2F9A9BAB0065B1F9 /* XCRemoteSwiftPackageReference "MobileDesignSystem" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/viswakodela/MobileDesignSystem.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
 		};
-/* End XCLocalSwiftPackageReference section */
+/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		BD339CF42F9A90DE00519C2D /* MobileDesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
+			productName = MobileDesignSystem;
+		};
+		BD41BC3B2F9A9BAB0065B1F9 /* MobileDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BD41BC3A2F9A9BAB0065B1F9 /* XCRemoteSwiftPackageReference "MobileDesignSystem" */;
 			productName = MobileDesignSystem;
 		};
 /* End XCSwiftPackageProductDependency section */
