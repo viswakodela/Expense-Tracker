@@ -7,25 +7,31 @@
 
 import SwiftUI
 import SwiftData
+import MobileDesignSystem
 
 @main
 struct Expense_TrackerApp: App {
-    var sharedModelContainer: ModelContainer = {
+    private let sharedModelContainer: ModelContainer
+    
+    init() {
         let schema = Schema([
-            Item.self,
+            MonthlyBudget.self,
+            Expense.self
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
+        
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            sharedModelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
-    }()
+    }
+    
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeView()
+                .preferredTheme(.defaultTheme)
         }
         .modelContainer(sharedModelContainer)
     }
