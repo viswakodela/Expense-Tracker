@@ -9,10 +9,9 @@ import SwiftUI
 
 @Observable
 public class AppRouter {
-    private var homePath: [HomeRoutes] = []
-    private var analyticsPath: [AnalyticsRoutes] = []
-
-    var selectedTab: AppTab = .home
+    public var homePath: [HomeRoutes] = []
+    public var analyticsPath: [AnalyticsRoutes] = []
+    public var selectedTab: AppTab = .home
 
     public init() {}
 
@@ -49,6 +48,12 @@ public class AppRouter {
     }
 }
 
-extension EnvironmentValues {
+public extension EnvironmentValues {
     @Entry var appRouter: AppRouter = .init()
+}
+
+public extension View {
+    func addRouter(_ router: AppRouter) -> some View {
+        environment(\.appRouter, router)
+    }
 }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD359CE42F9D41EC00F2B33E /* CoreNavigation */; };
 		BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
 		BD7342582F9ACECD0049A766 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342572F9ACECD0049A766 /* MobileDesignSystem */; };
 		BD7AA6762F9ACF42006B6D9E /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
@@ -50,6 +51,7 @@
 				BD7AA6762F9ACF42006B6D9E /* MobileDesignSystem in Frameworks */,
 				BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */,
 				BD7342582F9ACECD0049A766 /* MobileDesignSystem in Frameworks */,
+				BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,6 +109,7 @@
 				BD7342542F9ACE8B0049A766 /* HomeFeature */,
 				BD7342572F9ACECD0049A766 /* MobileDesignSystem */,
 				BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */,
+				BD359CE42F9D41EC00F2B33E /* CoreNavigation */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -414,6 +417,10 @@
 		BD339CF42F9A90DE00519C2D /* MobileDesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MobileDesignSystem;
+		};
+		BD359CE42F9D41EC00F2B33E /* CoreNavigation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoreNavigation;
 		};
 		BD7342542F9ACE8B0049A766 /* HomeFeature */ = {
 			isa = XCSwiftPackageProductDependency;

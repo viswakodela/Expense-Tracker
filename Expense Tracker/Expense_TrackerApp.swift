@@ -8,10 +8,12 @@
 import SwiftUI
 import SwiftData
 import MobileDesignSystem
+import CoreNavigation
 
 @main
 struct Expense_TrackerApp: App {
     private let sharedModelContainer: ModelContainer
+    private let appRouter = AppRouter()
     
     init() {
         let schema = Schema([
@@ -30,8 +32,9 @@ struct Expense_TrackerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            RootTabBarView()
                 .preferredTheme(.defaultTheme)
+                .addRouter(.init())
         }
         .modelContainer(sharedModelContainer)
     }
