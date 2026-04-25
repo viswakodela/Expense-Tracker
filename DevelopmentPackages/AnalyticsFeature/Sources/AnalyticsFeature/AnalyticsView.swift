@@ -17,5 +17,6 @@ public struct AnalyticsView: View {
     public var body: some View {
         Text("Analytics")
             .textStyle(.tabLabel(color: ThemeProvider(theme).colors.textColors.primary.color))
+            .navigationTitle("Analytics")
     }
 }

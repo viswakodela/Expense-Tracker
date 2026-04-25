@@ -17,5 +17,6 @@ public struct HomeView: View {
     public var body: some View {
         Text("Home")
             .textStyle(.tabLabel(color: ThemeProvider(theme).colors.textColors.primary.color))
+            .navigationTitle("Home")
     }
 }
