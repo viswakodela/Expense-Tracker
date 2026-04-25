@@ -26,28 +26,20 @@ struct RootTabBarView: View {
                     .navigationTitle("Home")
             }
             .tabItem {
-                Label(AppTab.home.tabName, systemImage: AppTab.home.selectedTabIcon)
+                Label(AppTab.home.tabName,
+                      systemImage: appRouter.selectedTab == .home ? "house.fill" : "house")
             }
 
             NavigationStack(path: $appRouter.analyticsPath) {
                 AnalyticsView()
                     .navigationTitle("Analytics")
+                    
             }
             .tabItem {
-                Label(AppTab.analytics.tabName, systemImage: AppTab.analytics.selectedTabIcon)
+                Label(AppTab.analytics.tabName,
+                      systemImage: appRouter.selectedTab == .analytics ? "chart.pie.fill" : "chart.pie")
             }
-
-//            Tab(
-//                AppTab.analytics.tabName,
-//                systemImage: AppTab.analytics.selectedTabIcon
-//            ) {
-//                NavigationStack(path: $appRouter.analyticsPath) {
-//                    AnalyticsView()
-//                        .navigationTitle("Analytics")
-//                }
-//            }
         }
-        .symbolVariant(.none)
     }
 }
 
@@ -58,15 +50,6 @@ extension AppTab {
             "Home"
         case .analytics:
             "Analytics"
-        }
-    }
-    
-    var selectedTabIcon: String {
-        switch self {
-        case .home:
-            "house"
-        case .analytics:
-            "chart.pie"
         }
     }
 }
