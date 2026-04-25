@@ -11,7 +11,7 @@ import SwiftUI
 public class AppRouter {
     public var homePath: [HomeRoutes] = []
     public var analyticsPath: [AnalyticsRoutes] = []
-    public var selectedTab: AppTab = .home
+    public var selectedTab: AppTab = .analytics
 
     public init() {}
 

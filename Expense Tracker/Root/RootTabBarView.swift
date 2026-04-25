@@ -15,11 +15,12 @@ struct RootTabBarView: View {
 
     @Environment(\.preferredTheme) var theme: Theme
     @Environment(\.appRouter) var appRouter: AppRouter
+    @State private var selectedTab: AppTab = .home
 
     var body: some View {
         @Bindable var appRouter = appRouter
 
-        TabView(selection: $appRouter.selectedTab) {
+        TabView(selection: $selectedTab) {
             
             NavigationStack(path: $appRouter.homePath) {
                 HomeView()
@@ -28,6 +29,7 @@ struct RootTabBarView: View {
                 Image(systemName: AppTab.home.icon(isSelected: appRouter.selectedTab == .home))
                 Text(AppTab.home.tabName)
             }
+            .tag(AppTab.home)
 
             NavigationStack(path: $appRouter.analyticsPath) {
                 AnalyticsView()
@@ -36,8 +38,8 @@ struct RootTabBarView: View {
             .tabItem {
                 Image(systemName: AppTab.analytics.icon(isSelected: appRouter.selectedTab == .analytics))
                 Text(AppTab.analytics.tabName)
-                      
             }
+            .tag(AppTab.analytics)
         }
         .tint(ThemeProvider(theme).colors.brandColors.active.color)
     }
