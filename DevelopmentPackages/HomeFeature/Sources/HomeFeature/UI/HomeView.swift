@@ -11,22 +11,35 @@ import MobileDesignSystem
 public struct HomeView: View {
     
     @Environment(\.preferredTheme) var theme: Theme
+    @State private var viewModel: HomeViewModel
     
-    public init() {}
+    public init() {
+        self.viewModel = .init()
+    }
     
     public var body: some View {
         ZStack {
             ThemeProvider(theme).colors.backgroundColors.primary.color
                 .edgesIgnoringSafeArea(.all)
-            ScrollView(.vertical) {
-                VStack {
-                    navigationHeader
-                    heroCard
+            ZStack(alignment: .bottomTrailing) {
+                ScrollView(.vertical) {
+                    VStack {
+                        navigationHeader
+                        heroCard
+                    }
+                    .padding(.horizontal, 16)
                 }
+                addExpenseButon
+                    .padding([.all], 32)
             }
-            .padding(.horizontal, 16)
         }
         .toolbar(.hidden)
+        .task {
+            await viewModel.onViewappear()
+        }
+        .bottomSheet(isPresented: $viewModel.isBottmSheetPresented) {
+            Text("Add Expense")
+        }
     }
     
     private var heroCard: some View {
@@ -88,6 +101,22 @@ public struct HomeView: View {
 
         }
         .padding(.top, 8)
+    }
+    
+    private var addExpenseButon: some View {
+        Button {
+            viewModel.onTapOfAddNewExpense()
+        } label: {
+            Image(systemName: "plus")
+                .foregroundStyle(ThemeProvider(theme).colors.textColors.onHero.color)
+        }
+        .padding(16)
+        .frame(width: 64, height: 64)
+        .background {
+            ThemeProvider(theme).colors.textColors.link.color
+        }
+        .clipShape(.circle)
+        .buttonStyle(.primary)
     }
 }
 
