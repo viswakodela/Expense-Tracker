@@ -15,8 +15,82 @@ public struct HomeView: View {
     public init() {}
     
     public var body: some View {
-        Text("Home")
-            .textStyle(.tabLabel(color: ThemeProvider(theme).colors.textColors.primary.color))
-            .navigationTitle("Home")
+        ZStack {
+            ThemeProvider(theme).colors.backgroundColors.primary.color
+                .edgesIgnoringSafeArea(.all)
+            ScrollView(.vertical) {
+                VStack {
+                    navigationHeader
+                    heroCard
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .toolbar(.hidden)
     }
+    
+    private var heroCard: some View {
+        CardBase.hero {
+            VStack(spacing: 8) {
+                Text("🎯")
+                    .textStyle(.sheetTitle())
+                    .padding(12)
+                    .clipShape(.capsule)
+                    .cornerRadius(16)
+                    .background {
+                        Rectangle()
+                            .fill(ThemeProvider(theme).colors.textColors.link.color.opacity(0.5))
+                            .cornerRadius(16)
+                    }
+                
+                Text("Set a monthly budget")
+                    .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.onHero.color))
+                
+                Text("Track your spending against a goal and stay on top of your finances every month.")
+                    .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                    .padding(.bottom, 8)
+                
+                Button {
+                    
+                } label: {
+                    Text("Set my budget")
+                        .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
+                }
+                .buttonStyle(.primary)
+            }
+            .padding(8)
+            .multilineTextAlignment(.center)
+        }
+    }
+    
+    private var navigationHeader: some View {
+        HStack(alignment: .lastTextBaseline) {
+            VStack(alignment: .leading) {
+                Text("April 2026")
+                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
+                Text("My Expenses")
+                    .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+            }
+            .multilineTextAlignment(.leading)
+
+            Spacer()
+
+            Button {
+                
+            } label: {
+                Image(systemName: "magnifyingglass")
+                    .padding(8)
+                    .background {
+                        ThemeProvider(theme).colors.backgroundColors.quaternary.color
+                    }
+                    .clipShape(.circle)
+            }
+
+        }
+        .padding(.top, 8)
+    }
+}
+
+#Preview {
+    HomeView()
 }

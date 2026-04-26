@@ -7,11 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BD2B3FA92F9DB8DF00795F30 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
 		BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD359CE42F9D41EC00F2B33E /* CoreNavigation */; };
 		BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
 		BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */; };
-		BDAD9F142F9D65C80025BDC5 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
-		BDE9D5A62F9D60DB00A9CE64 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */; };
+		BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,9 +47,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BDAD9F142F9D65C80025BDC5 /* MobileDesignSystem in Frameworks */,
+				BD2B3FA92F9DB8DF00795F30 /* MobileDesignSystem in Frameworks */,
+				BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */,
 				BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */,
-				BDE9D5A62F9D60DB00A9CE64 /* MobileDesignSystem in Frameworks */,
 				BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */,
 				BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */,
 			);
@@ -197,7 +197,7 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
@@ -242,7 +242,7 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
