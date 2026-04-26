@@ -15,8 +15,12 @@ public struct HomeView: View {
     public init() {}
     
     public var body: some View {
-        ScrollView(.vertical) {
-            heroCard
+        ZStack {
+            ThemeProvider(theme).colors.backgroundColors.primary.color
+                .edgesIgnoringSafeArea(.all)
+            ScrollView(.vertical) {
+                heroCard
+            }
         }
     }
     
@@ -25,10 +29,10 @@ public struct HomeView: View {
             VStack(spacing: 8) {
                 Text("🎯")
                     .textStyle(.sheetTitle())
-                    .padding(8)
+                    .padding(12)
                     .background {
                         Rectangle()
-                            .fill(ThemeProvider(theme).colors.primaryColors.gradientStart.color)
+                            .fill(ThemeProvider(theme).colors.primaryColors.gradientStart.color.opacity(0.5))
                             .cornerRadius(16)
                     }
                 
