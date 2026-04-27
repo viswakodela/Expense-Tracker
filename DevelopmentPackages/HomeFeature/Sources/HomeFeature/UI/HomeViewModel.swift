@@ -12,7 +12,6 @@ import SwiftUI
 final class HomeViewModel {
     var isBottmSheetPresented: Bool = false
     var bottomViewType: HomeViewBottomSheetType = .none
-    
 
     init() {
         
@@ -30,5 +29,10 @@ final class HomeViewModel {
     func onTapOfAddNewExpense() {
         isBottmSheetPresented = true
         bottomViewType = .addExpense
+    }
+    
+    func dismissBottomSheet() {
+        isBottmSheetPresented = false
+        bottomViewType = .none
     }
 }

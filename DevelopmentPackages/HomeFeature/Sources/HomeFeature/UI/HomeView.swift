@@ -39,7 +39,8 @@ public struct HomeView: View {
         }
         .bottomSheet(isPresented: $viewModel.isBottmSheetPresented) {
             HomeViewBottomSheet()
-                .padding(30)
+                .padding(.horizontal, 20)
+                .padding(.top, 30)
                 .environment(viewModel)
         }
     }

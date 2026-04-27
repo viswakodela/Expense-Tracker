@@ -28,12 +28,3 @@ struct HomeViewBottomSheet: View {
         }
     }
 }
-
-private struct MonthlyBudgetView: View {
-    
-    @Environment(HomeViewModel.self) var viewModel: HomeViewModel
-    
-    var body: some View {
-        Text(viewModel.bottomViewType == .addExpense ? "Add Expense" : "Monthly Budget")
-    }
-}
