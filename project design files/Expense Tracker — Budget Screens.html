@@ -559,45 +559,90 @@
   .inspector-box {
     background: #1C1C1E; border: 1px solid rgba(255,255,255,0.1);
     border-radius: 14px; padding: 14px 16px;
-    min-width: 272px; max-width: 320px;
+    min-width: 290px; max-width: 340px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.6);
     transform: translate(14px, 14px);
   }
-  .inspector-title {
-    font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.35);
-    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;
+
+  /* Section header inside inspector */
+  .insp-section {
+    font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.3);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin: 10px 0 6px;
   }
-  .chip { border-radius: 8px; padding: 6px 10px; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; }
-  .chip-label { font-size: 10px; font-weight: 500; flex-shrink: 0; width: 36px; }
+  .insp-section:first-child { margin-top: 0; }
+
+  /* Chips */
+  .chip { border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .chip-label { font-size: 10px; font-weight: 500; flex-shrink: 0; width: 40px; }
   .chip-value {
     font-size: 11px; font-weight: 700; font-family: 'SF Mono','Fira Code',monospace;
     cursor: pointer; pointer-events: auto; user-select: all; flex: 1;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .chip-value:hover { opacity: 0.75; }
-  .chip-type  { background: rgba(75,75,222,0.18);  border: 1px solid rgba(75,75,222,0.35); }
-  .chip-type  .chip-label { color: rgba(123,123,240,0.8); }
-  .chip-type  .chip-value { color: #7B7BF0; }
-  .chip-color { background: rgba(255,149,0,0.12);  border: 1px solid rgba(255,149,0,0.3); }
-  .chip-color .chip-label { color: rgba(255,149,0,0.8); }
-  .chip-color .chip-value { color: #FF9500; }
-  .chip-bg    { background: rgba(52,199,89,0.12);  border: 1px solid rgba(52,199,89,0.3); }
-  .chip-bg    .chip-label { color: rgba(52,199,89,0.8); }
-  .chip-bg    .chip-value { color: #34C759; }
-  .insp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .chip-value:hover { opacity: 0.7; }
+
+  /* Chip themes */
+  .chip-type   { background: rgba(75,75,222,0.16);  border: 1px solid rgba(75,75,222,0.32); }
+  .chip-type   .chip-label { color: rgba(123,123,240,0.8); }
+  .chip-type   .chip-value { color: #7B7BF0; }
+  .chip-color  { background: rgba(255,149,0,0.12);  border: 1px solid rgba(255,149,0,0.28); }
+  .chip-color  .chip-label { color: rgba(255,149,0,0.8); }
+  .chip-color  .chip-value { color: #FF9500; }
+  .chip-bg     { background: rgba(52,199,89,0.12);  border: 1px solid rgba(52,199,89,0.28); }
+  .chip-bg     .chip-label { color: rgba(52,199,89,0.8); }
+  .chip-bg     .chip-value { color: #34C759; }
+  /* Layout chips — cyan */
+  .chip-frame  { background: rgba(90,200,250,0.10); border: 1px solid rgba(90,200,250,0.28); }
+  .chip-frame  .chip-label { color: rgba(90,200,250,0.8); }
+  .chip-frame  .chip-value { color: #5AC8FA; }
+  .chip-pad    { background: rgba(175,82,222,0.12); border: 1px solid rgba(175,82,222,0.28); }
+  .chip-pad    .chip-label { color: rgba(175,82,222,0.8); }
+  .chip-pad    .chip-value { color: #BF7AF0; }
+  .chip-corner { background: rgba(255,214,10,0.10); border: 1px solid rgba(255,214,10,0.24); }
+  .chip-corner .chip-label { color: rgba(255,214,10,0.7); }
+  .chip-corner .chip-value { color: #FFD60A; }
+
+  /* Detail rows */
+  .insp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
   .insp-row:last-child { margin-bottom: 0; }
   .insp-icon { font-size: 10px; color: rgba(255,255,255,0.3); width: 14px; text-align: center; flex-shrink: 0; }
-  .insp-lbl  { font-size: 10px; color: rgba(255,255,255,0.4); width: 54px; flex-shrink: 0; }
+  .insp-lbl  { font-size: 10px; color: rgba(255,255,255,0.38); width: 58px; flex-shrink: 0; }
   .insp-val  {
     font-size: 11px; font-weight: 600; color: #fff;
     font-family: 'SF Mono','Fira Code',monospace;
     background: rgba(255,255,255,0.07); padding: 2px 7px; border-radius: 5px;
     cursor: pointer; pointer-events: auto; user-select: all;
   }
-  .insp-val:hover { background: rgba(255,255,255,0.14); }
+  .insp-val:hover { background: rgba(255,255,255,0.13); }
   .insp-swatch { width: 13px; height: 13px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15); }
-  .insp-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 8px 0; }
-  .copy-hint { font-size: 9px; color: rgba(255,255,255,0.22); text-align: right; margin-top: 8px; }
+
+  /* Padding diagram — shows T/R/B/L visually */
+  .pad-diagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .pad-cell {
+    background: rgba(175,82,222,0.08);
+    border: 1px solid rgba(175,82,222,0.2);
+    border-radius: 5px;
+    padding: 3px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .pad-cell-lbl { font-size: 9px; color: rgba(175,82,222,0.7); font-weight: 600; }
+  .pad-cell-val {
+    font-size: 10px; font-weight: 700; color: #BF7AF0;
+    font-family: 'SF Mono','Fira Code',monospace;
+    cursor: pointer; pointer-events: auto; user-select: all;
+  }
+  .pad-cell-val:hover { color: #fff; }
+
+  .insp-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 8px 0; }
+  .copy-hint { font-size: 9px; color: rgba(255,255,255,0.2); text-align: right; margin-top: 8px; }
+
+  /* Toast */
   .copied-toast {
     position: fixed; bottom: 24px; left: 50%;
     transform: translateX(-50%) translateY(8px);
@@ -607,9 +652,13 @@
     pointer-events: none; z-index: 999999; white-space: nowrap;
   }
   .copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Hover outline */
   *:not(#inspector):not(#inspector *):not(.copied-toast):not(.insp-legend):not(.insp-legend *):hover {
     outline: 2px solid rgba(75,75,222,0.5) !important; outline-offset: 1px; cursor: crosshair;
   }
+
+  /* Legend */
   .insp-legend {
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
     background: rgba(28,28,30,0.92); backdrop-filter: blur(12px);
@@ -1053,29 +1102,13 @@
 <!-- ─── INSPECTOR ─── -->
 <div id="inspector">
   <div class="inspector-box">
-    <div class="inspector-title">🔍 MobileDesignSystem</div>
 
-    <!-- AppTextStyle token -->
+    <!-- ── TYPOGRAPHY ── -->
+    <div class="insp-section">Typography</div>
     <div class="chip chip-type">
-      <span class="chip-label">Type</span>
+      <span class="chip-label">Token</span>
       <span id="insp-token" class="chip-value">—</span>
     </div>
-
-    <!-- Text color token -->
-    <div class="chip chip-color">
-      <span class="chip-label">Color</span>
-      <span id="insp-color-token" class="chip-value">—</span>
-    </div>
-
-    <!-- Background color token -->
-    <div class="chip chip-bg">
-      <span class="chip-label">BG</span>
-      <span id="insp-bg-token" class="chip-value">—</span>
-    </div>
-
-    <div class="insp-divider"></div>
-
-    <!-- Raw values -->
     <div class="insp-row">
       <span class="insp-icon">↕</span>
       <span class="insp-lbl">Size</span>
@@ -1091,6 +1124,19 @@
       <span class="insp-lbl">Tracking</span>
       <span id="insp-tracking" class="insp-val">—</span>
     </div>
+
+    <div class="insp-divider"></div>
+
+    <!-- ── COLOR ── -->
+    <div class="insp-section">Color</div>
+    <div class="chip chip-color">
+      <span class="chip-label">Color</span>
+      <span id="insp-color-token" class="chip-value">—</span>
+    </div>
+    <div class="chip chip-bg">
+      <span class="chip-label">BG</span>
+      <span id="insp-bg-token" class="chip-value">—</span>
+    </div>
     <div class="insp-row">
       <div id="insp-color-sw" class="insp-swatch"></div>
       <span class="insp-lbl">Hex</span>
@@ -1101,6 +1147,41 @@
       <span class="insp-lbl">BG Hex</span>
       <span id="insp-bg-hex" class="insp-val">—</span>
     </div>
+
+    <div class="insp-divider"></div>
+
+    <!-- ── LAYOUT ── -->
+    <div class="insp-section">Layout</div>
+    <div class="chip chip-frame">
+      <span class="chip-label">Frame</span>
+      <span id="insp-frame" class="chip-value">—</span>
+    </div>
+    <div class="chip chip-corner">
+      <span class="chip-label">Corner</span>
+      <span id="insp-corner" class="chip-value">—</span>
+    </div>
+    <div class="insp-row">
+      <span class="insp-icon">⬛</span>
+      <span class="insp-lbl">Width</span>
+      <span id="insp-w" class="insp-val">—</span>
+    </div>
+    <div class="insp-row">
+      <span class="insp-icon">⬜</span>
+      <span class="insp-lbl">Height</span>
+      <span id="insp-h" class="insp-val">—</span>
+    </div>
+
+    <!-- Padding diagram T/R/B/L -->
+    <div class="chip chip-pad" style="margin-top:6px; flex-direction:column; align-items:stretch; gap:4px;">
+      <span class="chip-label" style="width:auto; margin-bottom:2px;">Padding</span>
+      <div class="pad-diagram">
+        <div class="pad-cell"><span class="pad-cell-lbl">Top</span><span id="pad-t" class="pad-cell-val">—</span></div>
+        <div class="pad-cell"><span class="pad-cell-lbl">Right</span><span id="pad-r" class="pad-cell-val">—</span></div>
+        <div class="pad-cell"><span class="pad-cell-lbl">Bottom</span><span id="pad-b" class="pad-cell-val">—</span></div>
+        <div class="pad-cell"><span class="pad-cell-lbl">Left</span><span id="pad-l" class="pad-cell-val">—</span></div>
+      </div>
+    </div>
+
     <div class="copy-hint">Click any token to copy</div>
   </div>
 </div>
@@ -1115,10 +1196,189 @@
 </div>
 
 <script>
-// ── Hex → DS Color Token map ──────────────────────────────────
-// Built from all 7 Swift color files + Contents.json values
-// Format: 'HEX_UPPERCASE': { token: 'DSNamespace.tokenName', group: 'GroupName' }
-const COLOR_TOKENS = {
+// ── DS Color token maps ───────────────────────────────────────
+const BG_PRIORITY = {
+  '#F2F2F7': '.background.primary',
+  '#FFFFFF':  '.background.secondary',
+  '#1C1C1E': '.background.hero',
+  '#E5E5EA': '.background.tertiary',
+  '#D1D1D6': '.background.quaternary',
+  '#F9F9F9': '.accent.tabBarBackground',
+  '#FFF3E0': '.category.foodBackground',
+  '#EEF2FF': '.category.transportBackground',
+  '#EEF0FF': '.background.primaryTint',
+  '#E8F5E9': '.category.healthBackground',
+  '#F7F7FF': '.background.primaryTint',
+  '#BCBCBC': '.background.tertiary',
+};
+const TEXT_PRIORITY = {
+  '#1C1C1E': '.text.primary',
+  '#3A3A3C': '.text.secondary',
+  '#636366': '.text.tertiary',
+  '#8E8E93': '.text.tertiary',
+  '#4B4BDE': '.text.link',
+  '#7B7BF0': '.brand.secondary',
+  '#FFFFFF':  '.text.onHero',
+  '#34C759': '.semantic.success',
+  '#FF9500': '.semantic.warning',
+  '#FF3B30': '.semantic.danger',
+  '#AF52DE': '.semantic.purple',
+  '#C7C7CC': '.text.tertiary',
+};
+
+// ── AppTextStyle token map ────────────────────────────────────
+const TYPE_TOKENS = [
+  { size: 44, weight: [800,900], token: '.displayInput()',              tracking: '-1.5' },
+  { size: 42, weight: [800,900], token: '.displayHero()',               tracking: '-1.5' },
+  { size: 30, weight: [800,900], token: '.pageTitle()',                 tracking: '-0.8' },
+  { size: 24, weight: [800,900], token: '.sheetTitle()',                tracking: '-0.6' },
+  { size: 24, weight: [700,800], token: '.statValue()',                 tracking: '-0.8' },
+  { size: 18, weight: [700],     token: '.avatarName()',                tracking: '-0.4' },
+  { size: 17, weight: [700,800], token: '.sectionTitle() / .primaryButton()', tracking: '-0.3' },
+  { size: 15, weight: [600,700], token: '.rowLabel()',                  tracking: '-0.2' },
+  { size: 15, weight: [500],     token: '.rowBody()',                   tracking: '0.0'  },
+  { size: 14, weight: [400,500], token: '.fieldLabel()',                tracking: '0.0'  },
+  { size: 13, weight: [600,700], token: '.caption(bold: true)',         tracking: '0.0'  },
+  { size: 13, weight: [400,500], token: '.caption()',                   tracking: '0.0'  },
+  { size: 12, weight: [600,700], token: '.overline()',                  tracking: '+0.6' },
+  { size: 10, weight: [500],     token: '.tabLabel()',                  tracking: '0.0'  },
+];
+
+function resolveTypeToken(sizePx, w) {
+  const size = Math.round(sizePx), weight = parseInt(w);
+  const hits = TYPE_TOKENS.filter(t => t.size === size);
+  if (!hits.length) return [...TYPE_TOKENS].sort((a,b) => Math.abs(a.size-size)-Math.abs(b.size-size))[0];
+  return hits.find(t => t.weight.includes(weight)) || hits[0];
+}
+
+function rgbToHex(rgb) {
+  if (!rgb || rgb === 'rgba(0,0,0,0)' || rgb === 'transparent') return null;
+  const m = rgb.replace(/\s/g,'').match(/rgba?\((\d+),(\d+),(\d+)/);
+  if (!m) return null;
+  return '#' + [m[1],m[2],m[3]].map(n => parseInt(n).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+
+function getEffectiveBg(el) {
+  let node = el;
+  while (node && node !== document.body) {
+    const bg = getComputedStyle(node).backgroundColor;
+    if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+    node = node.parentElement;
+  }
+  return getComputedStyle(document.body).backgroundColor;
+}
+
+function weightLabel(w) {
+  const map = {100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
+  return (map[parseInt(w)] || w) + ' (' + w + ')';
+}
+
+function resolveColorToken(hex, isBg) {
+  if (!hex) return '—';
+  return isBg
+    ? (BG_PRIORITY[hex] || TEXT_PRIORITY[hex] || hex)
+    : (TEXT_PRIORITY[hex] || BG_PRIORITY[hex] || hex);
+}
+
+// Round to nearest 0.5 for cleaner SwiftUI values
+function px(val) {
+  const n = parseFloat(val);
+  if (isNaN(n)) return '0';
+  return (Math.round(n * 2) / 2).toString();
+}
+
+// ── DOM refs ──────────────────────────────────────────────────
+const inspector    = document.getElementById('inspector');
+const inspToken    = document.getElementById('insp-token');
+const inspColorTk  = document.getElementById('insp-color-token');
+const inspBgTk     = document.getElementById('insp-bg-token');
+const inspSize     = document.getElementById('insp-size');
+const inspWeight   = document.getElementById('insp-weight');
+const inspTracking = document.getElementById('insp-tracking');
+const inspHex      = document.getElementById('insp-hex');
+const inspBgHex    = document.getElementById('insp-bg-hex');
+const inspColorSw  = document.getElementById('insp-color-sw');
+const inspBgSw     = document.getElementById('insp-bg-sw');
+const inspFrame    = document.getElementById('insp-frame');
+const inspCorner   = document.getElementById('insp-corner');
+const inspW        = document.getElementById('insp-w');
+const inspH        = document.getElementById('insp-h');
+const padT         = document.getElementById('pad-t');
+const padR         = document.getElementById('pad-r');
+const padB         = document.getElementById('pad-b');
+const padL         = document.getElementById('pad-l');
+const toast        = document.getElementById('toast');
+
+document.addEventListener('mousemove', (e) => {
+  const iw = 340, ih = 460;
+  let tx = e.clientX + 14, ty = e.clientY + 14;
+  if (tx + iw > window.innerWidth  - 10) tx = e.clientX - iw - 14;
+  if (ty + ih > window.innerHeight - 10) ty = e.clientY - ih - 14;
+  inspector.style.left = tx + 'px';
+  inspector.style.top  = ty + 'px';
+
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el || inspector.contains(el)) { inspector.classList.remove('visible'); return; }
+
+  const cs       = getComputedStyle(el);
+  const rect     = el.getBoundingClientRect();
+
+  // ── Typography ──
+  const sizePx   = parseFloat(cs.fontSize);
+  const weight   = cs.fontWeight;
+  const typeT    = resolveTypeToken(sizePx, weight);
+  const colorHex = rgbToHex(cs.color);
+  const bgHex    = rgbToHex(getEffectiveBg(el));
+
+  inspToken.textContent    = typeT ? typeT.token    : '—';
+  inspSize.textContent     = Math.round(sizePx) + 'pt';
+  inspWeight.textContent   = weightLabel(weight);
+  inspTracking.textContent = typeT ? typeT.tracking : '—';
+
+  // ── Color ──
+  inspColorTk.textContent  = resolveColorToken(colorHex, false);
+  inspBgTk.textContent     = resolveColorToken(bgHex, true);
+  inspHex.textContent      = colorHex || '—';
+  inspBgHex.textContent    = bgHex    || '—';
+  inspColorSw.style.background = colorHex || 'transparent';
+  inspBgSw.style.background    = bgHex    || 'transparent';
+
+  // ── Layout — frame ──
+  const w = Math.round(rect.width);
+  const h = Math.round(rect.height);
+  inspW.textContent     = w + 'pt';
+  inspH.textContent     = h + 'pt';
+  inspFrame.textContent = w + ' × ' + h + 'pt';
+
+  // ── Corner radius ──
+  const r = px(cs.borderRadius);
+  inspCorner.textContent = r !== '0' ? r + 'pt' : 'none';
+
+  // ── Padding ──
+  padT.textContent = px(cs.paddingTop)    + 'pt';
+  padR.textContent = px(cs.paddingRight)  + 'pt';
+  padB.textContent = px(cs.paddingBottom) + 'pt';
+  padL.textContent = px(cs.paddingLeft)   + 'pt';
+
+  inspector.classList.add('visible');
+});
+
+document.addEventListener('mouseleave', () => inspector.classList.remove('visible'));
+
+// Copy on click
+document.querySelectorAll('.chip-value, .insp-val, .pad-cell-val').forEach(el => {
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    const val = el.textContent;
+    if (!val || val === '—') return;
+    navigator.clipboard.writeText(val).then(() => {
+      toast.textContent = '✓ Copied  ' + val;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+  });
+});
+</script>
   // ── TextColors ──
   '#1C1C1E': { token: '.text.primary',        group: 'TextColors'       },
   '#3A3A3C': { token: '.text.secondary',       group: 'TextColors'       },
