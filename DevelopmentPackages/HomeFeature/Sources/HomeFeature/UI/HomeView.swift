@@ -38,7 +38,9 @@ public struct HomeView: View {
             await viewModel.onViewappear()
         }
         .bottomSheet(isPresented: $viewModel.isBottmSheetPresented) {
-            Text("Add Expense")
+            HomeViewBottomSheet()
+                .padding(30)
+                .environment(viewModel)
         }
     }
     
@@ -64,7 +66,7 @@ public struct HomeView: View {
                     .padding(.bottom, 8)
                 
                 Button {
-                    
+                    viewModel.onTapoOfSetBudget()
                 } label: {
                     Text("Set my budget")
                         .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
@@ -96,6 +98,7 @@ public struct HomeView: View {
                     .background {
                         ThemeProvider(theme).colors.backgroundColors.quaternary.color
                     }
+                    .foregroundStyle(ThemeProvider(theme).colors.textColors.link.color)
                     .clipShape(.circle)
             }
 
@@ -117,6 +120,7 @@ public struct HomeView: View {
         }
         .clipShape(.circle)
         .buttonStyle(.primary)
+        .shadow(for: .high, color: ThemeProvider(theme).colors.backgroundColors.hero.color)
     }
 }
 

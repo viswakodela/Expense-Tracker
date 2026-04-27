@@ -11,6 +11,8 @@ import SwiftUI
 @Observable
 final class HomeViewModel {
     var isBottmSheetPresented: Bool = false
+    var bottomViewType: HomeViewBottomSheetType = .none
+    
 
     init() {
         
@@ -21,10 +23,12 @@ final class HomeViewModel {
     }
     
     func onTapoOfSetBudget() {
-        
+        isBottmSheetPresented = true
+        bottomViewType = .monthlyBudget
     }
     
     func onTapOfAddNewExpense() {
         isBottmSheetPresented = true
+        bottomViewType = .addExpense
     }
 }
