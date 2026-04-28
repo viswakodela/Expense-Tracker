@@ -12,12 +12,17 @@ import SwiftUI
 final class MonthlyBudgetViewModel {
     
     var amount: Double?
-    
-    let screenTitle: String = "Monthly Budget"
-    let screenSubtitle: String = "Set how much you want to spend each month. We'll track your progress and alert you as you approach your limit."
-    let textFieldPlaceholder: String = "$3,000"
-    let infoText: String = "Budget amount"
-    let helperText: String = "Tap to edit · Use keyboard to type amount"
-    
+
     init() {}
+}
+
+// MARK: Localized String
+extension MonthlyBudgetViewModel {
+    enum LocalizedStrings {
+        static let screenTitle: String = "Monthly Budget"
+        static let screenSubtitle: String = "Set how much you want to spend each month. We'll track your progress and alert you as you approach your limit."
+        static let textFieldPlaceholder: String = "$3,000"
+        static let infoText: String = "Budget amount"
+        static let helperText: String = "Tap to edit · Use keyboard to type amount"
+    }
 }

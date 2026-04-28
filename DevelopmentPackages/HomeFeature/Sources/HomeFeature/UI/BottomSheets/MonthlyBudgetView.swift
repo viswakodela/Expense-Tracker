@@ -14,6 +14,7 @@ struct MonthlyBudgetView: View {
     @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
     @FocusState private var isTexFieldFocused: Bool
     @State private var viewModel: MonthlyBudgetViewModel = .init()
+    private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings
     
     var body: some View {
         ZStack {
@@ -43,7 +44,7 @@ struct MonthlyBudgetView: View {
     
     private var screenTitle: some View {
         HStack(alignment: .center) {
-            Text(viewModel.screenTitle)
+            Text(LocalizedStrings.screenTitle)
                 .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Spacer()
             Button {
@@ -61,24 +62,20 @@ struct MonthlyBudgetView: View {
     }
     
     private var screenSubtitle: some View {
-        Text(viewModel.screenSubtitle)
+        Text(LocalizedStrings.screenSubtitle)
             .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
     }
     
     private var currencyInputField: some View {
         CurrencyInputField(
-            infoTitle: viewModel.infoText,
+            infoTitle: LocalizedStrings.infoText,
             value: $viewModel.amount,
             isTextFieldFocused: $isTexFieldFocused,
             validators: [CurrencyInputFieldValidator()],
-            placeholderString: viewModel.textFieldPlaceholder,
-            helperText: viewModel.helperText,
+            placeholderString: LocalizedStrings.textFieldPlaceholder,
+            helperText: LocalizedStrings.helperText,
             keyboardType: .decimalPad
-        ) { value, text in
-            print(value, text)
-        } actionOnReturnKey: {
-            print("KeyBoard returned")
-        }
+        )
     }
 }
 
