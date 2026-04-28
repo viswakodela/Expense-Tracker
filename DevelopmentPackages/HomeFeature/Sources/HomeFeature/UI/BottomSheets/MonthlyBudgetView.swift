@@ -11,24 +11,43 @@ import MobileDesignSystem
 struct MonthlyBudgetView: View {
     
     @Environment(\.preferredTheme) var theme: Theme
-    @Environment(HomeViewModel.self) var viewModel: HomeViewModel
+    @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
+    @FocusState private var isTexFieldFocused: Bool
+    @State private var viewModel: MonthlyBudgetViewModel = .init()
     
     var body: some View {
-        ScrollView {
-            VStack {
-                screenTitle
-                Spacer()
+        ZStack {
+            ThemeProvider(theme).colors.backgroundColors.secondary.color
+                .ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 8) {
+                    screenTitle
+                    screenSubtitle
+                    currencyInputField
+                    Spacer()
+                }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 30)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isTexFieldFocused = false
+            }
+            .gesture(
+                DragGesture().onChanged { _ in
+                    isTexFieldFocused = false
+                }
+            )
         }
     }
     
     private var screenTitle: some View {
         HStack(alignment: .center) {
-            Text("Monthly Budget")
+            Text(viewModel.screenTitle)
                 .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Spacer()
             Button {
-                viewModel.dismissBottomSheet()
+                parentViewModel.dismissBottomSheet()
             } label: {
                 Image(systemName: "xmark")
                     .padding(4)
@@ -38,6 +57,27 @@ struct MonthlyBudgetView: View {
                     .clipShape(.circle)
                     .contentShape(Rectangle())
             }
+        }
+    }
+    
+    private var screenSubtitle: some View {
+        Text(viewModel.screenSubtitle)
+            .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
+    }
+    
+    private var currencyInputField: some View {
+        CurrencyInputField(
+            infoTitle: viewModel.infoText,
+            value: $viewModel.amount,
+            isTextFieldFocused: $isTexFieldFocused,
+            validators: [CurrencyInputFieldValidator()],
+            placeholderString: viewModel.textFieldPlaceholder,
+            helperText: viewModel.helperText,
+            keyboardType: .decimalPad
+        ) { value, text in
+            print(value, text)
+        } actionOnReturnKey: {
+            print("KeyBoard returned")
         }
     }
 }
