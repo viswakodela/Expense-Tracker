@@ -17,15 +17,17 @@ final class MonthlyBudgetViewModel {
 
     init() {}
     
-    // This is used to update amount in the textfield when a preset is selected
-    func updateTextFieldValueWithPreset(preset: Double) {
+    // This will be triggered when a preset is selected
+    func onTapOf(preset: Double) {
         amount = preset
     }
     
-//    func invalidatePresetSelectionIfneeded() {
-//        selectedPresetBudgetAmount = nil
-//        amount = nil
-//    }
+    // This is used to invalidated the preset selection as soon as user started updating the amount in the TextField
+    func invalidatePresetSelectionIfneeded(amount: Double) {
+        if let selectedPresetBudgetAmount, amount != selectedPresetBudgetAmount {
+            self.selectedPresetBudgetAmount = nil
+        }
+    }
 }
 
 // MARK: Localized String

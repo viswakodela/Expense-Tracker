@@ -36,8 +36,8 @@ struct MonthlyBudgetView: View {
             .onTapGesture {
                 isTexFieldFocused = false
             }
-            .onChange(of: viewModel.selectedPresetBudgetAmount ?? .zero) { _, newValue in
-                viewModel.updateTextFieldValueWithPreset(preset: newValue)
+            .onChange(of: viewModel.amount) { _, amount in
+                viewModel.invalidatePresetSelectionIfneeded(amount: amount ?? .zero)
             }
             .gesture(
                 DragGesture().onChanged { _ in
@@ -88,7 +88,12 @@ struct MonthlyBudgetView: View {
     private var montlyPresetOptionsView: some View {
         VStack(alignment: .leading) {
             createSectionTitle(with: LocalizedStrings.quickPresetsText)
-            PillButtonSelectorView(options: viewModel.presetBudgetAmounts, selected: $viewModel.selectedPresetBudgetAmount)
+            PillButtonSelectorView(
+                options: viewModel.presetBudgetAmounts,
+                selected: $viewModel.selectedPresetBudgetAmount
+            ) { selectedItem in
+                viewModel.onTapOf(preset: selectedItem)
+            }
         }
     }
     
