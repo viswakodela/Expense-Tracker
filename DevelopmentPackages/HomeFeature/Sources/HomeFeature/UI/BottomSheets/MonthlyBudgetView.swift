@@ -25,6 +25,8 @@ struct MonthlyBudgetView: View {
                     screenTitle
                     screenSubtitle
                     currencyInputField
+                        .padding(.bottom, 16)
+                    montlyPresetOptionsView
                     Spacer()
                 }
             }
@@ -33,6 +35,9 @@ struct MonthlyBudgetView: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 isTexFieldFocused = false
+            }
+            .onChange(of: viewModel.amount) { _, amount in
+                viewModel.invalidatePresetSelectionIfneeded(amount: amount ?? .zero)
             }
             .gesture(
                 DragGesture().onChanged { _ in
@@ -74,8 +79,27 @@ struct MonthlyBudgetView: View {
             validators: [CurrencyInputFieldValidator()],
             placeholderString: LocalizedStrings.textFieldPlaceholder,
             helperText: LocalizedStrings.helperText,
-            keyboardType: .decimalPad
+            keyboardType: .decimalPad,
+            actionOnFocus: { isFocused in
+            }
         )
+    }
+    
+    private var montlyPresetOptionsView: some View {
+        VStack(alignment: .leading) {
+            createSectionTitle(with: LocalizedStrings.quickPresetsText)
+            PillButtonSelectorView(
+                options: viewModel.presetBudgetAmounts,
+                selected: $viewModel.selectedPresetBudgetAmount
+            ) { selectedAmount in
+                viewModel.onTapOfPreset(amount: selectedAmount)
+            }
+        }
+    }
+    
+    private func createSectionTitle(with text: String) -> some View {
+        Text(text)
+            .textStyle(.overline(color: ThemeProvider(theme).colors.textColors.secondary.color))
     }
 }
 
