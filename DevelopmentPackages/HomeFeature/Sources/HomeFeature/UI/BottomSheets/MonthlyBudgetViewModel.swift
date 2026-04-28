@@ -18,8 +18,8 @@ final class MonthlyBudgetViewModel {
     init() {}
     
     // This will be triggered when a preset is selected
-    func onTapOf(preset: Double) {
-        amount = preset
+    func onTapOfPreset(amount: Double) {
+        self.amount = amount
     }
     
     // This is used to invalidated the preset selection as soon as user started updating the amount in the TextField

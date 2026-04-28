@@ -91,8 +91,8 @@ struct MonthlyBudgetView: View {
             PillButtonSelectorView(
                 options: viewModel.presetBudgetAmounts,
                 selected: $viewModel.selectedPresetBudgetAmount
-            ) { selectedItem in
-                viewModel.onTapOf(preset: selectedItem)
+            ) { selectedAmount in
+                viewModel.onTapOfPreset(amount: selectedAmount)
             }
         }
     }
