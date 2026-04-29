@@ -13,6 +13,7 @@ final class MonthlyBudgetViewModel {
     
     var amount: Double?
     var selectedPresetBudgetAmount: Double?
+    var isToggleOn: Bool = false
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
 
     init() {}
@@ -28,6 +29,14 @@ final class MonthlyBudgetViewModel {
             self.selectedPresetBudgetAmount = nil
         }
     }
+    
+    func onTapOfSaveBudgetLimit() {
+        print("Save budget limit")
+    }
+    
+    func onTapOfRemoveBudgetLimit() {
+        print("Remove budget limit")
+    }
 }
 
 // MARK: Localized String
@@ -39,5 +48,10 @@ extension MonthlyBudgetViewModel {
         static let infoText: String = "Budget amount"
         static let helperText: String = "Tap to edit · Use keyboard to type amount"
         static let quickPresetsText: String = "QUICK PRESETS"
+        static let optionsText: String = "OPTIONS"
+        static let unusedBudgetTitle: String = "Roll over unused budget"
+        static let unusedBudgetHelperText: String = "Carry leftover to next month"
+        static let saveBudgetLimitString: String = "Save budget"
+        static let removeBudgetLimitString: String = "Remove budget limit"
     }
 }

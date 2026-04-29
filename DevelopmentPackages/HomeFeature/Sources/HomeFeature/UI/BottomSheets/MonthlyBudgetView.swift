@@ -27,8 +27,14 @@ struct MonthlyBudgetView: View {
                     currencyInputField
                         .padding(.bottom, 16)
                     montlyPresetOptionsView
-                    Spacer()
+                        .padding(.bottom, 16)
+                    rollOverToggleView
+                        .padding(.bottom, 16)
+                    saveBudgetButton
+                        .padding(.bottom, 16)
+                    deleteBudgetButton
                 }
+                .padding(.vertical, 16)
             }
             .padding(.horizontal, 20)
             .padding(.top, 30)
@@ -79,9 +85,7 @@ struct MonthlyBudgetView: View {
             validators: [CurrencyInputFieldValidator()],
             placeholderString: LocalizedStrings.textFieldPlaceholder,
             helperText: LocalizedStrings.helperText,
-            keyboardType: .decimalPad,
-            actionOnFocus: { isFocused in
-            }
+            keyboardType: .decimalPad
         )
     }
     
@@ -95,6 +99,57 @@ struct MonthlyBudgetView: View {
                 viewModel.onTapOfPreset(amount: selectedAmount)
             }
         }
+    }
+    
+    private var rollOverToggleView: some View {
+        VStack(alignment: .leading) {
+            createSectionTitle(with: LocalizedStrings.optionsText)
+            CardBase(
+                elevation: .none,
+                style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color),
+                padding: .init(top: 16, leading: 16, bottom: 16, trailing: 16)
+            ) {
+                HStack {
+                    Image(systemName: "repeat")
+                        .padding(6)
+                        .background {
+                            ThemeProvider(theme).colors.backgroundColors.tertiary.color
+                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(LocalizedStrings.unusedBudgetTitle)
+                            .textStyle(.rowBody(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
+                        Text(LocalizedStrings.unusedBudgetHelperText)
+                            .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
+                    }
+                    Spacer()
+                    Toggle("", isOn: $viewModel.isToggleOn)
+                        .labelsHidden()
+                }
+            }
+        }
+    }
+
+    private var saveBudgetButton: some View {
+        Button {
+            viewModel.onTapOfSaveBudgetLimit()
+        } label: {
+            Text(LocalizedStrings.saveBudgetLimitString)
+                .frame(maxWidth: .infinity)
+                .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
+        }
+        .buttonStyle(.primary)
+
+    }
+
+    private var deleteBudgetButton: some View {
+        Button {
+            viewModel.onTapOfRemoveBudgetLimit()
+        } label: {
+            Text(LocalizedStrings.removeBudgetLimitString)
+                .frame(maxWidth: .infinity)
+                .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.danger.color))
+        }
+        .buttonStyle(.destructive)
     }
     
     private func createSectionTitle(with text: String) -> some View {
