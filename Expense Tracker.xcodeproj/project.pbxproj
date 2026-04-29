@@ -19,6 +19,7 @@
 		BD7342522F9ACE360049A766 /* HomeFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = HomeFeature; path = DevelopmentPackages/HomeFeature; sourceTree = "<group>"; };
 		BD7AA7322F9ACFE4006B6D9E /* AnalyticsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AnalyticsFeature; path = DevelopmentPackages/AnalyticsFeature; sourceTree = "<group>"; };
 		BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Expense Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BDDD87492FA198D100C9D8BE /* ExpenseTrackerCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = ExpenseTrackerCore; path = DevelopmentPackages/ExpenseTrackerCore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -71,6 +72,7 @@
 				BDD0B5D72F956D6B007602B5 /* Expense Tracker */,
 				BD7342532F9ACE8B0049A766 /* Frameworks */,
 				BDD0B5D62F956D6B007602B5 /* Products */,
+				BDDD87492FA198D100C9D8BE /* ExpenseTrackerCore */,
 				BD7342522F9ACE360049A766 /* HomeFeature */,
 				BD7AA7322F9ACFE4006B6D9E /* AnalyticsFeature */,
 				BD359CE32F9D343300F2B33E /* CoreNavigation */,
