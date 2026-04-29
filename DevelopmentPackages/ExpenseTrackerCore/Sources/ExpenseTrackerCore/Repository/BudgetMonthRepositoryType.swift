@@ -5,11 +5,13 @@
 //  Created by Viswa Kodela on 2026-04-28.
 //
 
+import Foundation
+
 /// Defines the contract for reading and writing monthly budget records.
 ///
 /// Conforming types are responsible for persisting `BudgetMonthDomain` values
 /// and must be safe to use from any concurrency context (`Sendable`).
-public protocol BudgetMonthRepository: Sendable {
+public protocol BudgetMonthRepositoryType: Sendable {
 
     /// Returns the budget month record for the given month and year, creating one if it does not exist.
     ///
@@ -26,7 +28,7 @@ public protocol BudgetMonthRepository: Sendable {
     ///
     /// - Returns: An array of `BudgetMonthDomain` values, or an empty array if none exist.
     /// - Throws: A persistence error if the fetch fails.
-    func fetchAllMonths() async throws -> [BudgetMonthDomain]
+    func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain]
 
     /// Sets or removes the spending limit for the specified month.
     ///
