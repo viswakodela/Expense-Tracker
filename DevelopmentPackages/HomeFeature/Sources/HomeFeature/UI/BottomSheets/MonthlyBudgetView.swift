@@ -13,8 +13,12 @@ struct MonthlyBudgetView: View {
     @Environment(\.preferredTheme) var theme: Theme
     @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
     @FocusState private var isTexFieldFocused: Bool
-    @State private var viewModel: MonthlyBudgetViewModel = .init()
+    @State private var viewModel: MonthlyBudgetViewModel
     private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings
+    
+    init() {
+        self.viewModel = .init()
+    }
     
     var body: some View {
         ZStack {
@@ -131,7 +135,9 @@ struct MonthlyBudgetView: View {
 
     private var saveBudgetButton: some View {
         Button {
-            viewModel.onTapOfSaveBudgetLimit()
+            Task {
+                await viewModel.onTapOfSaveBudgetLimit()
+            }
         } label: {
             Text(LocalizedStrings.saveBudgetLimitString)
                 .frame(maxWidth: .infinity)
@@ -158,7 +164,8 @@ struct MonthlyBudgetView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     MonthlyBudgetView()
-        .environment(HomeViewModel())
 }
+#endif

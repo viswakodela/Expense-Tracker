@@ -9,30 +9,24 @@ import SwiftData
 import ExpenseTrackerCore
 import Foundation
 
-@MainActor
-public final class BudgetMonthRepository: BudgetMonthRepositoryType {
-
-    private let modelContext: ModelContext
-
-    public init(modelContext: ModelContext) {
-        self.modelContext = modelContext
-    }
+@ModelActor
+public actor BudgetMonthRepository: BudgetMonthRepositoryType {
 
     public func fetchOrCreate(month: Int, year: Int) async throws -> BudgetMonthDomain {
-        let budgetMonth: BudgetMonthRecord = .init(month: month, year: year)
         var descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
-            predicate: #Predicate { $0.month == budgetMonth.month && $0.year == budgetMonth.year }
+            predicate: #Predicate { $0.month == month && $0.year == year }
         )
         descriptor.fetchLimit = 1
         if let existing = try modelContext.fetch(descriptor).first {
             return existing.toDomain()
         }
+        let budgetMonth: BudgetMonthRecord = .init(month: month, year: year)
         modelContext.insert(budgetMonth)
         try modelContext.save()
         return budgetMonth.toDomain()
     }
     
-    public func fetchAllMonths(sortOrder: SortOrder) async throws -> [ExpenseTrackerCore.BudgetMonthDomain] {
+    public func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain] {
         let descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
             sortBy: [
                 SortDescriptor(\.year, order: sortOrder),
@@ -43,10 +37,24 @@ public final class BudgetMonthRepository: BudgetMonthRepositoryType {
     }
     
     public func updateLimit(_ limit: Double?, month: Int, year: Int) async throws {
-        
+        var descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
+            predicate: #Predicate { $0.month == month && $0.year == year }
+        )
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
+            existing.limit = limit
+            try modelContext.save()
+        }
     }
-    
+
     public func updateRollover(_ enabled: Bool, month: Int, year: Int) async throws {
-        
+        var descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
+            predicate: #Predicate { $0.month == month && $0.year == year }
+        )
+        descriptor.fetchLimit = 1
+        if let existing = try modelContext.fetch(descriptor).first {
+            existing.rolloverEnabled = enabled
+            try modelContext.save()
+        }
     }
 }

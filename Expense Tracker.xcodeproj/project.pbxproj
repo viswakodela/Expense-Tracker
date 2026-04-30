@@ -12,6 +12,8 @@
 		BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
 		BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */; };
 		BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */; };
+		BD9464F82FA1C40B00E05500 /* ExpenseTrackerData in Frameworks */ = {isa = PBXBuildFile; productRef = BDAD22CE2FA1C371001A3C43 /* ExpenseTrackerData */; };
+		BD9465092FA1C4DC00E05500 /* ExpenseTrackerCore in Frameworks */ = {isa = PBXBuildFile; productRef = BD9465082FA1C4DC00E05500 /* ExpenseTrackerCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,9 +51,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD9464F82FA1C40B00E05500 /* ExpenseTrackerData in Frameworks */,
 				BD2B3FA92F9DB8DF00795F30 /* MobileDesignSystem in Frameworks */,
 				BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */,
 				BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */,
+				BD9465092FA1C4DC00E05500 /* ExpenseTrackerCore in Frameworks */,
 				BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */,
 				BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */,
 			);
@@ -114,6 +118,8 @@
 				BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */,
 				BD359CE42F9D41EC00F2B33E /* CoreNavigation */,
 				BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */,
+				BDAD22CE2FA1C371001A3C43 /* ExpenseTrackerData */,
+				BD9465082FA1C4DC00E05500 /* ExpenseTrackerCore */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -429,6 +435,14 @@
 		BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AnalyticsFeature;
+		};
+		BD9465082FA1C4DC00E05500 /* ExpenseTrackerCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ExpenseTrackerCore;
+		};
+		BDAD22CE2FA1C371001A3C43 /* ExpenseTrackerData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ExpenseTrackerData;
 		};
 		BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;

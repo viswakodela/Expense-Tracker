@@ -15,8 +15,12 @@ final class MonthlyBudgetViewModel {
     var selectedPresetBudgetAmount: Double?
     var isToggleOn: Bool = false
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
+    
+    private let calendar: Calendar
 
-    init() {}
+    init(calendar: Calendar = .current) {
+        self.calendar = calendar
+    }
     
     // This will be triggered when a preset is selected
     func onTapOfPreset(amount: Double) {
@@ -30,8 +34,17 @@ final class MonthlyBudgetViewModel {
         }
     }
     
-    func onTapOfSaveBudgetLimit() {
-        print("Save budget limit")
+    func onTapOfSaveBudgetLimit() async {
+//        guard let amount else {
+//            return
+//        }
+//
+//        do {
+//            let budgetMonthRecord = try await budgetMonthRepository.fetchOrCreate(month: calendar.month(from: .now), year: calendar.year(from: .now))
+//            try await budgetMonthRepository.updateLimit(amount, month: calendar.month(from: .now), year: calendar.year(from: .now))
+//        } catch {
+//            print(error)
+//        }
     }
     
     func onTapOfRemoveBudgetLimit() {

@@ -12,12 +12,10 @@ public enum ModelContainerFactory {
 
     /// Live container — persisted to disk, used in production
     public static let live: ModelContainer = makeContainer(inMemory: false)
-    
+
     /// In-memory container — used in SwiftUI Previews and unit tests
     public static let preview: ModelContainer = makeContainer(inMemory: true)
-    
-    // ── Private factory ───────────────────────────────────────
-    
+
     private static func makeContainer(inMemory: Bool) -> ModelContainer {
         do {
             let container = try ModelContainer(

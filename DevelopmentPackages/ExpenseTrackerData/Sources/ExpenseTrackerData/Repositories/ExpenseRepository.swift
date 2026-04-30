@@ -9,14 +9,8 @@ import Foundation
 import SwiftData
 import ExpenseTrackerCore
 
-@MainActor
-public final class ExpenseRepository: ExpenseRepositoryType {
-
-    private let modelContext: ModelContext
-
-    public init(modelContext: ModelContext) {
-        self.modelContext = modelContext
-    }
+@ModelActor
+public actor ExpenseRepository: ExpenseRepositoryType {
 
     public func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
         let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor<ExpenseRecord>(
@@ -37,9 +31,10 @@ public final class ExpenseRepository: ExpenseRepositoryType {
     }
 
     public func updateExpense(_ expense: ExpenseDomain) async throws {
-        let descriptor: FetchDescriptor<ExpenseRecord> = .init(predicate: #Predicate { $0.stableID == expense.id })
+        let expenseID = expense.id
+        let descriptor: FetchDescriptor<ExpenseRecord> = .init(predicate: #Predicate { $0.stableID == expenseID })
         guard let record: ExpenseRecord = try modelContext.fetch(descriptor).first else {
-            throw RepositoryError.notFount(id: expense.id)
+            throw RepositoryError.notFound(id: expense.id)
         }
         record.apply(from: expense)
         try modelContext.save()
@@ -48,7 +43,7 @@ public final class ExpenseRepository: ExpenseRepositoryType {
     public func deleteExpense(id: UUID) async throws {
         let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor(predicate: #Predicate { $0.stableID == id })
         guard let record = try modelContext.fetch(descriptor).first else {
-            throw RepositoryError.notFount(id: id)
+            throw RepositoryError.notFound(id: id)
         }
         modelContext.delete(record)
         try modelContext.save()
@@ -71,6 +66,6 @@ public final class ExpenseRepository: ExpenseRepositoryType {
     }
 }
 
-enum RepositoryError: Error {
-    case notFount(id: UUID)
+public enum RepositoryError: Error {
+    case notFound(id: UUID)
 }
