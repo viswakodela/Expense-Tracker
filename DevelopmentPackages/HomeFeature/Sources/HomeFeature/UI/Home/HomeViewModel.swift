@@ -61,7 +61,6 @@ private extension HomeViewModel {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
             self.budgetMonth = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
-            print(budgetMonth)
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
         }

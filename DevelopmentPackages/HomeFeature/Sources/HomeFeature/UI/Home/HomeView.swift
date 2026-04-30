@@ -135,6 +135,9 @@ public struct HomeView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     HomeView()
+        .preferredTheme(.defaultTheme)
 }
+#endif // DEBUG

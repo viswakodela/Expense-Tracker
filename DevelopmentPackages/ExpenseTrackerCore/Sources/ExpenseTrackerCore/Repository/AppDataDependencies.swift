@@ -30,4 +30,9 @@ public extension EnvironmentValues {
         get { self[AppDataDependenciesKey.self] }
         set { self[AppDataDependenciesKey.self] = newValue }
     }
+
+    var previewAppDataDependencies: AppDataDependencies? {
+        get { self[AppDataDependenciesKey.self] }
+        set { self[AppDataDependenciesKey.self] = newValue }
+    }
 }
