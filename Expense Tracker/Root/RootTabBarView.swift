@@ -86,6 +86,6 @@ import ExpenseTrackerCore
 #Preview {
     let container = ModelContainerFactory.preview
     RootTabBarView()
-        .environment(\.appDependencies, .preview(container: container))
+        .environment(\.appDataDependencies, .preview(container: container))
 }
 #endif

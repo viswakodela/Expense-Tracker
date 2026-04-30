@@ -28,7 +28,13 @@ struct Expense_TrackerApp: App {
             RootTabBarView()
                 .preferredTheme(.defaultTheme)
                 .addRouter(appRouter)
-                .environment(\.appDependencies, AppDataDependencies.live(container: modelContainer))
+                .environment(\.appDataDependencies, AppDataDependencies.live(container: modelContainer))
+                .onAppear {
+                    #if DEBUG
+                    let coreDataPath: String = URL.applicationSupportDirectory.path(percentEncoded: false)
+                    print(coreDataPath)
+                    #endif
+                }
         }
     }
 }

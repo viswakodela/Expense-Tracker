@@ -14,7 +14,8 @@ final class MonthlyBudgetViewModel {
     
     var amount: Double?
     var selectedPresetBudgetAmount: Double?
-    var isToggleOn: Bool = false
+    var isRollOverToggleOn: Bool = false
+    private(set) var savedMonthlyBudget: BudgetMonthDomain?
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
 
     private var dataDependencies: AppDataDependencies?
@@ -34,23 +35,32 @@ final class MonthlyBudgetViewModel {
     }
     
     // This is used to invalidated the preset selection as soon as user started updating the amount in the TextField
-    func invalidatePresetSelectionIfneeded(amount: Double) {
+    func invalidatePresetSelectionIfNeeded(amount: Double) {
         if let selectedPresetBudgetAmount, amount != selectedPresetBudgetAmount {
             self.selectedPresetBudgetAmount = nil
         }
     }
     
     func onTapOfSaveBudgetLimit() async {
-//        guard let amount else {
-//            return
-//        }
-//
-//        do {
-//            let budgetMonthRecord = try await budgetMonthRepository.fetchOrCreate(month: calendar.month(from: .now), year: calendar.year(from: .now))
-//            try await budgetMonthRepository.updateLimit(amount, month: calendar.month(from: .now), year: calendar.year(from: .now))
-//        } catch {
-//            print(error)
-//        }
+        guard let amount, let budgetMonthRepository = dataDependencies?.budgetMonthRepository else {
+            return
+        }
+
+        do {
+            let now: Date = .now
+            let month: Int = calendar.component(.month, from: now)
+            let year: Int = calendar.component(.year, from: now)
+            let budgetMonthDomain :BudgetMonthDomain = .init(
+                month: month,
+                year: year,
+                limit: amount,
+                rolloverEnabled: isRollOverToggleOn,
+                expenses: []
+            )
+            self.savedMonthlyBudget = try await budgetMonthRepository.addBudgetMonth(budgetMonthDomain)
+        } catch {
+            print(error)
+        }
     }
     
     func onTapOfRemoveBudgetLimit() {

@@ -1,6 +1,6 @@
 //
 //  AppDataDependencies.swift
-//  ExpenseTrackerData
+//  ExpenseTrackerCore
 //
 //  Created by Viswa Kodela on 2026-04-29.
 //
@@ -21,13 +21,13 @@ public struct AppDataDependencies: Sendable {
     }
 }
 
-private struct AppDependenciesKey: EnvironmentKey {
+private struct AppDataDependenciesKey: EnvironmentKey {
     static let defaultValue: AppDataDependencies? = nil
 }
 
 public extension EnvironmentValues {
-    var appDependencies: AppDataDependencies? {
-        get { self[AppDependenciesKey.self] }
-        set { self[AppDependenciesKey.self] = newValue }
+    var appDataDependencies: AppDataDependencies? {
+        get { self[AppDataDependenciesKey.self] }
+        set { self[AppDataDependenciesKey.self] = newValue }
     }
 }

@@ -48,11 +48,15 @@ struct MonthlyBudgetView: View {
             .onAppear {
                 viewModel.initializeDependencies(appDataDependencies)
             }
+            .onChange(of: viewModel.amount) { _, amount in
+                viewModel.invalidatePresetSelectionIfNeeded(amount: amount ?? .zero)
+            }
+            .onChange(of: viewModel.savedMonthlyBudget) { _, newValue in
+                guard let newValue else { return }
+                parentViewModel.updateBudgetMonth(with: newValue)
+            }
             .onTapGesture {
                 isTexFieldFocused = false
-            }
-            .onChange(of: viewModel.amount) { _, amount in
-                viewModel.invalidatePresetSelectionIfneeded(amount: amount ?? .zero)
             }
             .gesture(
                 DragGesture().onChanged { _ in
@@ -124,6 +128,7 @@ struct MonthlyBudgetView: View {
                         .background {
                             ThemeProvider(theme).colors.backgroundColors.tertiary.color
                         }
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(LocalizedStrings.unusedBudgetTitle)
                             .textStyle(.rowBody(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
@@ -131,7 +136,7 @@ struct MonthlyBudgetView: View {
                             .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
                     }
                     Spacer()
-                    Toggle("", isOn: $viewModel.isToggleOn)
+                    Toggle("", isOn: $viewModel.isRollOverToggleOn)
                         .labelsHidden()
                 }
             }
@@ -142,6 +147,7 @@ struct MonthlyBudgetView: View {
         Button {
             Task {
                 await viewModel.onTapOfSaveBudgetLimit()
+                parentViewModel.dismissBottomSheet()
             }
         } label: {
             Text(LocalizedStrings.saveBudgetLimitString)

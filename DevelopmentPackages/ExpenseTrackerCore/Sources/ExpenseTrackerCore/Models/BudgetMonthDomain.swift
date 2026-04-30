@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct BudgetMonthDomain: Identifiable, Sendable {
+public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
     public let id: String // "2026-04 {year-month}"
     public let month: Int
     public let year: Int

@@ -33,11 +33,11 @@ public extension Calendar {
     }
     
     func month(from date: Date) -> Int {
-        dateComponents([.month], from: date, to: .now).month ?? 0
+        component(.month, from: date)
     }
     
     func year(from date: Date) -> Int {
-        dateComponents([.year], from: date, to: .now).year ?? 0
+        component(.year, from: date)
     }
 
     // MARK: - Fraction / Progress

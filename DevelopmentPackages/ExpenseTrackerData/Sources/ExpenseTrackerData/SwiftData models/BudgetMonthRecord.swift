@@ -29,7 +29,15 @@ final class BudgetMonthRecord {
         self.rolloverEnabled = rolloverEnabled
         self.expenses = []
     }
-    
+
+    init(from domain: BudgetMonthDomain) {
+        self.month = domain.month
+        self.year = domain.year
+        self.limit = domain.limit
+        self.rolloverEnabled = domain.rolloverEnabled
+        self.expenses = domain.expenses.map { ExpenseRecord(from: $0) }
+    }
+
     // Mapping function to map SwiftData -> Domain model
     func toDomain() -> BudgetMonthDomain {
         BudgetMonthDomain(
