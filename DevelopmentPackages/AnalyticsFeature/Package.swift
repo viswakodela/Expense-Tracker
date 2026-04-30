@@ -20,7 +20,9 @@ let package = Package(
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "AnalyticsFeature",
-            dependencies: ["MobileDesignSystem"]
+            dependencies: [
+                .product(name: "MobileDesignSystem", package: "MobileDesignSystem")
+            ]
         ),
         .testTarget(
             name: "AnalyticsFeatureTests",

@@ -6,10 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 import MobileDesignSystem
 import CoreNavigation
 import HomeFeature
 import AnalyticsFeature
+import ExpenseTrackerCore
 
 struct RootTabBarView: View {
 
@@ -21,7 +23,7 @@ struct RootTabBarView: View {
         @Bindable var appRouter = appRouter
 
         TabView(selection: $selectedTab) {
-            
+
             NavigationStack(path: $appRouter.homePath) {
                 HomeView()
             }
@@ -33,7 +35,7 @@ struct RootTabBarView: View {
 
             NavigationStack(path: $appRouter.analyticsPath) {
                 AnalyticsView()
-                    
+
             }
             .tabItem {
                 Image(systemName: AppTab.analytics.icon(isSelected: appRouter.selectedTab == .analytics))
@@ -45,39 +47,12 @@ struct RootTabBarView: View {
     }
 }
 
-extension AppTab {
-    var tabName: String {
-        switch self {
-        case .home:
-            "Home"
-        case .analytics:
-            "Analytics"
-        }
-    }
-    
-    var selectedIcon: String {
-        switch self {
-        case .home:
-            "house.fill"
-        case .analytics:
-            "chart.pie.fill"
-        }
-    }
-    
-    var icon: String {
-        switch self {
-        case .home:
-            "house"
-        case .analytics:
-            "chart.pie"
-        }
-    }
-    
-    func icon(isSelected: Bool) -> String {
-        isSelected ? selectedIcon : icon
-    }
-}
-
+#if DEBUG
+import ExpenseTrackerData
+import ExpenseTrackerCore
 #Preview {
+    let container = ModelContainerFactory.preview
     RootTabBarView()
+        .environment(\.previewAppDataDependencies, .preview(container: container))
 }
+#endif

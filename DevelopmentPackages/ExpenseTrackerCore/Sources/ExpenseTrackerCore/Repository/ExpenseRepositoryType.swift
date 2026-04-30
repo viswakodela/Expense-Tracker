@@ -7,10 +7,10 @@
 
 import Foundation
 
-public protocol ExpenseRepository: Sendable {
+public protocol ExpenseRepositoryType: Sendable {
     
     /// Fetch all expenses for a given month/year
-    func fetchExpenses(month: Int, year: Int) async throws -> [ExpenseDomain]
+    func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseDomain]
     
     /// Add a new expense — returns the saved domain model
     @discardableResult

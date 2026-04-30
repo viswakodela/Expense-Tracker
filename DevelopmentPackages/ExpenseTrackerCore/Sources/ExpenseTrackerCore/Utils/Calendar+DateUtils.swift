@@ -31,6 +31,14 @@ public extension Calendar {
     func totalDays(in date: Date) -> Int {
         range(of: .day, in: .month, for: date)?.count ?? 0
     }
+    
+    func month(from date: Date) -> Int {
+        component(.month, from: date)
+    }
+    
+    func year(from date: Date) -> Int {
+        component(.year, from: date)
+    }
 
     // MARK: - Fraction / Progress
 

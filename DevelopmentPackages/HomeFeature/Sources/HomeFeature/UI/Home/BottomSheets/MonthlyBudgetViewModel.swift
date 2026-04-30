@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import ExpenseTrackerCore
 
 @MainActor
 @Observable
@@ -13,25 +14,53 @@ final class MonthlyBudgetViewModel {
     
     var amount: Double?
     var selectedPresetBudgetAmount: Double?
-    var isToggleOn: Bool = false
+    var isRollOverToggleOn: Bool = false
+    private(set) var savedMonthlyBudget: BudgetMonthDomain?
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
 
-    init() {}
-    
+    private var dataDependencies: AppDataDependencies?
+    private let calendar: Calendar
+
+    init(calendar: Calendar = .current) {
+        self.calendar = calendar
+    }
+
+    func initializeDependencies(_ dataDependencies: AppDataDependencies?) {
+        self.dataDependencies = dataDependencies
+    }
+
     // This will be triggered when a preset is selected
     func onTapOfPreset(amount: Double) {
         self.amount = amount
     }
     
     // This is used to invalidated the preset selection as soon as user started updating the amount in the TextField
-    func invalidatePresetSelectionIfneeded(amount: Double) {
+    func invalidatePresetSelectionIfNeeded(amount: Double) {
         if let selectedPresetBudgetAmount, amount != selectedPresetBudgetAmount {
             self.selectedPresetBudgetAmount = nil
         }
     }
     
-    func onTapOfSaveBudgetLimit() {
-        print("Save budget limit")
+    func onTapOfSaveBudgetLimit() async {
+        guard let amount, let budgetMonthRepository = dataDependencies?.budgetMonthRepository else {
+            return
+        }
+
+        do {
+            let now: Date = .now
+            let month: Int = calendar.component(.month, from: now)
+            let year: Int = calendar.component(.year, from: now)
+            let budgetMonthDomain :BudgetMonthDomain = .init(
+                month: month,
+                year: year,
+                limit: amount,
+                rolloverEnabled: isRollOverToggleOn,
+                expenses: []
+            )
+            self.savedMonthlyBudget = try await budgetMonthRepository.addBudgetMonth(budgetMonthDomain)
+        } catch {
+            print(error)
+        }
     }
     
     func onTapOfRemoveBudgetLimit() {

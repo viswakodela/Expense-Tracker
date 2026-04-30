@@ -7,14 +7,20 @@
 
 import SwiftUI
 import MobileDesignSystem
+import ExpenseTrackerCore
 
 struct MonthlyBudgetView: View {
     
     @Environment(\.preferredTheme) var theme: Theme
+    @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
     @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
+    @State private var viewModel: MonthlyBudgetViewModel
     @FocusState private var isTexFieldFocused: Bool
-    @State private var viewModel: MonthlyBudgetViewModel = .init()
     private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings
+    
+    init() {
+        self._viewModel = State(initialValue: MonthlyBudgetViewModel())
+    }
     
     var body: some View {
         ZStack {
@@ -26,7 +32,7 @@ struct MonthlyBudgetView: View {
                     screenSubtitle
                     currencyInputField
                         .padding(.bottom, 16)
-                    montlyPresetOptionsView
+                    monthlyPresetOptionsView
                         .padding(.bottom, 16)
                     rollOverToggleView
                         .padding(.bottom, 16)
@@ -39,11 +45,18 @@ struct MonthlyBudgetView: View {
             .padding(.horizontal, 20)
             .padding(.top, 30)
             .contentShape(Rectangle())
-            .onTapGesture {
-                isTexFieldFocused = false
+            .onAppear {
+                viewModel.initializeDependencies(appDataDependencies)
             }
             .onChange(of: viewModel.amount) { _, amount in
-                viewModel.invalidatePresetSelectionIfneeded(amount: amount ?? .zero)
+                viewModel.invalidatePresetSelectionIfNeeded(amount: amount ?? .zero)
+            }
+            .onChange(of: viewModel.savedMonthlyBudget) { _, newValue in
+                guard let newValue else { return }
+                parentViewModel.updateBudgetMonth(with: newValue)
+            }
+            .onTapGesture {
+                isTexFieldFocused = false
             }
             .gesture(
                 DragGesture().onChanged { _ in
@@ -89,7 +102,7 @@ struct MonthlyBudgetView: View {
         )
     }
     
-    private var montlyPresetOptionsView: some View {
+    private var monthlyPresetOptionsView: some View {
         VStack(alignment: .leading) {
             createSectionTitle(with: LocalizedStrings.quickPresetsText)
             PillButtonSelectorView(
@@ -115,6 +128,7 @@ struct MonthlyBudgetView: View {
                         .background {
                             ThemeProvider(theme).colors.backgroundColors.tertiary.color
                         }
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(LocalizedStrings.unusedBudgetTitle)
                             .textStyle(.rowBody(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
@@ -122,7 +136,7 @@ struct MonthlyBudgetView: View {
                             .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
                     }
                     Spacer()
-                    Toggle("", isOn: $viewModel.isToggleOn)
+                    Toggle("", isOn: $viewModel.isRollOverToggleOn)
                         .labelsHidden()
                 }
             }
@@ -131,7 +145,10 @@ struct MonthlyBudgetView: View {
 
     private var saveBudgetButton: some View {
         Button {
-            viewModel.onTapOfSaveBudgetLimit()
+            Task {
+                await viewModel.onTapOfSaveBudgetLimit()
+                parentViewModel.dismissBottomSheet()
+            }
         } label: {
             Text(LocalizedStrings.saveBudgetLimitString)
                 .frame(maxWidth: .infinity)
@@ -158,7 +175,8 @@ struct MonthlyBudgetView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     MonthlyBudgetView()
-        .environment(HomeViewModel())
 }
+#endif

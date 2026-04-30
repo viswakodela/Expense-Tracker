@@ -5,11 +5,24 @@
 //  Created by Viswa Kodela on 2026-04-28.
 //
 
+import Foundation
+
 /// Defines the contract for reading and writing monthly budget records.
 ///
 /// Conforming types are responsible for persisting `BudgetMonthDomain` values
 /// and must be safe to use from any concurrency context (`Sendable`).
-public protocol BudgetMonthRepository: Sendable {
+public protocol BudgetMonthRepositoryType: Sendable {
+
+    /// Persists a new budget month record and returns the saved value.
+    ///
+    /// Use this method to insert a fully constructed `BudgetMonthDomain` into the
+    /// persistence layer. The return value can be discarded when the caller does not need the saved copy.
+    ///
+    /// - Parameter budgetMonthDomain: The budget month to persist.
+    /// - Returns: The mapped `BudgetMonthDomain`.
+    /// - Throws: A persistence error if the write fails.
+    @discardableResult
+    func addBudgetMonth(_ budgetMonthDomain: BudgetMonthDomain) async throws -> BudgetMonthDomain
 
     /// Returns the budget month record for the given month and year, creating one if it does not exist.
     ///
@@ -18,7 +31,7 @@ public protocol BudgetMonthRepository: Sendable {
     ///   - year: The four-digit calendar year.
     /// - Returns: The existing or newly created `BudgetMonthDomain`.
     /// - Throws: A persistence error if the fetch or creation fails.
-    func fetchOrCreate(month: Int, year: Int) async throws -> BudgetMonthDomain
+    func fetchBudgetFor(month: Int, year: Int) async throws -> BudgetMonthDomain?
 
     /// Returns all months that contain at least one expense, ordered chronologically.
     ///
@@ -26,7 +39,7 @@ public protocol BudgetMonthRepository: Sendable {
     ///
     /// - Returns: An array of `BudgetMonthDomain` values, or an empty array if none exist.
     /// - Throws: A persistence error if the fetch fails.
-    func fetchAllMonths() async throws -> [BudgetMonthDomain]
+    func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain]
 
     /// Sets or removes the spending limit for the specified month.
     ///

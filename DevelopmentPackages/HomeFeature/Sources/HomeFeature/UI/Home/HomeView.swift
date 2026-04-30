@@ -7,10 +7,12 @@
 
 import SwiftUI
 import MobileDesignSystem
+import ExpenseTrackerCore
 
 public struct HomeView: View {
     
-    @Environment(\.preferredTheme) var theme: Theme
+    @Environment(\.preferredTheme) private var theme: Theme
+    @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
     @State private var viewModel: HomeViewModel
     
     public init() {
@@ -25,7 +27,11 @@ public struct HomeView: View {
                 ScrollView(.vertical) {
                     VStack {
                         navigationHeader
-                        heroCard
+                        if viewModel.isBudgetMonthAvailable {
+                            Text("Budget: \(viewModel.budgetMonth?.limit ?? 0, format: .number)")
+                        } else {
+                            limitUnavailableBudgetCard
+                        }
                     }
                     .padding(.horizontal, 16)
                 }
@@ -35,15 +41,21 @@ public struct HomeView: View {
         }
         .toolbar(.hidden)
         .task {
-            await viewModel.onViewappear()
+            viewModel.initializeDependencies(dataDependencies)
+            await viewModel.onViewAppear()
         }
-        .bottomSheet(isPresented: $viewModel.isBottmSheetPresented) {
+        .bottomSheet(isPresented: $viewModel.isBottomSheetPresented) {
             HomeViewBottomSheet()
                 .environment(viewModel)
         }
+//        .onChange(of: viewModel.budgetMonth) { oldValue, newValue in
+//            if oldValue?.limit != newValue?.limit {
+//                
+//            }
+//        }
     }
     
-    private var heroCard: some View {
+    private var limitUnavailableBudgetCard: some View {
         CardBase.hero {
             VStack(spacing: 8) {
                 Text("🎯")
@@ -123,6 +135,9 @@ public struct HomeView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     HomeView()
+        .preferredTheme(.defaultTheme)
 }
+#endif // DEBUG

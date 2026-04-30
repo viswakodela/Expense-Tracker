@@ -9,33 +9,33 @@ import SwiftUI
 import SwiftData
 import MobileDesignSystem
 import CoreNavigation
+import ExpenseTrackerCore
+import ExpenseTrackerData
 
 @main
 struct Expense_TrackerApp: App {
-    private let sharedModelContainer: ModelContainer
     private let appRouter = AppRouter()
-    
+    private let appDataDependencies: AppDataDependencies
+    private let modelContainer: ModelContainer
+
     init() {
-        let schema = Schema([
-            MonthlyBudget.self,
-            Expense.self
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-        
-        do {
-            sharedModelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
+        modelContainer = ModelContainerFactory.live
+        appDataDependencies = .live(container: modelContainer)
     }
-    
 
     var body: some Scene {
         WindowGroup {
             RootTabBarView()
                 .preferredTheme(.defaultTheme)
-                .addRouter(.init())
+                .addRouter(appRouter)
+                .environment(\.appDataDependencies, AppDataDependencies.live(container: modelContainer))
+            #if DEBUG
+                .environment(\.previewAppDataDependencies, AppDataDependencies.preview(container: modelContainer))
+                .onAppear {
+                    let coreDataPath: String = URL.applicationSupportDirectory.path(percentEncoded: false)
+                    print(coreDataPath)
+                }
+            #endif
         }
-        .modelContainer(sharedModelContainer)
     }
 }
