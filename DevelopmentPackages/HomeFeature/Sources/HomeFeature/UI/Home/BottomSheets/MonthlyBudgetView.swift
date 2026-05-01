@@ -53,7 +53,9 @@ struct MonthlyBudgetView: View {
             }
             .onChange(of: viewModel.savedMonthlyBudget) { _, newValue in
                 guard let newValue else { return }
-                parentViewModel.updateBudgetMonth(with: newValue)
+                Task {
+                    await parentViewModel.updateBudgetMonth(with: newValue)
+                }
             }
             .onTapGesture {
                 isTexFieldFocused = false

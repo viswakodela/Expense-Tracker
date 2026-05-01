@@ -550,122 +550,45 @@
   .budget-pct { font-size: 13px; font-weight: 700; color: #34C759; }
 
   /* ─── DESIGN INSPECTOR ─── */
-  #inspector {
-    position: fixed; top: 0; left: 0;
-    pointer-events: none; z-index: 99999;
-    opacity: 0; transition: opacity 0.15s ease;
-  }
+  #inspector { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; opacity: 0; transition: opacity 0.15s ease; }
   #inspector.visible { opacity: 1; }
-  .inspector-box {
-    background: #1C1C1E; border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 14px; padding: 14px 16px;
-    min-width: 290px; max-width: 340px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
-    transform: translate(14px, 14px);
-  }
-
-  /* Section header inside inspector */
-  .insp-section {
-    font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.3);
-    text-transform: uppercase; letter-spacing: 1px;
-    margin: 10px 0 6px;
-  }
+  .inspector-box { background: #1C1C1E; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 14px 16px; min-width: 290px; max-width: 340px; box-shadow: 0 8px 32px rgba(0,0,0,0.6); transform: translate(14px,14px); }
+  .insp-section { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; margin: 10px 0 6px; }
   .insp-section:first-child { margin-top: 0; }
-
-  /* Chips */
   .chip { border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
   .chip-label { font-size: 10px; font-weight: 500; flex-shrink: 0; width: 40px; }
-  .chip-value {
-    font-size: 11px; font-weight: 700; font-family: 'SF Mono','Fira Code',monospace;
-    cursor: pointer; pointer-events: auto; user-select: all; flex: 1;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .chip-value { font-size: 11px; font-weight: 700; font-family: 'SF Mono','Fira Code',monospace; cursor: pointer; pointer-events: auto; user-select: all; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chip-value:hover { opacity: 0.7; }
-
-  /* Chip themes */
   .chip-type   { background: rgba(75,75,222,0.16);  border: 1px solid rgba(75,75,222,0.32); }
-  .chip-type   .chip-label { color: rgba(123,123,240,0.8); }
-  .chip-type   .chip-value { color: #7B7BF0; }
+  .chip-type   .chip-label { color: rgba(123,123,240,0.8); } .chip-type   .chip-value { color: #7B7BF0; }
   .chip-color  { background: rgba(255,149,0,0.12);  border: 1px solid rgba(255,149,0,0.28); }
-  .chip-color  .chip-label { color: rgba(255,149,0,0.8); }
-  .chip-color  .chip-value { color: #FF9500; }
+  .chip-color  .chip-label { color: rgba(255,149,0,0.8); }  .chip-color  .chip-value { color: #FF9500; }
   .chip-bg     { background: rgba(52,199,89,0.12);  border: 1px solid rgba(52,199,89,0.28); }
-  .chip-bg     .chip-label { color: rgba(52,199,89,0.8); }
-  .chip-bg     .chip-value { color: #34C759; }
-  /* Layout chips — cyan */
+  .chip-bg     .chip-label { color: rgba(52,199,89,0.8); }   .chip-bg     .chip-value { color: #34C759; }
   .chip-frame  { background: rgba(90,200,250,0.10); border: 1px solid rgba(90,200,250,0.28); }
-  .chip-frame  .chip-label { color: rgba(90,200,250,0.8); }
-  .chip-frame  .chip-value { color: #5AC8FA; }
+  .chip-frame  .chip-label { color: rgba(90,200,250,0.8); }  .chip-frame  .chip-value { color: #5AC8FA; }
   .chip-pad    { background: rgba(175,82,222,0.12); border: 1px solid rgba(175,82,222,0.28); }
-  .chip-pad    .chip-label { color: rgba(175,82,222,0.8); }
-  .chip-pad    .chip-value { color: #BF7AF0; }
+  .chip-pad    .chip-label { color: rgba(175,82,222,0.8); }  .chip-pad    .chip-value { color: #BF7AF0; }
   .chip-corner { background: rgba(255,214,10,0.10); border: 1px solid rgba(255,214,10,0.24); }
-  .chip-corner .chip-label { color: rgba(255,214,10,0.7); }
-  .chip-corner .chip-value { color: #FFD60A; }
-
-  /* Detail rows */
+  .chip-corner .chip-label { color: rgba(255,214,10,0.7); }  .chip-corner .chip-value { color: #FFD60A; }
   .insp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
   .insp-row:last-child { margin-bottom: 0; }
   .insp-icon { font-size: 10px; color: rgba(255,255,255,0.3); width: 14px; text-align: center; flex-shrink: 0; }
   .insp-lbl  { font-size: 10px; color: rgba(255,255,255,0.38); width: 58px; flex-shrink: 0; }
-  .insp-val  {
-    font-size: 11px; font-weight: 600; color: #fff;
-    font-family: 'SF Mono','Fira Code',monospace;
-    background: rgba(255,255,255,0.07); padding: 2px 7px; border-radius: 5px;
-    cursor: pointer; pointer-events: auto; user-select: all;
-  }
+  .insp-val  { font-size: 11px; font-weight: 600; color: #fff; font-family: 'SF Mono','Fira Code',monospace; background: rgba(255,255,255,0.07); padding: 2px 7px; border-radius: 5px; cursor: pointer; pointer-events: auto; user-select: all; }
   .insp-val:hover { background: rgba(255,255,255,0.13); }
   .insp-swatch { width: 13px; height: 13px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15); }
-
-  /* Padding diagram — shows T/R/B/L visually */
-  .pad-diagram {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    margin-top: 4px;
-  }
-  .pad-cell {
-    background: rgba(175,82,222,0.08);
-    border: 1px solid rgba(175,82,222,0.2);
-    border-radius: 5px;
-    padding: 3px 6px;
-    display: flex; align-items: center; justify-content: space-between; gap: 4px;
-  }
+  .pad-diagram { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+  .pad-cell { background: rgba(175,82,222,0.08); border: 1px solid rgba(175,82,222,0.2); border-radius: 5px; padding: 3px 6px; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
   .pad-cell-lbl { font-size: 9px; color: rgba(175,82,222,0.7); font-weight: 600; }
-  .pad-cell-val {
-    font-size: 10px; font-weight: 700; color: #BF7AF0;
-    font-family: 'SF Mono','Fira Code',monospace;
-    cursor: pointer; pointer-events: auto; user-select: all;
-  }
+  .pad-cell-val { font-size: 10px; font-weight: 700; color: #BF7AF0; font-family: 'SF Mono','Fira Code',monospace; cursor: pointer; pointer-events: auto; user-select: all; }
   .pad-cell-val:hover { color: #fff; }
-
   .insp-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 8px 0; }
   .copy-hint { font-size: 9px; color: rgba(255,255,255,0.2); text-align: right; margin-top: 8px; }
-
-  /* Toast */
-  .copied-toast {
-    position: fixed; bottom: 24px; left: 50%;
-    transform: translateX(-50%) translateY(8px);
-    background: #34C759; color: #fff; font-size: 12px; font-weight: 600;
-    padding: 8px 16px; border-radius: 20px;
-    opacity: 0; transition: all 0.2s ease;
-    pointer-events: none; z-index: 999999; white-space: nowrap;
-  }
+  .copied-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px); background: #34C759; color: #fff; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 20px; opacity: 0; transition: all 0.2s ease; pointer-events: none; z-index: 999999; white-space: nowrap; }
   .copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* Hover outline */
-  *:not(#inspector):not(#inspector *):not(.copied-toast):not(.insp-legend):not(.insp-legend *):hover {
-    outline: 2px solid rgba(75,75,222,0.5) !important; outline-offset: 1px; cursor: crosshair;
-  }
-
-  /* Legend */
-  .insp-legend {
-    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-    background: rgba(28,28,30,0.92); backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
-    padding: 8px 16px; display: flex; align-items: center; gap: 8px;
-    z-index: 9999; white-space: nowrap; pointer-events: none;
-  }
+  *:not(#inspector):not(#inspector *):not(.copied-toast):not(.insp-legend):not(.insp-legend *):hover { outline: 2px solid rgba(75,75,222,0.5) !important; outline-offset: 1px; cursor: crosshair; }
+  .insp-legend { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(28,28,30,0.92); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 8px 16px; display: flex; align-items: center; gap: 8px; z-index: 9999; white-space: nowrap; pointer-events: none; }
   .leg-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(75,75,222,0.8); }
   .leg-txt { font-size: 12px; color: rgba(255,255,255,0.65); }
   .leg-key { font-size: 11px; font-weight: 600; color: #fff; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 6px; font-family: monospace; }
@@ -1099,11 +1022,679 @@
 </div>
 
 
-<!-- ─── INSPECTOR ─── -->
+<!-- ════════════════════════════
+     SCREEN 5 — HOME ($0 SPENT)
+     Budget set to $3,000
+     Zero expenses logged yet
+════════════════════════════ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="island"></div>
+
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="6" width="3" height="6" rx="1" fill="#1C1C1E"/><rect x="4.5" y="4" width="3" height="8" rx="1" fill="#1C1C1E"/><rect x="9" y="2" width="3" height="10" rx="1" fill="#1C1C1E"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#1C1C1E"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="#1C1C1E"/><path d="M3.5 6.5C4.9 5.1 6.4 4.4 8 4.4s3.1.7 4.5 2.1" stroke="#1C1C1E" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M1 3.8C3.2 1.7 5.5.6 8 .6s4.8 1.1 7 3.2" stroke="#1C1C1E" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="#1C1C1E" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#1C1C1E"/><path d="M23 4v4a2 2 0 0 0 0-4z" fill="#1C1C1E" fill-opacity="0.4"/></svg>
+    </div>
+  </div>
+
+  <div class="home-content">
+    <div class="page-month">April 2026</div>
+    <div class="page-title-row">
+      <div class="page-title">My Expenses</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:#E5E5EA;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+    </div>
+
+    <!-- Budget card — $0 spent, progress bar empty -->
+    <div class="budget-card">
+      <div class="budget-label">Total spent this month</div>
+
+      <!-- Amount — $0.00 with muted cents -->
+      <div class="budget-amount">
+        <sup>$</sup>0<span class="cents">.00</span>
+      </div>
+
+      <!-- Progress bar — empty track, no fill, dashed start marker -->
+      <div class="progress-bar-wrap" style="position:relative; margin-bottom:8px;">
+        <!-- Empty track only — no fill div -->
+        <div style="
+          position: absolute;
+          left: 0; top: 50%;
+          transform: translateY(-50%);
+          width: 8px; height: 8px;
+          border-radius: 50%;
+          background: rgba(255,255,255,0.25);
+        "></div>
+      </div>
+
+      <div class="budget-footer">
+        <div class="budget-footer-left">$0 of&nbsp;</div>
+        <div class="budget-footer-edit">
+          <span class="budget-footer-edit-val">$3,000</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div style="flex:1"></div>
+        <!-- 0% label — muted, not green -->
+        <div style="font-size:13px; font-weight:600; color:rgba(255,255,255,0.35);">0% used</div>
+      </div>
+    </div>
+
+    <!-- Stat cards — $3,000 remaining, no avg yet -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-card-label">Remaining</div>
+        <div class="stat-card-value">$3,000</div>
+        <!-- Full budget available — positive but neutral, not "On track" yet -->
+        <div class="stat-card-sub" style="color:#4B4BDE;">Full budget</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Avg. per day</div>
+        <!-- No spend yet — show a dash instead of $0 which looks broken -->
+        <div class="stat-card-value" style="color:#C7C7CC;">—</div>
+        <div class="stat-card-sub neutral">30 days left</div>
+      </div>
+    </div>
+
+    <!-- Recent transactions — empty state -->
+    <div class="section-header">
+      <div class="section-title">Recent transactions</div>
+    </div>
+
+    <!-- Empty transactions card — no "See all" since there's nothing to see -->
+    <div style="
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    ">
+      <!-- Icon -->
+      <div style="
+        width: 52px; height: 52px;
+        border-radius: 16px;
+        background: #F2F2F7;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px;
+        margin-bottom: 4px;
+      ">🧾</div>
+
+      <!-- Title -->
+      <div style="
+        font-size: 15px;
+        font-weight: 700;
+        color: #1C1C1E;
+        letter-spacing: -0.2px;
+      ">No expenses yet</div>
+
+      <!-- Subtitle -->
+      <div style="
+        font-size: 13px;
+        color: #8E8E93;
+        text-align: center;
+        line-height: 1.45;
+        max-width: 220px;
+      ">Tap the + button to log your first expense for April.</div>
+
+      <!-- Inline CTA — subtle, secondary action -->
+      <div style="
+        margin-top: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #4B4BDE;
+        cursor: pointer;
+      ">Add expense →</div>
+    </div>
+
+  </div>
+
+  <!-- FAB -->
+  <div class="fab">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <div class="tab active">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#4B4BDE"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <span class="tab-label" style="color:#4B4BDE">Home</span>
+    </div>
+    <div class="tab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="tab-label">Analytics</span>
+    </div>
+    <div class="tab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span class="tab-label">Import</span>
+    </div>
+    <div class="tab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span class="tab-label">Profile</span>
+    </div>
+  </div>
+
+</div>
+<div class="phone-label">Home — $0 spent, budget set</div>
+</div>
+
+
+<!-- ════════════════════════════
+     SCREEN 6 — ADD EXPENSE SHEET
+     Bottom sheet open over Home
+════════════════════════════ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="island"></div>
+
+  <!-- Dimmed home content visible behind sheet -->
+  <div class="sheet-bg">
+    <div class="sheet-peek">
+      <div class="sheet-peek-sub">April 2026</div>
+      <div class="sheet-peek-title">My Expenses</div>
+    </div>
+
+    <!-- Bottom sheet -->
+    <div class="bottom-sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+
+      <!-- Header -->
+      <div class="sheet-header">
+        <div class="sheet-title">Add expense</div>
+        <div class="sheet-close">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+        </div>
+      </div>
+
+      <!-- Amount box -->
+      <div style="
+        background: #F2F2F7;
+        border-radius: 16px;
+        padding: 16px 20px 18px;
+        text-align: center;
+        margin-bottom: 24px;
+      ">
+        <div style="font-size:13px; color:#8E8E93; font-weight:400; margin-bottom:4px;">Amount</div>
+        <div style="
+          font-size: 44px;
+          font-weight: 800;
+          color: #1C1C1E;
+          letter-spacing: -1.5px;
+          line-height: 1.1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+        ">
+          <sup style="font-size:22px; font-weight:700; margin-top:8px; align-self:flex-start;">$</sup>
+          84
+          <span style="font-size:22px; font-weight:500; color:rgba(28,28,30,0.45); letter-spacing:-0.5px;">.20</span>
+          <!-- Blinking cursor -->
+          <span style="
+            display: inline-block;
+            width: 3px; height: 46px;
+            background: #4B4BDE;
+            border-radius: 2px;
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+          "></span>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div style="font-size:12px; font-weight:600; color:#8E8E93; letter-spacing:0.6px; text-transform:uppercase; margin-bottom:10px;">Category</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px;">
+
+        <!-- Food — active/selected -->
+        <button style="
+          background: #FFF3E0;
+          border: 2px solid #FF9500;
+          border-radius: 14px;
+          padding: 12px 14px;
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 15px; font-weight: 600;
+          color: #FF9500;
+          cursor: pointer;
+        ">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🛍️</span>
+          Food
+        </button>
+
+        <!-- Transport -->
+        <button style="
+          background: #F2F2F7;
+          border: 2px solid transparent;
+          border-radius: 14px;
+          padding: 12px 14px;
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 15px; font-weight: 600;
+          color: #1C1C1E;
+          cursor: pointer;
+        ">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🚗</span>
+          Transport
+        </button>
+
+        <!-- Health -->
+        <button style="
+          background: #F2F2F7;
+          border: 2px solid transparent;
+          border-radius: 14px;
+          padding: 12px 14px;
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 15px; font-weight: 600;
+          color: #1C1C1E;
+          cursor: pointer;
+        ">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">❤️</span>
+          Health
+        </button>
+
+        <!-- Entertainment -->
+        <button style="
+          background: #F2F2F7;
+          border: 2px solid transparent;
+          border-radius: 14px;
+          padding: 12px 14px;
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 15px; font-weight: 600;
+          color: #1C1C1E;
+          cursor: pointer;
+        ">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🎬</span>
+          Entertainment
+        </button>
+
+        <!-- Housing -->
+        <button style="
+          background: #F2F2F7;
+          border: 2px solid transparent;
+          border-radius: 14px;
+          padding: 12px 14px;
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 15px; font-weight: 600;
+          color: #1C1C1E;
+          cursor: pointer;
+        ">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🏠</span>
+          Housing
+        </button>
+
+        <!-- Other -->
+        <button style="
+          background: #F2F2F7;
+          border: 2px solid transparent;
+          border-radius: 14px;
+          padding: 12px 14px;
+          display: flex; align-items: center; gap: 8px;
+          font-family: 'Inter', sans-serif;
+          font-size: 15px; font-weight: 600;
+          color: #1C1C1E;
+          cursor: pointer;
+        ">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">⊕</span>
+          Other
+        </button>
+
+      </div>
+
+      <!-- Details -->
+      <div style="font-size:12px; font-weight:600; color:#8E8E93; letter-spacing:0.6px; text-transform:uppercase; margin-bottom:10px;">Details</div>
+      <div style="background:#F2F2F7; border-radius:14px; overflow:hidden; margin-bottom:28px;">
+
+        <!-- Note row -->
+        <div style="display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid rgba(60,60,67,0.1);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span style="font-size:15px; color:#1C1C1E; font-weight:500;">Whole Foods Market</span>
+        </div>
+
+        <!-- Date row -->
+        <div style="display:flex; align-items:center; gap:10px; padding:14px 16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span style="font-size:15px; color:#1C1C1E; font-weight:500;">Today, Apr 30</span>
+        </div>
+
+      </div>
+
+      <!-- Save button -->
+      <button style="
+        width: 100%;
+        background: #4B4BDE;
+        color: #fff;
+        border: none;
+        border-radius: 16px;
+        padding: 18px;
+        font-family: 'Inter', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(75,75,222,0.32);
+      ">Save expense</button>
+
+    </div>
+  </div>
+
+</div>
+<div class="phone-label">Add Expense — bottom sheet</div>
+</div>
+
+
+<!-- ════════════════════════════
+     SCREEN 7 — OTHER TAPPED
+     Card expands full-width
+     Emoji picker + label input
+════════════════════════════ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="island"></div>
+  <div class="sheet-bg">
+    <div class="sheet-peek">
+      <div class="sheet-peek-sub">April 2026</div>
+      <div class="sheet-peek-title">My Expenses</div>
+    </div>
+    <div class="bottom-sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+      <div class="sheet-header">
+        <div class="sheet-title">Add expense</div>
+        <div class="sheet-close">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+        </div>
+      </div>
+
+      <!-- Amount box -->
+      <div style="background:#F2F2F7;border-radius:16px;padding:16px 20px 18px;text-align:center;margin-bottom:24px;">
+        <div style="font-size:13px;color:#8E8E93;font-weight:400;margin-bottom:4px;">Amount</div>
+        <div style="font-size:44px;font-weight:800;color:#1C1C1E;letter-spacing:-1.5px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:2px;">
+          <sup style="font-size:22px;font-weight:700;margin-top:8px;align-self:flex-start;">$</sup>84
+          <span style="font-size:22px;font-weight:500;color:rgba(28,28,30,0.45);letter-spacing:-0.5px;">.20</span>
+        </div>
+      </div>
+
+      <!-- Category label -->
+      <div style="font-size:12px;font-weight:600;color:#8E8E93;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;">Category</div>
+
+      <!-- Top 4 categories — 2×2 grid, all unselected -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🛍️</span>Food
+        </button>
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🚗</span>Transport
+        </button>
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">❤️</span>Health
+        </button>
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🎬</span>Entertainment
+        </button>
+      </div>
+
+      <!-- Housing + Other row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🏠</span>Housing
+        </button>
+        <!-- Other — selected, muted border -->
+        <div style="background:#F2F2F7;border:2px solid #8E8E93;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">⊕</span>
+          <span style="font-size:15px;font-weight:600;color:#3A3A3C;">Other</span>
+        </div>
+      </div>
+
+      <!-- ── EXPANDED OTHER CARD — full width below grid ── -->
+      <div style="
+        background: #F2F2F7;
+        border: 2px solid #8E8E93;
+        border-radius: 16px;
+        padding: 14px 14px 12px;
+        margin-bottom: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      ">
+        <!-- Row 1: Emoji picker tap target + Label input -->
+        <div style="display:flex;align-items:center;gap:10px;">
+
+          <!-- Emoji tap target — dashed border, invites a tap -->
+          <div style="
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: #fff;
+            border: 2px dashed #C7C7CC;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            cursor: pointer;
+          ">😊</div>
+
+          <!-- Label text input -->
+          <div style="
+            flex: 1;
+            background: #fff;
+            border-radius: 10px;
+            border: 1.5px solid #D1D1D6;
+            padding: 10px 12px;
+            display: flex; align-items: center; gap: 6px;
+          ">
+            <div style="flex:1;font-size:14px;font-weight:400;color:#C7C7CC;font-style:italic;">
+              e.g. Gym, Gift, Pet…
+            </div>
+            <!-- blinking cursor -->
+            <span style="display:inline-block;width:2px;height:18px;background:#8E8E93;border-radius:1px;animation:blink 1s step-end infinite;flex-shrink:0;"></span>
+          </div>
+
+        </div>
+
+        <!-- Row 2: Emoji quick picks -->
+        <div style="
+          display: flex;
+          gap: 6px;
+          align-items: center;
+        ">
+          <span style="font-size:10px;font-weight:500;color:#8E8E93;white-space:nowrap;flex-shrink:0;">Quick picks</span>
+          <!-- 8 common emoji suggestions -->
+          <div style="display:flex;gap:6px;overflow:hidden;">
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">💪</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">🎁</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">🐾</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">✈️</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">📚</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">💈</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Optional hint -->
+      <div style="display:flex;align-items:center;gap:5px;margin-bottom:18px;padding:0 2px;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <span style="font-size:12px;color:#C7C7CC;">Emoji and label are optional</span>
+      </div>
+
+      <!-- Details -->
+      <div style="font-size:12px;font-weight:600;color:#8E8E93;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;">Details</div>
+      <div style="background:#F2F2F7;border-radius:14px;overflow:hidden;margin-bottom:24px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(60,60,67,0.1);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span style="font-size:15px;color:#8E8E93;font-weight:400;">Add a note (optional)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span style="font-size:15px;color:#1C1C1E;font-weight:500;">Today, Apr 30</span>
+        </div>
+      </div>
+
+      <button style="width:100%;background:#4B4BDE;color:#fff;border:none;border-radius:16px;padding:18px;font-family:'Inter',sans-serif;font-size:17px;font-weight:700;letter-spacing:-0.2px;cursor:pointer;box-shadow:0 6px 20px rgba(75,75,222,0.32);">Save expense</button>
+
+    </div>
+  </div>
+</div>
+<div class="phone-label">Other tapped — expanded card + emoji picker</div>
+</div>
+
+
+<!-- ════════════════════════════
+     SCREEN 8 — OTHER COMPLETED
+     Emoji selected + label typed
+     "💪 Gym membership"
+════════════════════════════ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="island"></div>
+  <div class="sheet-bg">
+    <div class="sheet-peek">
+      <div class="sheet-peek-sub">April 2026</div>
+      <div class="sheet-peek-title">My Expenses</div>
+    </div>
+    <div class="bottom-sheet">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+      <div class="sheet-header">
+        <div class="sheet-title">Add expense</div>
+        <div class="sheet-close">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"/></svg>
+        </div>
+      </div>
+
+      <!-- Amount box -->
+      <div style="background:#F2F2F7;border-radius:16px;padding:16px 20px 18px;text-align:center;margin-bottom:24px;">
+        <div style="font-size:13px;color:#8E8E93;font-weight:400;margin-bottom:4px;">Amount</div>
+        <div style="font-size:44px;font-weight:800;color:#1C1C1E;letter-spacing:-1.5px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:2px;">
+          <sup style="font-size:22px;font-weight:700;margin-top:8px;align-self:flex-start;">$</sup>84
+          <span style="font-size:22px;font-weight:500;color:rgba(28,28,30,0.45);letter-spacing:-0.5px;">.20</span>
+        </div>
+      </div>
+
+      <!-- Category label -->
+      <div style="font-size:12px;font-weight:600;color:#8E8E93;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;">Category</div>
+
+      <!-- Top 4 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🛍️</span>Food
+        </button>
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🚗</span>Transport
+        </button>
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">❤️</span>Health
+        </button>
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🎬</span>Entertainment
+        </button>
+      </div>
+
+      <!-- Housing + Other selected indicator -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <button style="background:#F2F2F7;border:2px solid transparent;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;color:#1C1C1E;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">🏠</span>Housing
+        </button>
+        <!-- Other — filled, green border now -->
+        <div style="background:#E8F9ED;border:2px solid #34C759;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;">💪</span>
+          <span style="font-size:15px;font-weight:600;color:#1C7A3A;">Gym membership</span>
+        </div>
+      </div>
+
+      <!-- ── EXPANDED OTHER CARD — filled state ── -->
+      <div style="
+        background: #E8F9ED;
+        border: 2px solid #34C759;
+        border-radius: 16px;
+        padding: 14px 14px 12px;
+        margin-bottom: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      ">
+        <!-- Row 1: selected emoji + filled label -->
+        <div style="display:flex;align-items:center;gap:10px;">
+
+          <!-- Emoji confirmed — solid bg, no dashes -->
+          <div style="
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: #fff;
+            border: 2px solid #34C759;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            cursor: pointer;
+          ">💪</div>
+
+          <!-- Label filled, green border -->
+          <div style="
+            flex: 1;
+            background: #fff;
+            border-radius: 10px;
+            border: 1.5px solid #34C759;
+            padding: 10px 12px;
+            display: flex; align-items: center; gap: 6px;
+          ">
+            <div style="flex:1;font-size:14px;font-weight:600;color:#1C1C1E;">
+              Gym membership
+            </div>
+            <!-- green checkmark -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.5" stroke-linecap="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+
+        </div>
+
+        <!-- Row 2: quick picks — 💪 highlighted as selected -->
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:10px;font-weight:500;color:#34C759;white-space:nowrap;flex-shrink:0;">Quick picks</span>
+          <div style="display:flex;gap:6px;overflow:hidden;">
+            <!-- 💪 selected state — green ring -->
+            <div style="width:32px;height:32px;background:#fff;border:2px solid #34C759;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;">💪</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;opacity:0.5;">🎁</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;opacity:0.5;">🐾</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;opacity:0.5;">✈️</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;opacity:0.5;">📚</div>
+            <div style="width:32px;height:32px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;opacity:0.5;">💈</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-bottom:18px;"></div>
+
+      <!-- Details — auto-seeded note -->
+      <div style="font-size:12px;font-weight:600;color:#8E8E93;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:10px;">Details</div>
+      <div style="background:#F2F2F7;border-radius:14px;overflow:hidden;margin-bottom:24px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(60,60,67,0.1);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span style="font-size:15px;color:#1C1C1E;font-weight:500;">💪 Gym membership</span>
+          <span style="margin-left:auto;font-size:10px;font-weight:600;color:#8E8E93;background:#E5E5EA;padding:2px 7px;border-radius:20px;white-space:nowrap;">Auto-filled</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span style="font-size:15px;color:#1C1C1E;font-weight:500;">Today, Apr 30</span>
+        </div>
+      </div>
+
+      <button style="width:100%;background:#4B4BDE;color:#fff;border:none;border-radius:16px;padding:18px;font-family:'Inter',sans-serif;font-size:17px;font-weight:700;letter-spacing:-0.2px;cursor:pointer;box-shadow:0 6px 20px rgba(75,75,222,0.32);">Save expense</button>
+
+    </div>
+  </div>
+</div>
+<div class="phone-label">Other filled — 💪 Gym membership</div>
+</div>
+
+
+<!-- ─── DESIGN INSPECTOR ─── -->
 <div id="inspector">
   <div class="inspector-box">
-
-    <!-- ── TYPOGRAPHY ── -->
     <div class="insp-section">Typography</div>
     <div class="chip chip-type">
       <span class="chip-label">Token</span>
@@ -1124,10 +1715,7 @@
       <span class="insp-lbl">Tracking</span>
       <span id="insp-tracking" class="insp-val">—</span>
     </div>
-
     <div class="insp-divider"></div>
-
-    <!-- ── COLOR ── -->
     <div class="insp-section">Color</div>
     <div class="chip chip-color">
       <span class="chip-label">Color</span>
@@ -1147,10 +1735,7 @@
       <span class="insp-lbl">BG Hex</span>
       <span id="insp-bg-hex" class="insp-val">—</span>
     </div>
-
     <div class="insp-divider"></div>
-
-    <!-- ── LAYOUT ── -->
     <div class="insp-section">Layout</div>
     <div class="chip chip-frame">
       <span class="chip-label">Frame</span>
@@ -1170,10 +1755,8 @@
       <span class="insp-lbl">Height</span>
       <span id="insp-h" class="insp-val">—</span>
     </div>
-
-    <!-- Padding diagram T/R/B/L -->
-    <div class="chip chip-pad" style="margin-top:6px; flex-direction:column; align-items:stretch; gap:4px;">
-      <span class="chip-label" style="width:auto; margin-bottom:2px;">Padding</span>
+    <div class="chip chip-pad" style="margin-top:6px;flex-direction:column;align-items:stretch;gap:4px;">
+      <span class="chip-label" style="width:auto;margin-bottom:2px;">Padding</span>
       <div class="pad-diagram">
         <div class="pad-cell"><span class="pad-cell-lbl">Top</span><span id="pad-t" class="pad-cell-val">—</span></div>
         <div class="pad-cell"><span class="pad-cell-lbl">Right</span><span id="pad-r" class="pad-cell-val">—</span></div>
@@ -1181,7 +1764,6 @@
         <div class="pad-cell"><span class="pad-cell-lbl">Left</span><span id="pad-l" class="pad-cell-val">—</span></div>
       </div>
     </div>
-
     <div class="copy-hint">Click any token to copy</div>
   </div>
 </div>
@@ -1196,7 +1778,6 @@
 </div>
 
 <script>
-// ── DS Color token maps ───────────────────────────────────────
 const BG_PRIORITY = {
   '#F2F2F7': '.background.primary',
   '#FFFFFF':  '.background.secondary',
@@ -1207,9 +1788,10 @@ const BG_PRIORITY = {
   '#FFF3E0': '.category.foodBackground',
   '#EEF2FF': '.category.transportBackground',
   '#EEF0FF': '.background.primaryTint',
-  '#E8F5E9': '.category.healthBackground',
   '#F7F7FF': '.background.primaryTint',
+  '#E8F5E9': '.category.healthBackground',
   '#BCBCBC': '.background.tertiary',
+  '#F3E8FF': '.category.entertainmentBackground',
 };
 const TEXT_PRIORITY = {
   '#1C1C1E': '.text.primary',
@@ -1225,39 +1807,34 @@ const TEXT_PRIORITY = {
   '#AF52DE': '.semantic.purple',
   '#C7C7CC': '.text.tertiary',
 };
-
-// ── AppTextStyle token map ────────────────────────────────────
 const TYPE_TOKENS = [
-  { size: 44, weight: [800,900], token: '.displayInput()',              tracking: '-1.5' },
-  { size: 42, weight: [800,900], token: '.displayHero()',               tracking: '-1.5' },
-  { size: 30, weight: [800,900], token: '.pageTitle()',                 tracking: '-0.8' },
-  { size: 24, weight: [800,900], token: '.sheetTitle()',                tracking: '-0.6' },
-  { size: 24, weight: [700,800], token: '.statValue()',                 tracking: '-0.8' },
-  { size: 18, weight: [700],     token: '.avatarName()',                tracking: '-0.4' },
+  { size: 44, weight: [800,900], token: '.displayInput()',                    tracking: '-1.5' },
+  { size: 42, weight: [800,900], token: '.displayHero()',                     tracking: '-1.5' },
+  { size: 30, weight: [800,900], token: '.pageTitle()',                       tracking: '-0.8' },
+  { size: 24, weight: [800,900], token: '.sheetTitle()',                      tracking: '-0.6' },
+  { size: 24, weight: [700,800], token: '.statValue()',                       tracking: '-0.8' },
+  { size: 18, weight: [700],     token: '.avatarName()',                      tracking: '-0.4' },
   { size: 17, weight: [700,800], token: '.sectionTitle() / .primaryButton()', tracking: '-0.3' },
-  { size: 15, weight: [600,700], token: '.rowLabel()',                  tracking: '-0.2' },
-  { size: 15, weight: [500],     token: '.rowBody()',                   tracking: '0.0'  },
-  { size: 14, weight: [400,500], token: '.fieldLabel()',                tracking: '0.0'  },
-  { size: 13, weight: [600,700], token: '.caption(bold: true)',         tracking: '0.0'  },
-  { size: 13, weight: [400,500], token: '.caption()',                   tracking: '0.0'  },
-  { size: 12, weight: [600,700], token: '.overline()',                  tracking: '+0.6' },
-  { size: 10, weight: [500],     token: '.tabLabel()',                  tracking: '0.0'  },
+  { size: 15, weight: [600,700], token: '.rowLabel()',                        tracking: '-0.2' },
+  { size: 15, weight: [500],     token: '.rowBody()',                         tracking: '0.0'  },
+  { size: 14, weight: [400,500], token: '.fieldLabel()',                      tracking: '0.0'  },
+  { size: 13, weight: [600,700], token: '.caption(bold: true)',               tracking: '0.0'  },
+  { size: 13, weight: [400,500], token: '.caption()',                         tracking: '0.0'  },
+  { size: 12, weight: [600,700], token: '.overline()',                        tracking: '+0.6' },
+  { size: 10, weight: [500],     token: '.tabLabel()',                        tracking: '0.0'  },
 ];
-
 function resolveTypeToken(sizePx, w) {
   const size = Math.round(sizePx), weight = parseInt(w);
   const hits = TYPE_TOKENS.filter(t => t.size === size);
-  if (!hits.length) return [...TYPE_TOKENS].sort((a,b) => Math.abs(a.size-size)-Math.abs(b.size-size))[0];
+  if (!hits.length) return [...TYPE_TOKENS].sort((a,b)=>Math.abs(a.size-size)-Math.abs(b.size-size))[0];
   return hits.find(t => t.weight.includes(weight)) || hits[0];
 }
-
 function rgbToHex(rgb) {
   if (!rgb || rgb === 'rgba(0,0,0,0)' || rgb === 'transparent') return null;
   const m = rgb.replace(/\s/g,'').match(/rgba?\((\d+),(\d+),(\d+)/);
   if (!m) return null;
-  return '#' + [m[1],m[2],m[3]].map(n => parseInt(n).toString(16).padStart(2,'0')).join('').toUpperCase();
+  return '#' + [m[1],m[2],m[3]].map(n=>parseInt(n).toString(16).padStart(2,'0')).join('').toUpperCase();
 }
-
 function getEffectiveBg(el) {
   let node = el;
   while (node && node !== document.body) {
@@ -1267,47 +1844,40 @@ function getEffectiveBg(el) {
   }
   return getComputedStyle(document.body).backgroundColor;
 }
-
 function weightLabel(w) {
   const map = {100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
   return (map[parseInt(w)] || w) + ' (' + w + ')';
 }
-
 function resolveColorToken(hex, isBg) {
   if (!hex) return '—';
-  return isBg
-    ? (BG_PRIORITY[hex] || TEXT_PRIORITY[hex] || hex)
-    : (TEXT_PRIORITY[hex] || BG_PRIORITY[hex] || hex);
+  return isBg ? (BG_PRIORITY[hex] || TEXT_PRIORITY[hex] || hex) : (TEXT_PRIORITY[hex] || BG_PRIORITY[hex] || hex);
 }
-
-// Round to nearest 0.5 for cleaner SwiftUI values
 function px(val) {
   const n = parseFloat(val);
   if (isNaN(n)) return '0';
   return (Math.round(n * 2) / 2).toString();
 }
 
-// ── DOM refs ──────────────────────────────────────────────────
-const inspector    = document.getElementById('inspector');
-const inspToken    = document.getElementById('insp-token');
-const inspColorTk  = document.getElementById('insp-color-token');
-const inspBgTk     = document.getElementById('insp-bg-token');
-const inspSize     = document.getElementById('insp-size');
-const inspWeight   = document.getElementById('insp-weight');
-const inspTracking = document.getElementById('insp-tracking');
-const inspHex      = document.getElementById('insp-hex');
-const inspBgHex    = document.getElementById('insp-bg-hex');
-const inspColorSw  = document.getElementById('insp-color-sw');
-const inspBgSw     = document.getElementById('insp-bg-sw');
-const inspFrame    = document.getElementById('insp-frame');
-const inspCorner   = document.getElementById('insp-corner');
-const inspW        = document.getElementById('insp-w');
-const inspH        = document.getElementById('insp-h');
-const padT         = document.getElementById('pad-t');
-const padR         = document.getElementById('pad-r');
-const padB         = document.getElementById('pad-b');
-const padL         = document.getElementById('pad-l');
-const toast        = document.getElementById('toast');
+const inspector   = document.getElementById('inspector');
+const inspToken   = document.getElementById('insp-token');
+const inspColorTk = document.getElementById('insp-color-token');
+const inspBgTk    = document.getElementById('insp-bg-token');
+const inspSize    = document.getElementById('insp-size');
+const inspWeight  = document.getElementById('insp-weight');
+const inspTracking= document.getElementById('insp-tracking');
+const inspHex     = document.getElementById('insp-hex');
+const inspBgHex   = document.getElementById('insp-bg-hex');
+const inspColorSw = document.getElementById('insp-color-sw');
+const inspBgSw    = document.getElementById('insp-bg-sw');
+const inspFrame   = document.getElementById('insp-frame');
+const inspCorner  = document.getElementById('insp-corner');
+const inspW       = document.getElementById('insp-w');
+const inspH       = document.getElementById('insp-h');
+const padT        = document.getElementById('pad-t');
+const padR        = document.getElementById('pad-r');
+const padB        = document.getElementById('pad-b');
+const padL        = document.getElementById('pad-l');
+const toast       = document.getElementById('toast');
 
 document.addEventListener('mousemove', (e) => {
   const iw = 340, ih = 460;
@@ -1322,8 +1892,6 @@ document.addEventListener('mousemove', (e) => {
 
   const cs       = getComputedStyle(el);
   const rect     = el.getBoundingClientRect();
-
-  // ── Typography ──
   const sizePx   = parseFloat(cs.fontSize);
   const weight   = cs.fontWeight;
   const typeT    = resolveTypeToken(sizePx, weight);
@@ -1334,8 +1902,6 @@ document.addEventListener('mousemove', (e) => {
   inspSize.textContent     = Math.round(sizePx) + 'pt';
   inspWeight.textContent   = weightLabel(weight);
   inspTracking.textContent = typeT ? typeT.tracking : '—';
-
-  // ── Color ──
   inspColorTk.textContent  = resolveColorToken(colorHex, false);
   inspBgTk.textContent     = resolveColorToken(bgHex, true);
   inspHex.textContent      = colorHex || '—';
@@ -1343,18 +1909,15 @@ document.addEventListener('mousemove', (e) => {
   inspColorSw.style.background = colorHex || 'transparent';
   inspBgSw.style.background    = bgHex    || 'transparent';
 
-  // ── Layout — frame ──
   const w = Math.round(rect.width);
   const h = Math.round(rect.height);
   inspW.textContent     = w + 'pt';
   inspH.textContent     = h + 'pt';
   inspFrame.textContent = w + ' × ' + h + 'pt';
 
-  // ── Corner radius ──
   const r = px(cs.borderRadius);
   inspCorner.textContent = r !== '0' ? r + 'pt' : 'none';
 
-  // ── Padding ──
   padT.textContent = px(cs.paddingTop)    + 'pt';
   padR.textContent = px(cs.paddingRight)  + 'pt';
   padB.textContent = px(cs.paddingBottom) + 'pt';
@@ -1365,207 +1928,7 @@ document.addEventListener('mousemove', (e) => {
 
 document.addEventListener('mouseleave', () => inspector.classList.remove('visible'));
 
-// Copy on click
 document.querySelectorAll('.chip-value, .insp-val, .pad-cell-val').forEach(el => {
-  el.addEventListener('click', e => {
-    e.stopPropagation();
-    const val = el.textContent;
-    if (!val || val === '—') return;
-    navigator.clipboard.writeText(val).then(() => {
-      toast.textContent = '✓ Copied  ' + val;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 1800);
-    });
-  });
-});
-</script>
-  // ── TextColors ──
-  '#1C1C1E': { token: '.text.primary',        group: 'TextColors'       },
-  '#3A3A3C': { token: '.text.secondary',       group: 'TextColors'       },
-  '#636366': { token: '.text.tertiary',        group: 'TextColors'       },
-  '#4B4BDE': { token: '.text.link',            group: 'TextColors'       },
-  '#FFFFFF': { token: '.text.onHero',          group: 'TextColors'       },
-  // rgba(255,255,255,0.6) cents
-  '#FFFFFF99': { token: '.text.onHeroCents',   group: 'TextColors'       },
-  // rgba(255,255,255,0.55) label
-  '#FFFFFF8C': { token: '.text.onHeroFaint',   group: 'TextColors'       },
-  // rgba(255,255,255,0.45) footer
-  '#FFFFFF73': { token: '.text.onHeroMuted',   group: 'TextColors'       },
-
-  // ── BrandColors ──
-  '#4B4BDE': { token: '.brand.primary',        group: 'BrandColors'      },
-  '#7B7BF0': { token: '.brand.secondary',      group: 'BrandColors'      },
-  '#F2F2F7': { token: '.brand.field',          group: 'BrandColors'      },
-
-  // ── PrimaryColors ──
-  // (GradientStart / GradientEnd used on avatar — same as brand.primary/secondary)
-
-  // ── BackgroundColors ──
-  '#F2F2F7': { token: '.background.primary',   group: 'BackgroundColors' },
-  '#FFFFFF':  { token: '.background.secondary', group: 'BackgroundColors' },
-  '#E5E5EA': { token: '.background.tertiary',  group: 'BackgroundColors' },
-  '#D1D1D6': { token: '.background.quaternary',group: 'BackgroundColors' },
-  '#1C1C1E': { token: '.background.hero',      group: 'BackgroundColors' },
-  '#F7F7FF': { token: '.background.primaryTint',group: 'BackgroundColors'},
-
-  // ── AccentColors ──
-  '#34C759': { token: '.accent.progressFill',  group: 'AccentColors'     },
-  '#D1D1D6': { token: '.accent.sheetHandle',   group: 'AccentColors'     },
-  '#E5E5EA': { token: '.accent.toggleOff',     group: 'AccentColors'     },
-  // tabBarBackground = rgba(249,249,249,0.94)
-  '#F9F9F9': { token: '.accent.tabBarBackground', group: 'AccentColors'  },
-
-  // ── SemanticColors ──
-  '#34C759': { token: '.semantic.success',     group: 'SemanticColors'   },
-  '#FF3B30': { token: '.semantic.danger',      group: 'SemanticColors'   },
-  '#FF9500': { token: '.semantic.warning',     group: 'SemanticColors'   },
-  '#AF52DE': { token: '.semantic.purple',      group: 'SemanticColors'   },
-
-  // ── CategoryColors ──
-  '#FFF3E0': { token: '.category.foodBackground',          group: 'CategoryColors' },
-  '#FF9500': { token: '.category.foodIcon',                group: 'CategoryColors' },
-  '#EEF2FF': { token: '.category.transportBackground',     group: 'CategoryColors' },
-  '#4B4BDE': { token: '.category.transportIcon',           group: 'CategoryColors' },
-  '#E8F5E9': { token: '.category.healthBackground',        group: 'CategoryColors' },
-  '#34C759': { token: '.category.healthIcon',              group: 'CategoryColors' },
-  '#8E8E93': { token: '.text.tertiary',                    group: 'TextColors'     },
-};
-
-// Hex values that map to multiple tokens — resolve by context
-// (bg vs text usage resolved at runtime below)
-const BG_PRIORITY = {
-  '#F2F2F7': '.background.primary',
-  '#FFFFFF':  '.background.secondary',
-  '#1C1C1E': '.background.hero',
-  '#E5E5EA': '.background.tertiary',
-  '#D1D1D6': '.background.quaternary',
-  '#F9F9F9': '.accent.tabBarBackground',
-  '#FFF3E0': '.category.foodBackground',
-  '#EEF2FF': '.category.transportBackground',
-  '#E8F5E9': '.category.healthBackground',
-  '#F7F7FF': '.background.primaryTint',
-};
-
-const TEXT_PRIORITY = {
-  '#1C1C1E': '.text.primary',
-  '#3A3A3C': '.text.secondary',
-  '#636366': '.text.tertiary',
-  '#8E8E93': '.text.tertiary',
-  '#4B4BDE': '.text.link',
-  '#FFFFFF':  '.text.onHero',
-  '#34C759': '.semantic.success',
-  '#FF9500': '.semantic.warning',
-  '#FF3B30': '.semantic.danger',
-  '#AF52DE': '.semantic.purple',
-};
-
-// ── AppTextStyle token map ────────────────────────────────────
-const TYPE_TOKENS = [
-  { size: 44, weight: [800,900], token: '.displayInput()',   tracking: '-1.5' },
-  { size: 42, weight: [800,900], token: '.displayHero()',    tracking: '-1.5' },
-  { size: 30, weight: [800,900], token: '.pageTitle()',      tracking: '-0.8' },
-  { size: 24, weight: [800,900], token: '.sheetTitle()',     tracking: '-0.6' },
-  { size: 24, weight: [700,800], token: '.statValue()',      tracking: '-0.8' },
-  { size: 18, weight: [700],     token: '.avatarName()',     tracking: '-0.4' },
-  { size: 17, weight: [700,800], token: '.sectionTitle() / .primaryButton()', tracking: '-0.3' },
-  { size: 15, weight: [600,700], token: '.rowLabel()',       tracking: '-0.2' },
-  { size: 15, weight: [500],     token: '.rowBody()',        tracking: '0.0'  },
-  { size: 14, weight: [400,500], token: '.fieldLabel()',     tracking: '0.0'  },
-  { size: 13, weight: [600,700], token: '.caption(bold:true)',tracking:'0.0'  },
-  { size: 13, weight: [400,500], token: '.caption()',        tracking: '0.0'  },
-  { size: 12, weight: [600,700], token: '.overline()',       tracking: '+0.6' },
-  { size: 10, weight: [500],     token: '.tabLabel()',       tracking: '0.0'  },
-];
-
-function resolveTypeToken(sizePx, weightNum) {
-  const size = Math.round(sizePx);
-  const w    = parseInt(weightNum);
-  const sizeHits = TYPE_TOKENS.filter(t => t.size === size);
-  if (!sizeHits.length) {
-    const sorted = [...TYPE_TOKENS].sort((a,b) => Math.abs(a.size-size) - Math.abs(b.size-size));
-    return sorted[0];
-  }
-  return sizeHits.find(t => t.weight.includes(w)) || sizeHits[0];
-}
-
-function rgbToHex(rgb) {
-  if (!rgb || rgb === 'rgba(0,0,0,0)' || rgb === 'transparent') return null;
-  const m = rgb.replace(/\s/g,'').match(/rgba?\((\d+),(\d+),(\d+)/);
-  if (!m) return null;
-  return '#' + [m[1],m[2],m[3]].map(n => parseInt(n).toString(16).padStart(2,'0')).join('').toUpperCase();
-}
-
-function getEffectiveBg(el) {
-  let node = el;
-  while (node && node !== document.body) {
-    const bg = getComputedStyle(node).backgroundColor;
-    if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
-    node = node.parentElement;
-  }
-  return getComputedStyle(document.body).backgroundColor;
-}
-
-function weightLabel(w) {
-  const map = {100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
-  return (map[parseInt(w)] || w) + ' (' + w + ')';
-}
-
-// Resolve color token — prefer text or bg table depending on context
-function resolveColorToken(hex, isBg) {
-  if (!hex) return '—';
-  if (isBg) return BG_PRIORITY[hex] || TEXT_PRIORITY[hex] || hex;
-  return TEXT_PRIORITY[hex] || BG_PRIORITY[hex] || hex;
-}
-
-// ── DOM refs ─────────────────────────────────────────────────
-const inspector   = document.getElementById('inspector');
-const inspToken   = document.getElementById('insp-token');
-const inspColorTk = document.getElementById('insp-color-token');
-const inspBgTk    = document.getElementById('insp-bg-token');
-const inspSize    = document.getElementById('insp-size');
-const inspWeight  = document.getElementById('insp-weight');
-const inspTracking= document.getElementById('insp-tracking');
-const inspHex     = document.getElementById('insp-hex');
-const inspBgHex   = document.getElementById('insp-bg-hex');
-const inspColorSw = document.getElementById('insp-color-sw');
-const inspBgSw    = document.getElementById('insp-bg-sw');
-const toast       = document.getElementById('toast');
-
-document.addEventListener('mousemove', (e) => {
-  const iw = 320, ih = 260;
-  let tx = e.clientX + 14, ty = e.clientY + 14;
-  if (tx + iw > window.innerWidth  - 10) tx = e.clientX - iw - 14;
-  if (ty + ih > window.innerHeight - 10) ty = e.clientY - ih - 14;
-  inspector.style.left = tx + 'px';
-  inspector.style.top  = ty + 'px';
-
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  if (!el || inspector.contains(el)) { inspector.classList.remove('visible'); return; }
-
-  const cs     = getComputedStyle(el);
-  const sizePx = parseFloat(cs.fontSize);
-  const weight = cs.fontWeight;
-  const colorHex = rgbToHex(cs.color);
-  const bgHex    = rgbToHex(getEffectiveBg(el));
-  const typeT    = resolveTypeToken(sizePx, weight);
-
-  inspToken.textContent    = typeT ? typeT.token    : '—';
-  inspColorTk.textContent  = resolveColorToken(colorHex, false);
-  inspBgTk.textContent     = resolveColorToken(bgHex, true);
-  inspSize.textContent     = Math.round(sizePx) + 'pt';
-  inspWeight.textContent   = weightLabel(weight);
-  inspTracking.textContent = typeT ? typeT.tracking : '—';
-  inspHex.textContent      = colorHex || '—';
-  inspBgHex.textContent    = bgHex    || '—';
-  inspColorSw.style.background = colorHex || 'transparent';
-  inspBgSw.style.background    = bgHex    || 'transparent';
-
-  inspector.classList.add('visible');
-});
-
-document.addEventListener('mouseleave', () => inspector.classList.remove('visible'));
-
-document.querySelectorAll('.chip-value, .insp-val').forEach(el => {
   el.addEventListener('click', e => {
     e.stopPropagation();
     const val = el.textContent;

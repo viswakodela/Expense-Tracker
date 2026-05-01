@@ -14,7 +14,9 @@ public struct HomeView: View {
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
     @State private var viewModel: HomeViewModel
-    
+    private typealias LocalizedStrings = HomeViewModel.LocalizedStrings
+    private typealias SFSymbols = HomeViewModel.SFSymbols
+
     public init() {
         self.viewModel = .init()
     }
@@ -27,15 +29,15 @@ public struct HomeView: View {
                 ScrollView(.vertical) {
                     VStack {
                         navigationHeader
-                        if viewModel.isBudgetMonthAvailable {
-                            Text("Budget: \(viewModel.budgetMonth?.limit ?? 0, format: .number)")
+                        if let heroBudgetModel = viewModel.heroBudgetModel {
+                            remainingMonthlyBudgetCard(from: heroBudgetModel)
                         } else {
-                            limitUnavailableBudgetCard
+                            setBudgetLimitCard
                         }
                     }
                     .padding(.horizontal, 16)
                 }
-                addExpenseButon
+                addExpenseButton
                     .padding([.all], 32)
             }
         }
@@ -48,14 +50,31 @@ public struct HomeView: View {
             HomeViewBottomSheet()
                 .environment(viewModel)
         }
-//        .onChange(of: viewModel.budgetMonth) { oldValue, newValue in
-//            if oldValue?.limit != newValue?.limit {
-//                
-//            }
-//        }
     }
-    
-    private var limitUnavailableBudgetCard: some View {
+
+    private func remainingMonthlyBudgetCard(from heroBudgetModel: HeroBudgetModel) -> some View {
+        CardBase.hero {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(heroBudgetModel.cardTitle)
+                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
+                Text(heroBudgetModel.totalSpent)
+                    .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
+                ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
+                    .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
+                HStack {
+                    if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
+                        Text(heroBudgetModel.usedAmountOutOfAvailable)
+                            .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                        Spacer()
+                        Text(heroBudgetModel.percentageUsedText)
+                            .textStyle(.caption(color: heroBudgetModel.progressBarColor, bold: true))
+                    }
+                }
+            }
+        }
+    }
+
+    private var setBudgetLimitCard: some View {
         CardBase.hero {
             VStack(spacing: 8) {
                 Text("🎯")
@@ -69,17 +88,17 @@ public struct HomeView: View {
                             .cornerRadius(16)
                     }
                 
-                Text("Set a monthly budget")
+                Text(LocalizedStrings.unavailableMonthlyBudgetTitle)
                     .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.onHero.color))
                 
-                Text("Track your spending against a goal and stay on top of your finances every month.")
+                Text(LocalizedStrings.unavailableMonthlyBudgetSubtitle)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
                     .padding(.bottom, 8)
                 
                 Button {
                     viewModel.onTapoOfSetBudget()
                 } label: {
-                    Text("Set my budget")
+                    Text(LocalizedStrings.unavailableMonthlyBudgetButtonText)
                         .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
                 }
                 .buttonStyle(.primary)
@@ -88,13 +107,13 @@ public struct HomeView: View {
             .multilineTextAlignment(.center)
         }
     }
-    
+
     private var navigationHeader: some View {
         HStack(alignment: .lastTextBaseline) {
             VStack(alignment: .leading) {
                 Text("April 2026")
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                Text("My Expenses")
+                Text(LocalizedStrings.screenTitle)
                     .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             }
             .multilineTextAlignment(.leading)
@@ -102,9 +121,9 @@ public struct HomeView: View {
             Spacer()
 
             Button {
-                
+                // TODO: Add searching capability in future.
             } label: {
-                Image(systemName: "magnifyingglass")
+                Image(systemName: SFSymbols.searchSymbol)
                     .padding(8)
                     .background {
                         ThemeProvider(theme).colors.backgroundColors.quaternary.color
@@ -112,16 +131,17 @@ public struct HomeView: View {
                     .foregroundStyle(ThemeProvider(theme).colors.textColors.link.color)
                     .clipShape(.circle)
             }
-
         }
         .padding(.top, 8)
     }
     
-    private var addExpenseButon: some View {
+    private var addExpenseButton: some View {
         Button {
-            viewModel.onTapOfAddNewExpense()
+            Task {
+                await viewModel.onTapOfAddNewExpense()
+            }
         } label: {
-            Image(systemName: "plus")
+            Image(systemName: SFSymbols.plusSymbol)
                 .foregroundStyle(ThemeProvider(theme).colors.textColors.onHero.color)
         }
         .padding(16)

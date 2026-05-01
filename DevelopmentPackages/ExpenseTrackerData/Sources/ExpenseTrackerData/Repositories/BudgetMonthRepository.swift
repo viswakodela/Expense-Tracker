@@ -31,6 +31,40 @@ public actor BudgetMonthRepository: BudgetMonthRepositoryType {
         return budgetMonthRecord.toDomain()
     }
 
+    @discardableResult
+    public func rollOver(currentMonth oldMonth: BudgetMonthDomain, to newMonth: Int, and year: Int) async throws -> BudgetMonthDomain {
+        /// If there is already a budget month available then just return it
+        if let availableBudget = try await fetchBudgetFor(month: newMonth, year: year) {
+            return availableBudget
+        }
+
+        /// If there is not budget month then check if the previous month has Roll over enabled and Roll over amount available.
+        /// Then carry over those fields into the next month
+        if let monthlyLimit = oldMonth.limit, let rolloverAmount = oldMonth.rolloverAmount, oldMonth.rolloverEnabled {
+            let newBudget: BudgetMonthDomain = BudgetMonthDomain(
+                month: newMonth,
+                year: year,
+                limit: monthlyLimit + rolloverAmount,
+                rolloverEnabled: oldMonth.rolloverEnabled,
+                rolloverAmount: oldMonth.rolloverAmount,
+                expenses: oldMonth.expenses
+            )
+            return try await addBudgetMonth(newBudget)
+        }
+
+        /// If there is not budget limit for a given month and year then create one with the same limit from the previous month along with other fields.
+        return try await addBudgetMonth(
+            .init(
+                month: newMonth,
+                year: year,
+                limit: oldMonth.limit,
+                rolloverEnabled: oldMonth.rolloverEnabled,
+                rolloverAmount: oldMonth.rolloverAmount,
+                expenses: []
+            )
+        )
+    }
+
     public func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain] {
         let descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
             sortBy: [

@@ -13,6 +13,7 @@ public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
     public let year: Int
     public var limit: Double? // nil = no budget set
     public var rolloverEnabled: Bool
+    public var rolloverAmount: Double?
     public var expenses: [ExpenseDomain]
     
     public init(
@@ -20,13 +21,15 @@ public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
         year: Int,
         limit: Double? = nil,
         rolloverEnabled: Bool = false,
+        rolloverAmount: Double? = nil,
         expenses: [ExpenseDomain] = []
     ) {
-        self.id = "\(year)-\(String(format: "%02d", month))"
+        self.id = "\(year)-\(month.formatted(.number))"
         self.month = month
         self.year = year
         self.limit = limit
         self.rolloverEnabled = rolloverEnabled
+        self.rolloverAmount = rolloverAmount
         self.expenses = expenses
     }
 }
@@ -35,8 +38,8 @@ public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
 // These drive every number shown on the Home screen.
 // Keep logic here — not in views — so Analytics can reuse it.
 
-extension BudgetMonthDomain {
-    
+public extension BudgetMonthDomain {
+
     /// Sum of all expense amounts — hero card main figure
     var totalSpent: Double {
         expenses.reduce(0) { $0 + $1.amount }
@@ -51,8 +54,8 @@ extension BudgetMonthDomain {
     
     /// 0.0 – 1.0 — drives progress bar width and "xx% used" label
     /// Returns nil when no limit is set
-    var percentageUsed: Double? {
-        guard let limit, limit > 0 else { return nil }
+    var percentageUsed: Double {
+        guard let limit, limit > 0 else { return 0 }
         return Double(truncating: NSNumber(value: (totalSpent / limit)))
     }
     
@@ -79,8 +82,7 @@ extension BudgetMonthDomain {
     
     /// Semantic status label — "On track" / "Over budget"
     /// Returns nil when no limit is set
-    var budgetStatus: BudgetStatus? {
-        guard let percentageUsed else { return nil }
+    var budgetStatus: BudgetStatus {
         switch percentageUsed {
         case ..<0.85: return .onTrack
         case ..<1.0: return .nearLimit
