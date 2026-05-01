@@ -41,6 +41,20 @@ public protocol BudgetMonthRepositoryType: Sendable {
     /// - Throws: A persistence error if the fetch fails.
     func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain]
 
+    /// Creates a new budget month for the given month and year, carrying forward any unspent/oversepen balance from the previous month.
+    ///
+    /// Call this when the calendar month advances and the user has rollover enabled. The returned record
+    /// reflects the new month's starting balance, which includes any surplus carried over from `oldMonth`.
+    ///
+    /// - Parameters:
+    ///   - oldMonth: The budget month whose unspent balance should be rolled over.
+    ///   - newMonth: The target calendar month (1–12).
+    ///   - year: The four-digit calendar year for the new month.
+    /// - Returns: The newly created `BudgetMonthDomain` for the target month.
+    /// - Throws: A persistence error if the creation or rollover calculation fails.
+    @discardableResult
+    func rollOver(currentMonth oldMonth: BudgetMonthDomain, to newMonth: Int, and year: Int) async throws -> BudgetMonthDomain
+
     /// Sets or removes the spending limit for the specified month.
     ///
     /// Passing `nil` removes any previously set limit, leaving the month without a cap.

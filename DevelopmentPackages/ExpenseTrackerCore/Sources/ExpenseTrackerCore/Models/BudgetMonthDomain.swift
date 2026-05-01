@@ -13,6 +13,7 @@ public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
     public let year: Int
     public var limit: Double? // nil = no budget set
     public var rolloverEnabled: Bool
+    public var rolloverAmount: Double?
     public var expenses: [ExpenseDomain]
     
     public init(
@@ -20,13 +21,15 @@ public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
         year: Int,
         limit: Double? = nil,
         rolloverEnabled: Bool = false,
+        rolloverAmount: Double? = nil,
         expenses: [ExpenseDomain] = []
     ) {
-        self.id = "\(year)-\(String(format: "%02d", month))"
+        self.id = "\(year)-\(month.formatted(.number))"
         self.month = month
         self.year = year
         self.limit = limit
         self.rolloverEnabled = rolloverEnabled
+        self.rolloverAmount = rolloverAmount
         self.expenses = expenses
     }
 }
