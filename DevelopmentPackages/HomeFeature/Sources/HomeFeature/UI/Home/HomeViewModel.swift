@@ -7,51 +7,63 @@
 
 import SwiftUI
 import ExpenseTrackerCore
+import MobileDesignSystem
 
 @MainActor
 @Observable
 final class HomeViewModel {
+    // MARK: Observables
     var isBottomSheetPresented: Bool = false
     var bottomViewType: HomeViewBottomSheetType = .none
-    private(set) var budgetMonth: BudgetMonthDomain?
+    private(set) var heroBudgetModel: HeroBudgetModel?
 
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
+    private let currencyConverter: CurrencyConverter
     private let calendar: Calendar
 
-    init(calendar: Calendar = .current) {
+    init(currencyConverter: CurrencyConverter = .shared, calendar: Calendar = .current) {
+        self.currencyConverter = currencyConverter
         self.calendar = calendar
     }
 
+    /// Injects the data layer dependencies required for repository access.
     func initializeDependencies(_ dataDependency: AppDataDependencies?) {
         self.dataDependency = dataDependency
     }
 
+    /// Called when the home view appears; triggers an initial budget fetch for the current month.
     func onViewAppear() async {
         await fetchBudgetMonth()
     }
 
-    func updateBudgetMonth(with data: BudgetMonthDomain) {
-        self.budgetMonth = data
+    /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
+    func updateBudgetMonth(with data: BudgetMonthDomain) async {
+        self.heroBudgetModel = await createHeroBudgetModel(from: data)
     }
 
+    /// Presents the monthly budget bottom sheet.
     func onTapoOfSetBudget() {
         isBottomSheetPresented = true
         bottomViewType = .monthlyBudget
     }
-    
+
+    /// Presents the add expense bottom sheet.
     func onTapOfAddNewExpense() {
         isBottomSheetPresented = true
         bottomViewType = .addExpense
     }
-    
+
+    /// Dismisses any active bottom sheet and resets its type.
     func dismissBottomSheet() {
         isBottomSheetPresented = false
         bottomViewType = .none
     }
 }
 
+// MARK: Private
 private extension HomeViewModel {
+    /// Fetches the budget record for the current month/year and populates `heroBudgetModel`.
     func fetchBudgetMonth() async {
         guard let budgetMonthRepository = dataDependency?.budgetMonthRepository else {
             return
@@ -60,15 +72,43 @@ private extension HomeViewModel {
         do {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
-            self.budgetMonth = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
+            let budgetMonthDomain: BudgetMonthDomain? = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
+            self.heroBudgetModel = await createHeroBudgetModel(from: budgetMonthDomain)
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
         }
     }
-}
 
-extension HomeViewModel {
-    var isBudgetMonthAvailable: Bool {
-        budgetMonth != nil
+    /// Converts a `BudgetMonthDomain` into a display-ready `HeroBudgetModel`, formatting
+    /// currency strings and mapping budget status to a progress bar color.
+    func createHeroBudgetModel(from budget: BudgetMonthDomain?) async -> HeroBudgetModel? {
+        guard let budget else {
+            return nil
+        }
+        let dollarAmount: String = await currencyConverter.string(from: budget.limit, minFractionDigits: 0)
+        let percentageUsed: String = "\(budget.percentageUsed) %"
+        let totalSpent: String = await currencyConverter.string(from: budget.totalSpent, minFractionDigits: 0)
+        let remainingBudget: String = await currencyConverter.string(from: budget.remaining, minFractionDigits: 0)
+
+        var progressBarColor: Color {
+            switch budget.budgetStatus {
+            case .overBudget:
+                return ThemeProvider(.defaultTheme).colors.semanticColors.danger.color
+            case .onTrack:
+                return ThemeProvider(.defaultTheme).colors.semanticColors.success.color
+            case .nearLimit:
+                return ThemeProvider(.defaultTheme).colors.semanticColors.warning.color
+            }
+        }
+
+        return .init(
+            overallLimit: dollarAmount,
+            cardTitle: "Total spent this month",
+            percentageValue: Float(budget.percentageUsed),
+            percentageUsedText: percentageUsed,
+            remainingAmountText: remainingBudget,
+            totalSpent: totalSpent,
+            progressBarColor: progressBarColor
+        )
     }
 }

@@ -27,10 +27,10 @@ public struct HomeView: View {
                 ScrollView(.vertical) {
                     VStack {
                         navigationHeader
-                        if viewModel.isBudgetMonthAvailable {
-                            Text("Budget: \(viewModel.budgetMonth?.limit ?? 0, format: .number)")
+                        if let heroBudgetModel = viewModel.heroBudgetModel {
+                            remainingMonthlyBudgetCard(from: heroBudgetModel)
                         } else {
-                            limitUnavailableBudgetCard
+                            setBudgetLimitCard
                         }
                     }
                     .padding(.horizontal, 16)
@@ -48,14 +48,31 @@ public struct HomeView: View {
             HomeViewBottomSheet()
                 .environment(viewModel)
         }
-//        .onChange(of: viewModel.budgetMonth) { oldValue, newValue in
-//            if oldValue?.limit != newValue?.limit {
-//                
-//            }
-//        }
     }
-    
-    private var limitUnavailableBudgetCard: some View {
+
+    private func remainingMonthlyBudgetCard(from heroBudgetModel: HeroBudgetModel) -> some View {
+        CardBase.hero {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(heroBudgetModel.cardTitle)
+                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
+                Text(heroBudgetModel.totalSpent)
+                    .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
+                ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
+                    .tint(heroBudgetModel.progressBarColor)
+                HStack {
+                    if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
+                        Text(heroBudgetModel.usedAmountOutOfAvailable)
+                            .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                        Spacer()
+                        Text(heroBudgetModel.percentageUsedText)
+                            .textStyle(.caption(color: heroBudgetModel.progressBarColor, bold: true))
+                    }
+                }
+            }
+        }
+    }
+
+    private var setBudgetLimitCard: some View {
         CardBase.hero {
             VStack(spacing: 8) {
                 Text("🎯")
@@ -88,7 +105,7 @@ public struct HomeView: View {
             .multilineTextAlignment(.center)
         }
     }
-    
+
     private var navigationHeader: some View {
         HStack(alignment: .lastTextBaseline) {
             VStack(alignment: .leading) {
