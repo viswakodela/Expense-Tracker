@@ -20,10 +20,12 @@ final class HomeViewModel {
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
     private let currencyConverter: CurrencyConverter
+    private let numericConverter: NumericConverter
     private let calendar: Calendar
 
-    init(currencyConverter: CurrencyConverter = .shared, calendar: Calendar = .current) {
+    init(currencyConverter: CurrencyConverter = .shared, numericConverter: NumericConverter = .default, calendar: Calendar = .current) {
         self.currencyConverter = currencyConverter
+        self.numericConverter = numericConverter
         self.calendar = calendar
     }
 
@@ -39,7 +41,7 @@ final class HomeViewModel {
 
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
     func updateBudgetMonth(with data: BudgetMonthDomain) async {
-        self.heroBudgetModel = await createHeroBudgetModel(from: data)
+        self.heroBudgetModel = createHeroBudgetModel(from: data)
     }
 
     /// Presents the monthly budget bottom sheet.
@@ -49,9 +51,24 @@ final class HomeViewModel {
     }
 
     /// Presents the add expense bottom sheet.
-    func onTapOfAddNewExpense() {
+    func onTapOfAddNewExpense() async {
+        // commenting these for now
         isBottomSheetPresented = true
         bottomViewType = .addExpense
+
+//        #if DEBUG
+//        let date: Date = .now
+//        let expenseDomain1 = ExpenseDomain(amount: 20, date: date, category: .food, notes: "Test1")
+//        let expenseDomain2 = ExpenseDomain(amount: 29.12, date: date, category: .entertainment, notes: "Test2")
+//        let expenses = [expenseDomain1, expenseDomain2]
+//        for expense in expenses {
+//            do {
+//                try await dataDependency?.expensesRepository.addExpense(expense, month: calendar.month(from: expense.date), year: calendar.year(from: expense.date))
+//            } catch {
+//                print(error)
+//            }
+//        }
+//        #endif
     }
 
     /// Dismisses any active bottom sheet and resets its type.
@@ -73,7 +90,7 @@ private extension HomeViewModel {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
             let budgetMonthDomain: BudgetMonthDomain? = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
-            self.heroBudgetModel = await createHeroBudgetModel(from: budgetMonthDomain)
+            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
         }
@@ -81,14 +98,15 @@ private extension HomeViewModel {
 
     /// Converts a `BudgetMonthDomain` into a display-ready `HeroBudgetModel`, formatting
     /// currency strings and mapping budget status to a progress bar color.
-    func createHeroBudgetModel(from budget: BudgetMonthDomain?) async -> HeroBudgetModel? {
+    func createHeroBudgetModel(from budget: BudgetMonthDomain?) -> HeroBudgetModel? {
         guard let budget else {
             return nil
         }
-        let dollarAmount: String = await currencyConverter.string(from: budget.limit, minFractionDigits: 0)
-        let percentageUsed: String = "\(budget.percentageUsed) %"
-        let totalSpent: String = await currencyConverter.string(from: budget.totalSpent, minFractionDigits: 0)
-        let remainingBudget: String = await currencyConverter.string(from: budget.remaining, minFractionDigits: 0)
+        let dollarAmount: String = currencyConverter.string(from: budget.limit, minFractionDigits: 0)
+        let roundedPercentageValue: String = numericConverter.string(from: (budget.percentageUsed) * 100, minDecimalPlaces: .zero, maxDecimalPlaces: .zero)
+        let percentageUsed: String = "\(roundedPercentageValue) %"
+        let totalSpent: String = currencyConverter.string(from: budget.totalSpent, minFractionDigits: 0)
+        let remainingBudget: String = currencyConverter.string(from: budget.remaining, minFractionDigits: 0)
 
         var progressBarColor: Color {
             switch budget.budgetStatus {
@@ -103,7 +121,7 @@ private extension HomeViewModel {
 
         return .init(
             overallLimit: dollarAmount,
-            cardTitle: "Total spent this month",
+            cardTitle: LocalizedStrings.monthlyBudgetCardTitle,
             percentageValue: Float(budget.percentageUsed),
             percentageUsedText: percentageUsed,
             remainingAmountText: remainingBudget,
@@ -119,6 +137,7 @@ extension HomeViewModel {
         static let unavailableMonthlyBudgetSubtitle: String = "Track your spending against a goal and stay on top of your finances every month."
         static let unavailableMonthlyBudgetButtonText: String = "Set my budget"
         static let screenTitle: String = "My Expenses"
+        static let monthlyBudgetCardTitle: String = "Total spent this month"
     }
 
     struct SFSymbols {

@@ -37,7 +37,7 @@ public struct HomeView: View {
                     }
                     .padding(.horizontal, 16)
                 }
-                addExpenseButon
+                addExpenseButton
                     .padding([.all], 32)
             }
         }
@@ -60,7 +60,7 @@ public struct HomeView: View {
                 Text(heroBudgetModel.totalSpent)
                     .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
                 ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
-                    .tint(heroBudgetModel.progressBarColor)
+                    .progressViewStyle(ETProgressStyle(height: 6, color: heroBudgetModel.progressBarColor))
                 HStack {
                     if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
                         Text(heroBudgetModel.usedAmountOutOfAvailable)
@@ -135,9 +135,11 @@ public struct HomeView: View {
         .padding(.top, 8)
     }
     
-    private var addExpenseButon: some View {
+    private var addExpenseButton: some View {
         Button {
-            viewModel.onTapOfAddNewExpense()
+            Task {
+                await viewModel.onTapOfAddNewExpense()
+            }
         } label: {
             Image(systemName: SFSymbols.plusSymbol)
                 .foregroundStyle(ThemeProvider(theme).colors.textColors.onHero.color)
@@ -159,3 +161,27 @@ public struct HomeView: View {
         .preferredTheme(.defaultTheme)
 }
 #endif // DEBUG
+
+struct ETProgressStyle: ProgressViewStyle {
+
+    let height: CGFloat
+    let color: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        let fractionCompleted = configuration.fractionCompleted ?? 0
+
+        return VStack(alignment: .leading) {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.gray.opacity(0.3))
+                        .frame(height: height)
+
+                    Capsule()
+                        .fill(color)
+                        .frame(width: min(CGFloat(fractionCompleted) * geometry.size.width, geometry.size.width), height: height)
+                }
+            }
+        }
+    }
+}
