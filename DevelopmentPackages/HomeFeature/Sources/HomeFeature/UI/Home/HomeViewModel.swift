@@ -122,7 +122,7 @@ private extension HomeViewModel {
         return .init(
             overallLimit: dollarAmount,
             cardTitle: LocalizedStrings.monthlyBudgetCardTitle,
-            percentageValue: Float(budget.percentageUsed),
+            percentageValue: Float(min(1, budget.percentageUsed)), // min is used to limit the warning we get on ProgressView.
             percentageUsedText: percentageUsed,
             remainingAmountText: remainingBudget,
             totalSpent: totalSpent,
