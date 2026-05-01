@@ -14,7 +14,9 @@ public struct HomeView: View {
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
     @State private var viewModel: HomeViewModel
-    
+    private typealias LocalizedStrings = HomeViewModel.LocalizedStrings
+    private typealias SFSymbols = HomeViewModel.SFSymbols
+
     public init() {
         self.viewModel = .init()
     }
@@ -86,17 +88,17 @@ public struct HomeView: View {
                             .cornerRadius(16)
                     }
                 
-                Text("Set a monthly budget")
+                Text(LocalizedStrings.unavailableMonthlyBudgetTitle)
                     .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.onHero.color))
                 
-                Text("Track your spending against a goal and stay on top of your finances every month.")
+                Text(LocalizedStrings.unavailableMonthlyBudgetSubtitle)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
                     .padding(.bottom, 8)
                 
                 Button {
                     viewModel.onTapoOfSetBudget()
                 } label: {
-                    Text("Set my budget")
+                    Text(LocalizedStrings.unavailableMonthlyBudgetButtonText)
                         .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
                 }
                 .buttonStyle(.primary)
@@ -111,7 +113,7 @@ public struct HomeView: View {
             VStack(alignment: .leading) {
                 Text("April 2026")
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                Text("My Expenses")
+                Text(LocalizedStrings.screenTitle)
                     .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             }
             .multilineTextAlignment(.leading)
@@ -119,9 +121,9 @@ public struct HomeView: View {
             Spacer()
 
             Button {
-                
+                // TODO: Add searching capability in future.
             } label: {
-                Image(systemName: "magnifyingglass")
+                Image(systemName: SFSymbols.searchSymbol)
                     .padding(8)
                     .background {
                         ThemeProvider(theme).colors.backgroundColors.quaternary.color
@@ -129,7 +131,6 @@ public struct HomeView: View {
                     .foregroundStyle(ThemeProvider(theme).colors.textColors.link.color)
                     .clipShape(.circle)
             }
-
         }
         .padding(.top, 8)
     }
@@ -138,7 +139,7 @@ public struct HomeView: View {
         Button {
             viewModel.onTapOfAddNewExpense()
         } label: {
-            Image(systemName: "plus")
+            Image(systemName: SFSymbols.plusSymbol)
                 .foregroundStyle(ThemeProvider(theme).colors.textColors.onHero.color)
         }
         .padding(16)

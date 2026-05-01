@@ -112,3 +112,17 @@ private extension HomeViewModel {
         )
     }
 }
+
+extension HomeViewModel {
+    struct LocalizedStrings {
+        static let unavailableMonthlyBudgetTitle: String = "Set a monthly budget"
+        static let unavailableMonthlyBudgetSubtitle: String = "Track your spending against a goal and stay on top of your finances every month."
+        static let unavailableMonthlyBudgetButtonText: String = "Set my budget"
+        static let screenTitle: String = "My Expenses"
+    }
+
+    struct SFSymbols {
+        static let searchSymbol: String = "magnifyingglass"
+        static let plusSymbol: String = "plus"
+    }
+}
