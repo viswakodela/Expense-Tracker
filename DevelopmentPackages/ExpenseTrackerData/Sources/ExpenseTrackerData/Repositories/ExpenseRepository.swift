@@ -22,9 +22,11 @@ public actor ExpenseRepository: ExpenseRepositoryType {
 
     @discardableResult
     public func addExpense(_ expense: ExpenseDomain, month: Int, year: Int) async throws -> ExpenseDomain {
-        let budgetMonth: BudgetMonthRecord = try fetchOrCreateBudgetMonthRecord(month: month, year: year)
+        let budgetMonth: BudgetMonthRecord? = try fetchMonthlyBudgetView(for: month, and: year)
         let record: ExpenseRecord = .init(from: expense)
-        budgetMonth.expenses.append(record)
+        if let budgetMonth {
+            budgetMonth.expenses.append(record)
+        }
         modelContext.insert(record)
         try modelContext.save()
         return record.toDomain()
@@ -49,20 +51,17 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         try modelContext.save()
     }
 
-    private func fetchOrCreateBudgetMonthRecord(
-        month: Int,
-        year: Int
-    ) throws -> BudgetMonthRecord {
+    private func fetchMonthlyBudgetView(
+        for month: Int,
+        and year: Int
+    ) throws -> BudgetMonthRecord? {
         let descriptor = FetchDescriptor<BudgetMonthRecord>(
-            predicate: #Predicate { $0.month == month && $0.year == year }
+            predicate: #Predicate { $0.month == month && $0.year == year && $0.limit != nil }
         )
         if let existing = try modelContext.fetch(descriptor).first {
             return existing
         }
-        let newRecord = BudgetMonthRecord(month: month, year: year)
-        modelContext.insert(newRecord)
-        try modelContext.save()
-        return newRecord
+        return nil
     }
 }
 

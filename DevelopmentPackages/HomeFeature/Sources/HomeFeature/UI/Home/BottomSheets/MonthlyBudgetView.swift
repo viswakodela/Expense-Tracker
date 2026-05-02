@@ -32,7 +32,7 @@ struct MonthlyBudgetView: View {
                     screenSubtitle
                     currencyInputField
                         .padding(.bottom, 16)
-                    monthlyPresetOptionsView
+                    budgetPresetOptionsView
                         .padding(.bottom, 16)
                     rollOverToggleView
                         .padding(.bottom, 16)
@@ -41,10 +41,9 @@ struct MonthlyBudgetView: View {
                     deleteBudgetButton
                 }
                 .padding(.vertical, 16)
+                .padding(.horizontal, 20)
             }
-            .padding(.horizontal, 20)
             .padding(.top, 30)
-            .contentShape(Rectangle())
             .onAppear {
                 viewModel.initializeDependencies(appDataDependencies)
             }
@@ -104,7 +103,7 @@ struct MonthlyBudgetView: View {
         )
     }
     
-    private var monthlyPresetOptionsView: some View {
+    private var budgetPresetOptionsView: some View {
         VStack(alignment: .leading) {
             createSectionTitle(with: LocalizedStrings.quickPresetsText)
             PillButtonSelectorView(
@@ -128,7 +127,7 @@ struct MonthlyBudgetView: View {
                     Image(systemName: "repeat")
                         .padding(6)
                         .background {
-                            ThemeProvider(theme).colors.backgroundColors.tertiary.color
+                            ThemeProvider(theme).colors.backgroundColors.secondary.color
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                     VStack(alignment: .leading, spacing: 4) {
@@ -180,5 +179,7 @@ struct MonthlyBudgetView: View {
 #if DEBUG
 #Preview {
     MonthlyBudgetView()
+        .preferredTheme(.defaultTheme)
+        .environment(HomeViewModel())
 }
 #endif

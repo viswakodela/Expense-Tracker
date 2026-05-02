@@ -20,7 +20,7 @@ struct HomeViewBottomSheet: View {
     var body: some View {
         switch viewModel.bottomViewType {
         case .addExpense:
-            Text("Add Expense")
+            AddExpenseBottomSheetView()
         case .monthlyBudget:
             MonthlyBudgetView()
         case .none:

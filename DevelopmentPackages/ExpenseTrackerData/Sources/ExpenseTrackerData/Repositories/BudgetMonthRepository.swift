@@ -14,7 +14,7 @@ public actor BudgetMonthRepository: BudgetMonthRepositoryType {
 
     public func fetchBudgetFor(month: Int, year: Int) async throws -> BudgetMonthDomain? {
         var descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
-            predicate: #Predicate { $0.month == month && $0.year == year }
+            predicate: #Predicate { $0.month == month && $0.year == year && $0.limit != nil }
         )
         descriptor.fetchLimit = 1
         if let existing = try modelContext.fetch(descriptor).first {

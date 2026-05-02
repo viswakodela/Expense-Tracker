@@ -5,7 +5,6 @@
 //  Created by Viswa Kodela on 2026-04-30.
 //
 
-import MobileDesignSystem
 import Foundation
 
 /// A thread-safe utility for formatting numeric values into locale-aware strings.

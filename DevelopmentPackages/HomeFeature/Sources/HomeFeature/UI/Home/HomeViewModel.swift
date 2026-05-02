@@ -16,6 +16,7 @@ final class HomeViewModel {
     var isBottomSheetPresented: Bool = false
     var bottomViewType: HomeViewBottomSheetType = .none
     private(set) var heroBudgetModel: HeroBudgetModel?
+    private(set) var hasMonthlyBudgetToPresent: Bool = false
 
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
@@ -42,6 +43,7 @@ final class HomeViewModel {
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
     func updateBudgetMonth(with data: BudgetMonthDomain) async {
         self.heroBudgetModel = createHeroBudgetModel(from: data)
+        self.hasMonthlyBudgetToPresent = data.limit != nil
     }
 
     /// Presents the monthly budget bottom sheet.
@@ -90,6 +92,7 @@ private extension HomeViewModel {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
             let budgetMonthDomain: BudgetMonthDomain? = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
+            self.hasMonthlyBudgetToPresent = budgetMonthDomain?.limit != nil
             self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
