@@ -33,6 +33,8 @@ struct AddExpenseBottomSheetView: View {
                     categoryPicker
                         .padding(.bottom, 16)
                     detailsSection
+                        .padding(.bottom, 16)
+
                 }
                 .padding(.horizontal, 20)
             }
@@ -91,22 +93,54 @@ struct AddExpenseBottomSheetView: View {
             createSectionTitle(with: LocalizedStrings.detailsSectionTitle)
             CardBase(
                 elevation: .none,
-                style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color)
+                style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color),
+                padding: .eight
             ) {
                 VStack(alignment: .leading) {
-                    HStack(alignment: .lastTextBaseline, spacing: 12) {
-                        Image(systemName: SFSymbols.notesSymbol)
-                            .resizable()
-                            .frame(width: 12, height: 12)
-                            .foregroundStyle(ThemeProvider(theme).colors.textColors.link.color)
-                        LimitedCharacterTextFieldView(text: $viewModel.notes, maxLength: 40, placeholder: viewModel.notesPlaceholder)
-                    }
-
+                    notesEntryRow
                     Divider()
- 
+                    datePickerRow
                 }
             }
         }
+        .sheet(isPresented: $viewModel.isDatePickerPresented) {
+            DatePickerSheet(
+                selectedDate: $viewModel.selectedDate,
+                isPresented: $viewModel.isDatePickerPresented
+            )
+        }
+    }
+
+    private var notesEntryRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: SFSymbols.notesSymbol)
+                .resizable()
+                .frame(width: 12, height: 12)
+                .tint(ThemeProvider(theme).colors.textColors.link.color)
+            LimitedCharacterTextFieldView(
+                text: $viewModel.notes,
+                maxLength: 40,
+                placeholder: viewModel.notesPlaceholder,
+                showDoneButton: true
+            )
+        }
+    }
+
+    private var datePickerRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: SFSymbols.calendar(viewModel.dayIntigerForIcon))
+                .resizable()
+                .frame(width: 14, height: 14)
+                .tint(ThemeProvider(theme).colors.textColors.link.color)
+
+            Button {
+                viewModel.isDatePickerPresented = true
+            } label: {
+                Text(viewModel.selectedDate, style: .date)
+                    .textStyle(.rowBody(color: ThemeProvider(theme).colors.textColors.primary.color))
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     private func createSectionTitle(with text: String) -> some View {
