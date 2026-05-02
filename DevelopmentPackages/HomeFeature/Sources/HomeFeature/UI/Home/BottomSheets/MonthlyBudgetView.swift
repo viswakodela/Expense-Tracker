@@ -127,7 +127,7 @@ struct MonthlyBudgetView: View {
                     Image(systemName: "repeat")
                         .padding(6)
                         .background {
-                            ThemeProvider(theme).colors.backgroundColors.tertiary.color
+                            ThemeProvider(theme).colors.backgroundColors.secondary.color
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                     VStack(alignment: .leading, spacing: 4) {

@@ -34,12 +34,15 @@ struct AddExpenseBottomSheetView: View {
                         .padding(.bottom, 16)
                     detailsSection
                         .padding(.bottom, 16)
-
+                    saveExpenseButton
                 }
                 .padding(.horizontal, 20)
             }
             .padding(.top, 30)
             .scrollDismissesKeyboard(.interactively)
+        }
+        .applyIf(viewModel.canDismissSheet) { view in
+            view.interactiveDismissDisabled()
         }
         .onTapGesture {
             isTexFieldFocused = false
@@ -141,6 +144,18 @@ struct AddExpenseBottomSheetView: View {
             }
         }
         .padding(.vertical, 4)
+    }
+
+    private var saveExpenseButton: some View {
+        Button {
+            viewModel.onTapOfSaveExpense()
+            parentViewModel.dismissBottomSheet()
+        } label: {
+            Text(LocalizedStrings.saveExpensesButtonText)
+                .frame(maxWidth: .infinity)
+                .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
+        }
+        .buttonStyle(.primary)
     }
 
     private func createSectionTitle(with text: String) -> some View {

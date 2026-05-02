@@ -29,11 +29,22 @@ final class AddExpenseBottomSheetViewModel {
     }
     var isDatePickerPresented: Bool = false
 
+    var canDismissSheet: Bool {
+        expenseAmount != nil ||
+        selectedCategory != nil ||
+        !notes.isEmpty ||
+        calendar.day(from: selectedDate) != calendar.day(from: .now)
+    }
+
     // MARK: Injected
     private let calendar: Calendar
 
     init(calendar: Calendar = .current) {
         self.calendar = calendar
+    }
+
+    func onTapOfSaveExpense() {
+        
     }
 }
 
@@ -45,7 +56,7 @@ extension AddExpenseBottomSheetViewModel {
         static let categorySectionTitle: String = "CATEGORY"
         static let detailsSectionTitle: String = "DETAILS"
         static let notesTextViewPlaceholder: String = "Add a note (optional)"
-        static let saveNotesButtonText: String = "Save expense"
+        static let saveExpensesButtonText: String = "Save expense"
     }
 
     struct SFSymbols {
