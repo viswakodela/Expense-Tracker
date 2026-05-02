@@ -29,11 +29,8 @@ public struct HomeView: View {
                 ScrollView(.vertical) {
                     VStack {
                         navigationHeader
-                        if let heroBudgetModel = viewModel.heroBudgetModel, viewModel.hasMonthlyBudgetToPresent {
-                            createMonthlyBudgetView(from: heroBudgetModel)
-                        } else {
-                            setBudgetLimitCard
-                        }
+                        heroCardView
+                        cardModels
                     }
                     .padding(.horizontal, 16)
                 }
@@ -50,6 +47,25 @@ public struct HomeView: View {
             HomeViewBottomSheet()
                 .environment(viewModel)
         }
+    }
+
+    @ViewBuilder
+    private var heroCardView: some View {
+        if let heroBudgetModel = viewModel.heroBudgetModel, viewModel.hasMonthlyBudgetToPresent {
+            createMonthlyBudgetView(from: heroBudgetModel)
+        } else {
+            setBudgetLimitCard
+        }
+    }
+
+    private var cardModels: some View {
+        HStack {
+            ForEach(viewModel.cardInfoModels) { model in
+                HomeSurfaceCardView(cardInfoModel: model)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .ignoresSafeArea(edges: .horizontal)
     }
 
     private func createMonthlyBudgetView(from heroBudgetModel: HeroBudgetModel) -> some View {
@@ -96,7 +112,7 @@ public struct HomeView: View {
                     .padding(.bottom, 8)
                 
                 Button {
-                    viewModel.onTapoOfSetBudget()
+                    viewModel.onTapOfSetBudget()
                 } label: {
                     Text(LocalizedStrings.unavailableMonthlyBudgetButtonText)
                         .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))

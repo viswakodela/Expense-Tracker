@@ -11,7 +11,11 @@ public protocol ExpenseRepositoryType: Sendable {
     
     /// Fetch all expenses for a given month/year
     func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseDomain]
-    
+
+    /// Fetch all the Orphaned expenses from the given Date.
+    /// Orphaned - means all the expenses that are not associated with any budget
+    func fetchOrphanedExpenses(from date: Date) async throws -> [ExpenseDomain]
+
     /// Add a new expense — returns the saved domain model
     @discardableResult
     func addExpense(_ expense: ExpenseDomain, month: Int, year: Int) async throws -> ExpenseDomain

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Utilities
 
 public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
     public let id: String // "2026-04 {year-month}"
@@ -65,7 +66,7 @@ public extension BudgetMonthDomain {
         guard let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else {
             return nil
         }
-        let daysPassed = calendar.daysPassed(in: .now) // calendar.dateComponents([.day], from: startDate, to: .now).day ?? 1
+        let daysPassed = calendar.daysPassed(in: .now)
         guard daysPassed > 0 else {
             return 0
         }

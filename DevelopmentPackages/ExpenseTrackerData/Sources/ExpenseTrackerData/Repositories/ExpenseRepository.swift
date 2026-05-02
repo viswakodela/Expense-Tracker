@@ -12,6 +12,13 @@ import ExpenseTrackerCore
 @ModelActor
 public actor ExpenseRepository: ExpenseRepositoryType {
 
+    /// Fetches all expenses for the given month and year, sorted by date.
+    /// - Parameters:
+    ///   - month: The calendar month (1–12) to filter by.
+    ///   - year: The four-digit calendar year to filter by.
+    ///   - order: The sort order (ascending or descending) applied to the expense date.
+    /// - Returns: An array of `ExpenseDomain` objects belonging to the specified month and year.
+    /// - Throws: A SwiftData error if the fetch fails.
     public func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
         let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor<ExpenseRecord>(
             predicate: #Predicate { $0.budgetMonth?.month == month && $0.budgetMonth?.year == year },
@@ -20,6 +27,37 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         return try modelContext.fetch(descriptor).map { $0.toDomain() }
     }
 
+    /// Fetches expenses that are not linked to any `BudgetMonthRecord` but fall within the calendar month of the given date.
+    /// - Parameter date: Any date within the target month; the function derives the month boundary automatically.
+    /// - Returns: An array of `ExpenseDomain` objects with no associated budget month in that period.
+    /// - Throws: A SwiftData error if the fetch fails, or if the end-of-month date cannot be computed.
+    public func fetchOrphanedExpenses(from date: Date) async throws -> [ExpenseDomain] {
+        let calendar = Calendar.current
+        let startDate = calendar.startOfMonth(for: date)
+        let endDate = calendar.endOfMonth(for: date)
+//        guard let endDate = calendar.date(byAdding: .month, value: 1, to: startDate) else {
+//            return []
+//        }
+
+        let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor<ExpenseRecord>(
+            predicate: #Predicate {
+                $0.budgetMonth == nil
+                && $0.date >= startDate
+                && $0.date < endDate
+            }
+        )
+        return try modelContext.fetch(descriptor).map { $0.toDomain() }
+    }
+
+    /// Adds a new expense and links it to the existing budget month for the given month and year, if one exists.
+    ///
+    /// If no budget month record with a set limit is found, the expense is still persisted but remains unlinked.
+    /// - Parameters:
+    ///   - expense: The domain model representing the expense to add.
+    ///   - month: The calendar month (1–12) the expense belongs to.
+    ///   - year: The four-digit calendar year the expense belongs to.
+    /// - Returns: The persisted `ExpenseDomain` with any storage-assigned identifiers applied.
+    /// - Throws: A SwiftData error if the insert or save fails.
     @discardableResult
     public func addExpense(_ expense: ExpenseDomain, month: Int, year: Int) async throws -> ExpenseDomain {
         let budgetMonth: BudgetMonthRecord? = try fetchMonthlyBudgetView(for: month, and: year)
@@ -32,6 +70,9 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         return record.toDomain()
     }
 
+    /// Updates an existing expense record with the values from the given domain model.
+    /// - Parameter expense: The domain model containing updated values; matched to the stored record via its `id`.
+    /// - Throws: `RepositoryError.notFound` if no record with the matching ID exists, or a SwiftData error if the save fails.
     public func updateExpense(_ expense: ExpenseDomain) async throws {
         let expenseID = expense.id
         let descriptor: FetchDescriptor<ExpenseRecord> = .init(predicate: #Predicate { $0.stableID == expenseID })
@@ -42,6 +83,9 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         try modelContext.save()
     }
 
+    /// Deletes the expense with the given ID from the store.
+    /// - Parameter id: The stable UUID of the expense to delete.
+    /// - Throws: `RepositoryError.notFound` if no matching record exists, or a SwiftData error if the delete or save fails.
     public func deleteExpense(id: UUID) async throws {
         let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor(predicate: #Predicate { $0.stableID == id })
         guard let record = try modelContext.fetch(descriptor).first else {
@@ -51,6 +95,12 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         try modelContext.save()
     }
 
+    /// Returns the `BudgetMonthRecord` for the given month and year, only if it has a spending limit set.
+    /// - Parameters:
+    ///   - month: The calendar month (1–12) to look up.
+    ///   - year: The four-digit calendar year to look up.
+    /// - Returns: The matching `BudgetMonthRecord`, or `nil` if none exists or none has a limit.
+    /// - Throws: A SwiftData error if the fetch fails.
     private func fetchMonthlyBudgetView(
         for month: Int,
         and year: Int
