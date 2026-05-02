@@ -155,7 +155,9 @@ struct AddExpenseBottomSheetView: View {
         Button {
             Task {
                 await viewModel.onTapOfSaveExpense()
-                await parentViewModel.dismissBottomSheet()
+                if viewModel.canDismissSheet {
+                    await parentViewModel.dismissBottomSheet()
+                }
             }
         } label: {
             Text(LocalizedStrings.saveExpensesButtonText)

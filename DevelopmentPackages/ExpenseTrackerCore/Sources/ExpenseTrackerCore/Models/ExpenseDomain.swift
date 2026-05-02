@@ -12,14 +12,14 @@ public struct ExpenseDomain: Identifiable, Sendable, Hashable {
     public var amount: Double
     public var date: Date
     public var category: ExpenseCategory
-    public var notes: String
-    
+    public var notes: String?
+
     public init(
         id: UUID = .init(),
         amount: Double,
         date: Date = .now,
         category: ExpenseCategory,
-        notes: String = ""
+        notes: String?
     ) {
         self.id = id
         self.amount = amount

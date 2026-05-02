@@ -50,19 +50,47 @@ final class MonthlyBudgetViewModel {
             let now: Date = .now
             let month: Int = calendar.component(.month, from: now)
             let year: Int = calendar.component(.year, from: now)
+            let orphanedExpenses: [ExpenseDomain] = await checkAnyOrphanedExpensesAvailable()
+            if !orphanedExpenses.isEmpty {
+                await deleteOrphanedExpenses(expenses: orphanedExpenses)
+            }
             let budgetMonthDomain :BudgetMonthDomain = .init(
                 month: month,
                 year: year,
                 limit: amount,
                 rolloverEnabled: isRollOverToggleOn,
-                expenses: []
+                expenses: orphanedExpenses
             )
             self.savedMonthlyBudget = try await budgetMonthRepository.addBudgetMonth(budgetMonthDomain)
+
         } catch {
             print(error)
         }
     }
-    
+
+    private func checkAnyOrphanedExpensesAvailable() async -> [ExpenseDomain] {
+        guard let expenseRepository = dataDependencies?.expensesRepository else {
+            return []
+        }
+        do {
+            return try await expenseRepository.fetchOrphanedExpenses(from: .now)
+        } catch {
+            print("Error fetching Orphaned expanses: \(error)")
+            return []
+        }
+    }
+
+    private func deleteOrphanedExpenses(expenses: [ExpenseDomain]) async {
+        guard let expenseRepository = dataDependencies?.expensesRepository else {
+            return
+        }
+        do {
+            try await expenseRepository.deleteAllOrphanedExpenses(expenses)
+        } catch {
+            print("Failed deleting orphaned expenses: \(error)")
+        }
+    }
+
     func onTapOfRemoveBudgetLimit() {
         print("Remove budget limit")
     }

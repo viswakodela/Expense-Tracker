@@ -61,19 +61,21 @@ public extension Calendar {
 
     /// The first moment of the first day of the month containing `date`.
     func startOfMonth(for date: Date) -> Date {
-        let components: DateComponents = dateComponents([.year, .month], from: date)
-        return self.date(from: components) ?? date
+        return dateInterval(of: .month, for: date)?.start ?? .now
+//        return self.date(from: components) ?? date
     }
 
     
 
     /// The last moment of the last day of the month containing `date`.
     func endOfMonth(for date: Date) -> Date {
-        guard let start: Date = self.date(from: dateComponents([.year, .month], from: date)),
-              let end: Date = self.date(byAdding: DateComponents(month: 1, second: -1), to: start) else {
-            return date
-        }
-        return end
+
+        return dateInterval(of: .month, for: date)?.end ?? .now
+//        guard let start: Date = self.date(from: dateComponents([.year, .month], from: date)),
+//              let end: Date = self.date(byAdding: DateComponents(month: 1, second: -1), to: start) else {
+//            return date
+//        }
+//        return end
     }
 
     // MARK: - Comparisons

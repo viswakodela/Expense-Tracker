@@ -25,4 +25,6 @@ public protocol ExpenseRepositoryType: Sendable {
     
     /// Delete an expense by id
     func deleteExpense(id: UUID) async throws
+
+    func deleteAllOrphanedExpenses(_ expenses: [ExpenseDomain]) async throws
 }

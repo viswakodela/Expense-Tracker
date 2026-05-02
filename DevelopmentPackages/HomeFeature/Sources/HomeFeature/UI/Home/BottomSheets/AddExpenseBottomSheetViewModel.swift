@@ -30,10 +30,7 @@ final class AddExpenseBottomSheetViewModel {
     var isDatePickerPresented: Bool = false
 
     var canDismissSheet: Bool {
-        expenseAmount != nil ||
-        selectedCategory != nil ||
-        !notes.isEmpty ||
-        calendar.day(from: selectedDate) != calendar.day(from: .now)
+        (expenseAmount != nil && selectedCategory != nil)
     }
 
     // MARK: Injected
@@ -59,7 +56,7 @@ final class AddExpenseBottomSheetViewModel {
                 amount: expenseAmount,
                 date: selectedDate,
                 category: selectedCategory,
-                notes: notes
+                notes: notes.isEmpty ? nil : notes
             )
             let month: Int = calendar.month(from: selectedDate)
             let year: Int = calendar.year(from: selectedDate)

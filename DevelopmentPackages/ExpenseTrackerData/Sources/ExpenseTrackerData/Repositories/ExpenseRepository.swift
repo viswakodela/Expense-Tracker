@@ -95,6 +95,19 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         try modelContext.save()
     }
 
+    /// Deletes all provided orphaned expenses from the store in a single save operation.
+    /// - Parameter orphanedExpenses: The domain models representing unlinked expenses to delete.
+    /// - Throws: A SwiftData error if the delete or save fails.
+    public func deleteAllOrphanedExpenses(_ orphanedExpenses: [ExpenseDomain]) async throws {
+        for id in orphanedExpenses.map(\.id) {
+            let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor(predicate: #Predicate { $0.stableID == id })
+            if let record = try modelContext.fetch(descriptor).first {
+                modelContext.delete(record)
+            }
+        }
+        try modelContext.save()
+    }
+
     /// Returns the `BudgetMonthRecord` for the given month and year, only if it has a spending limit set.
     /// - Parameters:
     ///   - month: The calendar month (1–12) to look up.

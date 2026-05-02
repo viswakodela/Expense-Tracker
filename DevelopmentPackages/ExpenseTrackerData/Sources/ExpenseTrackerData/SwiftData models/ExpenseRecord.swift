@@ -15,8 +15,8 @@ final class ExpenseRecord {
     // Stable identity — must be saved before using as a reference
     var stableID: UUID
     var amount: Double
-    var category: String       // Codable enum from Domain
-    var notes: String
+    var category: String
+    var notes: String?
     var date: Date
     
     // Inverse relationship — set by BudgetMonthRecord
