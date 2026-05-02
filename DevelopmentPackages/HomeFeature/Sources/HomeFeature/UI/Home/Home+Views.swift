@@ -13,9 +13,13 @@ struct HomeSurfaceCardView: View {
     @Environment(\.preferredTheme) private var theme: Theme
 
     private let cardModel: HomeViewModel.CardInfoModel
+    private let amountFieldColor: Color
+    private let subtitleColor: Color
 
-    init(cardInfoModel: HomeViewModel.CardInfoModel) {
+    init(cardInfoModel: HomeViewModel.CardInfoModel, amountFieldColor: Color, subtitleColor: Color) {
         self.cardModel = cardInfoModel
+        self.amountFieldColor = amountFieldColor
+        self.subtitleColor = subtitleColor
     }
 
     var body: some View {
@@ -24,9 +28,9 @@ struct HomeSurfaceCardView: View {
                 Text(cardModel.title)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
                 Text(cardModel.content)
-                    .textStyle(.sheetTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+                    .textStyle(.sheetTitle(color: amountFieldColor))
                 Text(cardModel.subtitle)
-                    .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+                    .textStyle(.caption(color: subtitleColor, bold: cardModel.needsColorForSubtitleField))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -41,8 +45,11 @@ struct HomeSurfaceCardView: View {
             cardInfoModel: .init(
                 title: "Spent so far",
                 content: "$2,146",
-                subtitle: "No limit set"
-            )
+                subtitle: "No limit set",
+                needsColorForAmountField: true
+            ),
+            amountFieldColor: ThemeProvider(.defaultTheme).colors.backgroundColors.hero.color,
+            subtitleColor: ThemeProvider(.defaultTheme).colors.textColors.secondary.color
         )
     }
 

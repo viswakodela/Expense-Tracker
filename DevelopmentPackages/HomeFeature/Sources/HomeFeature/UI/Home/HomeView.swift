@@ -27,7 +27,7 @@ public struct HomeView: View {
                 .edgesIgnoringSafeArea(.all)
             ZStack(alignment: .bottomTrailing) {
                 ScrollView(.vertical) {
-                    VStack {
+                    VStack(spacing: 14) {
                         navigationHeader
                         heroCardView
                         cardModels
@@ -59,9 +59,11 @@ public struct HomeView: View {
     }
 
     private var cardModels: some View {
-        HStack {
+        HStack(spacing: 14) {
             ForEach(viewModel.cardInfoModels) { model in
-                HomeSurfaceCardView(cardInfoModel: model)
+                let amountColor: Color = model.needsColorForAmountField ? infoCardBudgetStatusAmountTextColor : ThemeProvider(theme).colors.textColors.primary.color
+                let subtitleColor: Color = model.needsColorForSubtitleField ? infoCardBudgetStatusSubtitleTextColor : ThemeProvider(theme).colors.textColors.secondary.color
+                HomeSurfaceCardView(cardInfoModel: model, amountFieldColor: amountColor, subtitleColor: subtitleColor)
             }
         }
         .frame(maxWidth: .infinity)
@@ -69,7 +71,7 @@ public struct HomeView: View {
     }
 
     private func createMonthlyBudgetView(from heroBudgetModel: HeroBudgetModel) -> some View {
-        CardBase.hero {
+        CardBase(elevation: .high, style: .custom(heroCardBackground)) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(heroBudgetModel.cardTitle)
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
@@ -127,7 +129,7 @@ public struct HomeView: View {
     private var navigationHeader: some View {
         HStack(alignment: .lastTextBaseline) {
             VStack(alignment: .leading) {
-                Text("April 2026")
+                Text(Date().formatted(date: .abbreviated, time: .omitted))
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
                 Text(LocalizedStrings.screenTitle)
                     .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
@@ -168,6 +170,49 @@ public struct HomeView: View {
         .clipShape(.circle)
         .buttonStyle(.primary)
         .shadow(for: .high, color: ThemeProvider(theme).colors.backgroundColors.hero.color)
+    }
+}
+
+private extension HomeView {
+    var heroCardBackground: Color {
+        switch viewModel.budgetStatus {
+        case .onTrack:
+            ThemeProvider(theme).colors.backgroundColors.hero.color
+        case .nearLimit:
+            ThemeProvider(theme).colors.backgroundColors.heroWarning.color
+        case .overBudget:
+            ThemeProvider(theme).colors.backgroundColors.heroDanger.color
+        default:
+            ThemeProvider(theme).colors.backgroundColors.hero.color
+        }
+    }
+
+    var infoCardBudgetStatusAmountTextColor: Color {
+        guard let budgetStatus = viewModel.budgetStatus else {
+            return ThemeProvider(theme).colors.textColors.primary.color
+        }
+        switch budgetStatus {
+        case .onTrack:
+            return ThemeProvider(theme).colors.textColors.primary.color
+        case .nearLimit:
+            return ThemeProvider(theme).colors.semanticColors.warning.color
+        case .overBudget:
+            return ThemeProvider(theme).colors.semanticColors.danger.color
+        }
+    }
+
+    var infoCardBudgetStatusSubtitleTextColor: Color {
+        guard let budgetStatus = viewModel.budgetStatus else {
+            return ThemeProvider(theme).colors.textColors.secondary.color
+        }
+        switch budgetStatus {
+        case .onTrack:
+            return ThemeProvider(theme).colors.semanticColors.success.color
+        case .nearLimit:
+            return ThemeProvider(theme).colors.semanticColors.warning.color
+        case .overBudget:
+            return ThemeProvider(theme).colors.semanticColors.danger.color
+        }
     }
 }
 

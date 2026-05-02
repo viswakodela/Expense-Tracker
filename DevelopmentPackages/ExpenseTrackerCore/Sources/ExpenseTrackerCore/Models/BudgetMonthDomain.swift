@@ -45,7 +45,14 @@ public extension BudgetMonthDomain {
     var totalSpent: Double {
         expenses.reduce(0) { $0 + $1.amount }
     }
-    
+
+    var overSpentAmount: Double {
+        if let limit {
+            return totalSpent - limit
+        }
+        return totalSpent
+    }
+
     /// Remaining budget — stat card "Remaining"
     /// Returns nil when no limit is set (budget removed)
     var remaining: Double? {
@@ -90,7 +97,11 @@ public extension BudgetMonthDomain {
         default: return .overBudget
         }
     }
-    
+
+    var hasNoExpenses: Bool {
+        expenses.isEmpty
+    }
+
     /// Recent transactions sorted newest first — Home screen list
     var recentExpenses: [ExpenseDomain] {
         expenses.sorted { $0.date > $1.date }

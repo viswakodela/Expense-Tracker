@@ -146,9 +146,19 @@ private extension HomeViewModel {
     private func createCardInfoModels(from budgetMonth: BudgetMonthDomain?, orphanedExpenses: [ExpenseDomain]) -> [CardInfoModel] {
         var cardInfoModels: [CardInfoModel] = []
         if let budgetMonth {
-            let spentAmountLabel: String = currencyConverter.string(from: budgetMonth.remaining, maxFractionDigits: 0)
-            let spentAmountSubtitle: String = budgetMonth.budgetStatus.label
-            cardInfoModels.append(.init(title: LocalizedStrings.remainingText, content: spentAmountLabel, subtitle: spentAmountSubtitle))
+            let spentAmountTitle: String = budgetStatus == .overBudget ? LocalizedStrings.overByText : LocalizedStrings.remainingText
+            let spentAmountLabel: String = currencyConverter.string(from: budgetStatus == .overBudget ? budgetMonth.overSpentAmount : budgetMonth.remaining, maxFractionDigits: 0)
+            let spentAmountSubtitle: String = budgetMonth.hasNoExpenses ? LocalizedStrings.fullBudgetText : budgetMonth.budgetStatus.label
+
+            cardInfoModels.append(
+                .init(
+                    title: spentAmountTitle,
+                    content: spentAmountLabel,
+                    subtitle: spentAmountSubtitle,
+                    needsColorForAmountField: needsColorForAmountField,
+                    needsColorForSubtitleField: needsColorForSubtitle
+                )
+            )
 
             let avgPerDayAmountLabel: String = currencyConverter.string(from: budgetMonth.averagePerDay, maxFractionDigits: 0)
             let remainingDaysLeft: String = "\(calendar.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
@@ -173,13 +183,57 @@ extension HomeViewModel {
         let title: String
         let content: String
         let subtitle: String
+        let needsColorForAmountField: Bool
+        let needsColorForSubtitleField: Bool
 
-        init(id: UUID = .init(), title: String, content: String, subtitle: String) {
+        init(
+            id: UUID = .init(),
+            title: String,
+            content: String,
+            subtitle: String,
+            needsColorForAmountField: Bool = false,
+            needsColorForSubtitleField: Bool = false
+        ) {
             self.id = id
             self.title = title
             self.content = content
             self.subtitle = subtitle
+            self.needsColorForAmountField = needsColorForAmountField
+            self.needsColorForSubtitleField = needsColorForSubtitleField
         }
+    }
+
+    var budgetStatus: BudgetStatus? {
+        budgetMonthDomain?.budgetStatus
+    }
+
+    var budgetStatusCardTitle: String {
+        switch budgetStatus {
+        case .onTrack, .nearLimit: LocalizedStrings.remainingText
+        case .overBudget: LocalizedStrings.overByText
+        default: ""
+        }
+    }
+
+    var budgetStatusCardsSubtitle: String {
+        guard let budgetMonthDomain, !budgetMonthDomain.expenses.isEmpty else {
+            return LocalizedStrings.fullBudgetText
+        }
+        return budgetStatus?.label ?? LocalizedStrings.fullBudgetText
+    }
+
+    var needsColorForAmountField: Bool {
+        guard let budgetStatus, budgetMonthDomain != nil else {
+            return false
+        }
+        switch budgetStatus {
+        case .onTrack: return false
+        case .nearLimit, .overBudget: return true
+        }
+    }
+
+    var needsColorForSubtitle: Bool {
+        budgetMonthDomain != nil ? true : false
     }
 }
 
@@ -195,6 +249,8 @@ extension HomeViewModel {
         static let avgPerDayText: String = "Avg. per day"
         static let daysLeftText: String = "days left"
         static let remainingText: String = "Remaining"
+        static let overByText: String = "Over by"
+        static let fullBudgetText: String = "Full budget"
     }
 
     struct SFSymbols {
