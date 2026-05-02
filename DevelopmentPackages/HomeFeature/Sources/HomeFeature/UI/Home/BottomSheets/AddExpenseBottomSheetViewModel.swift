@@ -38,13 +38,35 @@ final class AddExpenseBottomSheetViewModel {
 
     // MARK: Injected
     private let calendar: Calendar
+    private var dataDependencies: AppDataDependencies?
 
     init(calendar: Calendar = .current) {
         self.calendar = calendar
     }
 
-    func onTapOfSaveExpense() {
-        
+    func injectDataDependencies(_ dependencies: AppDataDependencies?) {
+        self.dataDependencies = dependencies
+    }
+
+    func onTapOfSaveExpense() async {
+        guard let expenseAmount,
+              let selectedCategory,
+              let expensesRepository = dataDependencies?.expensesRepository else {
+            return
+        }
+        do {
+            let expenseDomain: ExpenseDomain = .init(
+                amount: expenseAmount,
+                date: selectedDate,
+                category: selectedCategory,
+                notes: notes
+            )
+            let month: Int = calendar.month(from: selectedDate)
+            let year: Int = calendar.year(from: selectedDate)
+            try await expensesRepository.addExpense(expenseDomain, month: month, year: year)
+        } catch {
+            print("Error while saving expense: \(error)")
+        }
     }
 }
 

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import MobileDesignSystem
+import ExpenseTrackerCore
 
 struct AddExpenseBottomSheetView: View {
     typealias LocalizedStrings = AddExpenseBottomSheetViewModel.LocalizedString
@@ -14,6 +15,7 @@ struct AddExpenseBottomSheetView: View {
 
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(HomeViewModel.self) private var parentViewModel: HomeViewModel
+    @Environment(\.appDataDependencies) private var appDataDependencies: AppDataDependencies?
     @State private var viewModel: AddExpenseBottomSheetViewModel
     @FocusState private var isTexFieldFocused: Bool
 
@@ -40,18 +42,19 @@ struct AddExpenseBottomSheetView: View {
             }
             .padding(.top, 30)
             .scrollDismissesKeyboard(.interactively)
-        }
-        .applyIf(viewModel.canDismissSheet) { view in
-            view.interactiveDismissDisabled()
-        }
-        .onTapGesture {
-            isTexFieldFocused = false
-        }
-        .gesture(
-            DragGesture().onChanged { _ in
+            .onTapGesture {
                 isTexFieldFocused = false
             }
-        )
+            .gesture(
+                DragGesture().onChanged { _ in
+                    isTexFieldFocused = false
+                }
+            )
+        }
+        .interactiveDismissDisabled(viewModel.canDismissSheet)
+        .onAppear {
+            viewModel.injectDataDependencies(appDataDependencies)
+        }
     }
 
     private var sheetTitleView: some View {
@@ -97,7 +100,7 @@ struct AddExpenseBottomSheetView: View {
             CardBase(
                 elevation: .none,
                 style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color),
-                padding: .eight
+                padding: .fourteen
             ) {
                 VStack(alignment: .leading) {
                     notesEntryRow
@@ -148,8 +151,11 @@ struct AddExpenseBottomSheetView: View {
 
     private var saveExpenseButton: some View {
         Button {
-            viewModel.onTapOfSaveExpense()
-            parentViewModel.dismissBottomSheet()
+            Task {
+                await viewModel.onTapOfSaveExpense()
+                parentViewModel.dismissBottomSheet()
+                await parentViewModel.onViewAppear()
+            }
         } label: {
             Text(LocalizedStrings.saveExpensesButtonText)
                 .frame(maxWidth: .infinity)

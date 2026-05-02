@@ -29,8 +29,8 @@ public struct HomeView: View {
                 ScrollView(.vertical) {
                     VStack {
                         navigationHeader
-                        if let heroBudgetModel = viewModel.heroBudgetModel {
-                            remainingMonthlyBudgetCard(from: heroBudgetModel)
+                        if let heroBudgetModel = viewModel.heroBudgetModel, viewModel.hasMonthlyBudgetToPresent {
+                            createMonthlyBudgetView(from: heroBudgetModel)
                         } else {
                             setBudgetLimitCard
                         }
@@ -52,7 +52,7 @@ public struct HomeView: View {
         }
     }
 
-    private func remainingMonthlyBudgetCard(from heroBudgetModel: HeroBudgetModel) -> some View {
+    private func createMonthlyBudgetView(from heroBudgetModel: HeroBudgetModel) -> some View {
         CardBase.hero {
             VStack(alignment: .leading, spacing: 8) {
                 Text(heroBudgetModel.cardTitle)
