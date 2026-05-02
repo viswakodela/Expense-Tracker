@@ -31,14 +31,22 @@ struct AddExpenseBottomSheetView: View {
                     currencyInputField
                         .padding(.bottom, 16)
                     categoryPicker
+                        .padding(.bottom, 16)
+                    detailsSection
                 }
                 .padding(.horizontal, 20)
             }
             .padding(.top, 30)
+            .scrollDismissesKeyboard(.interactively)
         }
         .onTapGesture {
             isTexFieldFocused = false
         }
+        .gesture(
+            DragGesture().onChanged { _ in
+                isTexFieldFocused = false
+            }
+        )
     }
 
     private var sheetTitleView: some View {
@@ -74,7 +82,30 @@ struct AddExpenseBottomSheetView: View {
     private var categoryPicker: some View {
         VStack(alignment: .leading) {
             createSectionTitle(with: LocalizedStrings.categorySectionTitle)
-                .multilineTextAlignment(.leading)
+            CategoryGrid(items: viewModel.categories, spacing: 10, selected: $viewModel.selectedCategory)
+        }
+    }
+
+    private var detailsSection: some View {
+        VStack(alignment: .leading) {
+            createSectionTitle(with: LocalizedStrings.detailsSectionTitle)
+            CardBase(
+                elevation: .none,
+                style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color)
+            ) {
+                VStack(alignment: .leading) {
+                    HStack(alignment: .lastTextBaseline, spacing: 12) {
+                        Image(systemName: SFSymbols.notesSymbol)
+                            .resizable()
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(ThemeProvider(theme).colors.textColors.link.color)
+                        LimitedCharacterTextFieldView(text: $viewModel.notes, maxLength: 40, placeholder: viewModel.notesPlaceholder)
+                    }
+
+                    Divider()
+ 
+                }
+            }
         }
     }
 
