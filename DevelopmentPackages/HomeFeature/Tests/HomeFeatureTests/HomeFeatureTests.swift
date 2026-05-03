@@ -1,8 +1,165 @@
 import Testing
+import ExpenseTrackerCore
+import Foundation
 @testable import HomeFeature
 
-@Test func example() async throws {
-    // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-    // Swift Testing Documentation
-    // https://developer.apple.com/documentation/testing
+@MainActor
+struct HomeViewModelTests {
+    private var sut: HomeViewModel!
+
+    @Test
+    mutating func testHomeWithNoExpensesAndNoBudgetMonth() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .none)
+        #expect(sut.budgetStatusCardTitle == "")
+        #expect(sut.cardInfoModels.count == 2)
+        #expect(sut.cardInfoModels[0].title == "Spent so far")
+        #expect(sut.cardInfoModels[0].content == "$0")
+        #expect(sut.cardInfoModels[0].subtitle == "No limit set")
+        #expect(sut.cardInfoModels[1].title == "Avg. per day")
+        #expect(sut.cardInfoModels[1].content == "$0")
+        let days = Calendar.current.daysRemaining(in: .now)
+        #expect(sut.cardInfoModels[1].subtitle == "\(days) days left")
+        #expect(sut.heroBudgetModel == nil)
+        #expect(sut.hasMonthlyBudgetToPresent == false)
+    }
+
+    @Test
+    mutating func testHomeWithNoExpensesAndHasBudgetMonth() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .onTrack)
+        #expect(sut.budgetStatusCardTitle == "Remaining")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.cardInfoModels.count == 2)
+        #expect(sut.heroBudgetModel != nil)
+        #expect(sut.heroBudgetModel?.progressBarValue == .zero)
+        #expect(sut.heroBudgetModel?.totalSpent == "$0")
+        #expect(sut.heroBudgetModel?.overallLimit == "$2,000")
+        #expect(sut.heroBudgetModel?.percentageUsedText == "0 %")
+        #expect(sut.heroBudgetModel?.cardTitle == "Total spent this month")
+    }
+
+    @Test
+    mutating func testHomeWithOrphanedExpensesAndNoBudgetMonth() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .onlyOrphanedExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .none)
+        #expect(sut.budgetStatusCardTitle == "")
+        #expect(sut.hasMonthlyBudgetToPresent == false)
+        #expect(sut.cardInfoModels.count == 2)
+        #expect(sut.cardInfoModels[0].title == "Spent so far")
+        #expect(sut.cardInfoModels[0].content == "$15")
+        #expect(sut.cardInfoModels[0].subtitle == "No limit set")
+        #expect(sut.cardInfoModels[1].title == "Avg. per day")
+        /*#expect(sut.cardInfoModels[1].content == "$8")*/
+        let days = Calendar.current.daysRemaining(in: .now)
+        #expect(sut.cardInfoModels[1].subtitle == "\(days) days left")
+        #expect(sut.heroBudgetModel == nil)
+        #expect(sut.hasMonthlyBudgetToPresent == false)
+        #expect(sut.heroBudgetModel == nil)
+        #expect(sut.needsColorForAmountField == false)
+        #expect(sut.needsColorForSubtitle == false)
+    }
+
+    @Test
+    mutating func testOnTrackExpenses() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .onTrackExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .onTrackExpenses)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .onTrack)
+        #expect(sut.budgetStatusCardTitle == "Remaining")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.cardInfoModels[0].content == "$1,945")
+        #expect(sut.cardInfoModels[0].subtitle == "On track")
+        #expect(sut.heroBudgetModel?.totalSpent == "$55")
+    }
+
+    @Test
+    mutating func testNearLimitExpenses() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .nearLimitExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .nearLimitExpenses)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .nearLimit)
+        #expect(sut.budgetStatusCardTitle == "Remaining")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.cardInfoModels[0].content == "$5")
+        #expect(sut.cardInfoModels[0].subtitle == "Near limit")
+        #expect(sut.heroBudgetModel?.totalSpent == "$55")
+    }
+
+    @Test
+    mutating func testOverBudgetExpenses() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .overBudgetExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .overBudgetExpenses)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .overBudget)
+        #expect(sut.budgetStatusCardTitle == "Over by")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.cardInfoModels[0].content == "$70")
+        #expect(sut.cardInfoModels[0].subtitle == "Over budget")
+        #expect(sut.heroBudgetModel?.totalSpent == "$110")
+    }
+
+    @Test
+    mutating func onTapOfsetBudgetButton() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        sut.onTapOfSetBudget()
+        #expect(sut.bottomViewType == .monthlyBudget)
+    }
+
+    @Test
+    mutating func onTapOfAddExpenseButton() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        sut.onTapOfAddNewExpense()
+        #expect(sut.bottomViewType == .addExpense)
+    }
+
+    @Test
+    mutating func testDismissBottomSheet() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        await sut.dismissBottomSheet()
+        #expect(sut.bottomViewType == .none)
+    }
+
+    @Test
+    mutating func updateBudget() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.heroBudgetModel == nil)
+        await sut.updateBudgetMonth(with: .createMockBudgetMonth(month: 5, year: 2025, limit: 1000))
+        #expect(sut.heroBudgetModel != nil)
+        #expect(sut.heroBudgetModel?.usedAmountOutOfAvailable == "$0 of $1,000")
+    }
 }

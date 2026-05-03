@@ -63,7 +63,9 @@ struct AddExpenseBottomSheetView: View {
                 .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Spacer()
             Button {
-                parentViewModel.dismissBottomSheet()
+                Task {
+                    await parentViewModel.dismissBottomSheet(withRefresh: false)
+                }
             } label: {
                 Image(systemName: SFSymbols.xmarkSymbol)
                     .padding(4)
@@ -153,8 +155,9 @@ struct AddExpenseBottomSheetView: View {
         Button {
             Task {
                 await viewModel.onTapOfSaveExpense()
-                parentViewModel.dismissBottomSheet()
-                await parentViewModel.onViewAppear()
+                if viewModel.canDismissSheet {
+                    await parentViewModel.dismissBottomSheet()
+                }
             }
         } label: {
             Text(LocalizedStrings.saveExpensesButtonText)

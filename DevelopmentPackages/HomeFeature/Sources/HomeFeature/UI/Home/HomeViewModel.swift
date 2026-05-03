@@ -8,6 +8,7 @@
 import SwiftUI
 import ExpenseTrackerCore
 import MobileDesignSystem
+import Utilities
 
 @MainActor
 @Observable
@@ -15,8 +16,12 @@ final class HomeViewModel {
     // MARK: Observables
     var isBottomSheetPresented: Bool = false
     var bottomViewType: HomeViewBottomSheetType = .none
+    private var budgetMonthDomain: BudgetMonthDomain?
     private(set) var heroBudgetModel: HeroBudgetModel?
-    private(set) var hasMonthlyBudgetToPresent: Bool = false
+    private(set) var cardInfoModels: [CardInfoModel] = []
+    var hasMonthlyBudgetToPresent: Bool {
+        budgetMonthDomain?.limit != nil
+    }
 
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
@@ -38,43 +43,33 @@ final class HomeViewModel {
     /// Called when the home view appears; triggers an initial budget fetch for the current month.
     func onViewAppear() async {
         await fetchBudgetMonth()
+        let orphanedExpenses: [ExpenseDomain] = await fetchOrphanedExpenses()
+        self.cardInfoModels = createCardInfoModels(from: budgetMonthDomain, orphanedExpenses: orphanedExpenses)
     }
 
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
     func updateBudgetMonth(with data: BudgetMonthDomain) async {
         self.heroBudgetModel = createHeroBudgetModel(from: data)
-        self.hasMonthlyBudgetToPresent = data.limit != nil
     }
 
     /// Presents the monthly budget bottom sheet.
-    func onTapoOfSetBudget() {
+    func onTapOfSetBudget() {
         isBottomSheetPresented = true
         bottomViewType = .monthlyBudget
     }
 
     /// Presents the add expense bottom sheet.
-    func onTapOfAddNewExpense() async {
-        // commenting these for now
+    func onTapOfAddNewExpense() {
         isBottomSheetPresented = true
         bottomViewType = .addExpense
-
-//        #if DEBUG
-//        let date: Date = .now
-//        let expenseDomain1 = ExpenseDomain(amount: 20, date: date, category: .food, notes: "Test1")
-//        let expenseDomain2 = ExpenseDomain(amount: 29.12, date: date, category: .entertainment, notes: "Test2")
-//        let expenses = [expenseDomain1, expenseDomain2]
-//        for expense in expenses {
-//            do {
-//                try await dataDependency?.expensesRepository.addExpense(expense, month: calendar.month(from: expense.date), year: calendar.year(from: expense.date))
-//            } catch {
-//                print(error)
-//            }
-//        }
-//        #endif
     }
 
     /// Dismisses any active bottom sheet and resets its type.
-    func dismissBottomSheet() {
+    func dismissBottomSheet(withRefresh shouldRefresh: Bool = true) async {
+        if shouldRefresh {
+            await refreshHomePage()
+        }
+
         isBottomSheetPresented = false
         bottomViewType = .none
     }
@@ -82,6 +77,9 @@ final class HomeViewModel {
 
 // MARK: Private
 private extension HomeViewModel {
+    func refreshHomePage() async {
+        await onViewAppear()
+    }
     /// Fetches the budget record for the current month/year and populates `heroBudgetModel`.
     func fetchBudgetMonth() async {
         guard let budgetMonthRepository = dataDependency?.budgetMonthRepository else {
@@ -91,17 +89,29 @@ private extension HomeViewModel {
         do {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
-            let budgetMonthDomain: BudgetMonthDomain? = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
-            self.hasMonthlyBudgetToPresent = budgetMonthDomain?.limit != nil
+            self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
             self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
         }
     }
 
+    func fetchOrphanedExpenses() async -> [ExpenseDomain] {
+        guard let expensesRepository = dataDependency?.expensesRepository else {
+            return []
+        }
+
+        do {
+            return try await expensesRepository.fetchOrphanedExpenses(from: .now)
+        } catch {
+            print("Error fetching orphaned models: \(error)")
+            return []
+        }
+    }
+
     /// Converts a `BudgetMonthDomain` into a display-ready `HeroBudgetModel`, formatting
     /// currency strings and mapping budget status to a progress bar color.
-    func createHeroBudgetModel(from budget: BudgetMonthDomain?) -> HeroBudgetModel? {
+    private func createHeroBudgetModel(from budget: BudgetMonthDomain?) -> HeroBudgetModel? {
         guard let budget else {
             return nil
         }
@@ -109,7 +119,7 @@ private extension HomeViewModel {
         let roundedPercentageValue: String = numericConverter.string(from: (budget.percentageUsed) * 100, minDecimalPlaces: .zero, maxDecimalPlaces: .zero)
         let percentageUsed: String = "\(roundedPercentageValue) %"
         let totalSpent: String = currencyConverter.string(from: budget.totalSpent, minFractionDigits: 0)
-        let remainingBudget: String = currencyConverter.string(from: budget.remaining, minFractionDigits: 0)
+        let remainingBudget: String = remainingAmountText()
 
         var progressBarColor: Color {
             switch budget.budgetStatus {
@@ -132,6 +142,107 @@ private extension HomeViewModel {
             progressBarColor: progressBarColor
         )
     }
+
+    private func createCardInfoModels(from budgetMonth: BudgetMonthDomain?, orphanedExpenses: [ExpenseDomain]) -> [CardInfoModel] {
+        var cardInfoModels: [CardInfoModel] = []
+        if let budgetMonth {
+            let spentAmountTitle: String = budgetStatus == .overBudget ? LocalizedStrings.overByText : LocalizedStrings.remainingText
+            let spentAmountLabel: String = budgetStatus == .overBudget ? overSpentAmountText(maxFractionDigits: 0) : remainingAmountText()
+            let spentAmountSubtitle: String = budgetMonth.hasNoExpenses ? LocalizedStrings.fullBudgetText : budgetMonth.budgetStatus.label
+
+            cardInfoModels.append(
+                .init(
+                    title: spentAmountTitle,
+                    content: spentAmountLabel,
+                    subtitle: spentAmountSubtitle,
+                    needsColorForAmountField: needsColorForAmountField,
+                    needsColorForSubtitleField: needsColorForSubtitle
+                )
+            )
+
+            let avgPerDayAmountLabel: String = currencyConverter.string(from: budgetMonth.averagePerDay, maxFractionDigits: 0)
+            let remainingDaysLeft: String = "\(calendar.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
+            cardInfoModels.append(.init(title: LocalizedStrings.avgPerDayText, content: avgPerDayAmountLabel, subtitle: remainingDaysLeft))
+        } else {
+
+            let orphanedExpenseAmount: Double = orphanedExpenses.reduce(0) { $0 + $1.amount }
+            let amountValue: String = currencyConverter.string(from: orphanedExpenseAmount)
+            cardInfoModels.append(.init(title: LocalizedStrings.spentSoFarText, content: amountValue, subtitle: LocalizedStrings.noLimitSetText))
+
+            let avgPerDayAmountLabel: String = currencyConverter.string(from: orphanedExpenses.averagePerDay, maxFractionDigits: 0)
+            let remainingDaysLeft: String = "\(calendar.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
+            cardInfoModels.append(.init(title: LocalizedStrings.avgPerDayText, content: avgPerDayAmountLabel, subtitle: remainingDaysLeft))
+        }
+        return cardInfoModels
+    }
+}
+
+extension HomeViewModel {
+    struct CardInfoModel: Identifiable, Hashable {
+        let id: UUID
+        let title: String
+        let content: String
+        let subtitle: String
+        let needsColorForAmountField: Bool
+        let needsColorForSubtitleField: Bool
+
+        init(
+            id: UUID = .init(),
+            title: String,
+            content: String,
+            subtitle: String,
+            needsColorForAmountField: Bool = false,
+            needsColorForSubtitleField: Bool = false
+        ) {
+            self.id = id
+            self.title = title
+            self.content = content
+            self.subtitle = subtitle
+            self.needsColorForAmountField = needsColorForAmountField
+            self.needsColorForSubtitleField = needsColorForSubtitleField
+        }
+    }
+
+    var budgetStatus: BudgetStatus? {
+        budgetMonthDomain?.budgetStatus
+    }
+
+    var budgetStatusCardTitle: String {
+        switch budgetStatus {
+        case .onTrack, .nearLimit: LocalizedStrings.remainingText
+        case .overBudget: LocalizedStrings.overByText
+        default: ""
+        }
+    }
+
+    var needsColorForAmountField: Bool {
+        guard let budgetStatus, budgetMonthDomain != nil else {
+            return false
+        }
+        switch budgetStatus {
+        case .onTrack: return false
+        case .nearLimit, .overBudget: return true
+        }
+    }
+
+    var needsColorForSubtitle: Bool {
+        budgetMonthDomain != nil ? true : false
+    }
+
+    func overSpentAmountText(maxFractionDigits: Int = 0) -> String {
+        if let amount = budgetMonthDomain?.overSpentAmount {
+            return currencyConverter.string(from: amount, maxFractionDigits: maxFractionDigits)
+        }
+        return ""
+    }
+
+    func remainingAmountText(maxFractionDigits: Int = 0) -> String {
+        if let amount = budgetMonthDomain?.remaining, amount >= 0 {
+            return currencyConverter.string(from: amount, maxFractionDigits: maxFractionDigits)
+        }
+        return ""
+    }
+
 }
 
 extension HomeViewModel {
@@ -141,10 +252,21 @@ extension HomeViewModel {
         static let unavailableMonthlyBudgetButtonText: String = "Set my budget"
         static let screenTitle: String = "My Expenses"
         static let monthlyBudgetCardTitle: String = "Total spent this month"
+        static let spentSoFarText: String = "Spent so far"
+        static let noLimitSetText: String = "No limit set"
+        static let avgPerDayText: String = "Avg. per day"
+        static let daysLeftText: String = "days left"
+        static let remainingText: String = "Remaining"
+        static let overByText: String = "Over by"
+        static let fullBudgetText: String = "Full budget"
+        static let budgetStatusNearBudgetText: String = "Only %@ remaining — near your limit"
+        static let budgetStatusOverBudgetText: String = "Over budget by %@"
     }
 
     struct SFSymbols {
         static let searchSymbol: String = "magnifyingglass"
         static let plusSymbol: String = "plus"
+        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
+        static let exclamationCircleSymbol: String = "exclamationmark.circle"
     }
 }

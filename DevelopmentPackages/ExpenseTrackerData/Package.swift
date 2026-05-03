@@ -13,13 +13,19 @@ let package = Package(
             targets: ["ExpenseTrackerData"]
         ),
     ],
-    dependencies: [.package(path: "../DevelopmentPackages/ExpenseTrackerCore")],
+    dependencies: [
+        .package(path: "../DevelopmentPackages/ExpenseTrackerCore"),
+        .package(name: "Utilities", path: "../DevelopmentPackages/Utilities")
+    ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "ExpenseTrackerData",
-            dependencies: ["ExpenseTrackerCore"]
+            dependencies: [
+                "ExpenseTrackerCore",
+                .product(name: "Utilities", package: "Utilities")
+            ]
         ),
         .testTarget(
             name: "ExpenseTrackerDataTests",

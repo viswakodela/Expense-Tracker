@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Utilities
 
 public struct BudgetMonthDomain: Identifiable, Sendable, Equatable {
     public let id: String // "2026-04 {year-month}"
@@ -44,7 +45,14 @@ public extension BudgetMonthDomain {
     var totalSpent: Double {
         expenses.reduce(0) { $0 + $1.amount }
     }
-    
+
+    var overSpentAmount: Double {
+        if let limit {
+            return totalSpent - limit
+        }
+        return totalSpent
+    }
+
     /// Remaining budget — stat card "Remaining"
     /// Returns nil when no limit is set (budget removed)
     var remaining: Double? {
@@ -65,7 +73,7 @@ public extension BudgetMonthDomain {
         guard let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else {
             return nil
         }
-        let daysPassed = calendar.daysPassed(in: .now) // calendar.dateComponents([.day], from: startDate, to: .now).day ?? 1
+        let daysPassed = calendar.daysPassed(in: .now)
         guard daysPassed > 0 else {
             return 0
         }
@@ -89,7 +97,11 @@ public extension BudgetMonthDomain {
         default: return .overBudget
         }
     }
-    
+
+    var hasNoExpenses: Bool {
+        expenses.isEmpty
+    }
+
     /// Recent transactions sorted newest first — Home screen list
     var recentExpenses: [ExpenseDomain] {
         expenses.sorted { $0.date > $1.date }

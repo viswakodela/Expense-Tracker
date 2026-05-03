@@ -1,8 +1,8 @@
 //
-//  Calendar+DateUtils.swift
-//  ExpenseTrackerCore
+//  Calendar+Ext.swift
+//  Utilities
 //
-//  Created by Viswa Kodela on 2026-04-28.
+//  Created by Viswa Kodela on 2026-05-02.
 //
 
 import Foundation
@@ -14,7 +14,8 @@ public extension Calendar {
     /// Number of days that have elapsed so far in the month containing `date`.
     /// e.g. if today is Apr 10, returns 10.
     func daysPassed(in date: Date) -> Int {
-        dateComponents([.day], from: date, to: .now).day ?? 0
+        component(.day, from: date)
+//        dateComponents([.day], from: date, to: .now).day ?? 0
     }
 
     /// Number of days remaining after `date` in its month (not including `date`).
@@ -39,7 +40,7 @@ public extension Calendar {
     func month(from date: Date) -> Int {
         component(.month, from: date)
     }
-    
+
     func year(from date: Date) -> Int {
         component(.year, from: date)
     }
@@ -60,17 +61,12 @@ public extension Calendar {
 
     /// The first moment of the first day of the month containing `date`.
     func startOfMonth(for date: Date) -> Date {
-        let components: DateComponents = dateComponents([.year, .month], from: date)
-        return self.date(from: components) ?? date
+        return dateInterval(of: .month, for: date)?.start ?? .now
     }
 
     /// The last moment of the last day of the month containing `date`.
     func endOfMonth(for date: Date) -> Date {
-        guard let start: Date = self.date(from: dateComponents([.year, .month], from: date)),
-              let end: Date = self.date(byAdding: DateComponents(month: 1, second: -1), to: start) else {
-            return date
-        }
-        return end
+        return dateInterval(of: .month, for: date)?.end ?? .now
     }
 
     // MARK: - Comparisons

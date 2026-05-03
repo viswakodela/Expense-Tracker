@@ -10,15 +10,6 @@ public enum BudgetStatus: Sendable {
     case nearLimit      // 85–99% → Semantic-Warning  "Near limit"
     case overBudget     // ≥ 100% → Semantic-Danger   "Over budget"
     
-    // TODO: Needs to move this into the main app?
-//    public var color: String {
-//        switch self {
-//        case .onTrack: return "Semantic-Success"
-//        case .nearLimit: return "Semantic-Warning"
-//        case .overBudget: return "Semantic-Danger"
-//        }
-//    }
-    
     public var label: String {
         switch self {
         case .onTrack: return "On track"

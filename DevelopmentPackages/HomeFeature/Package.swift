@@ -17,6 +17,7 @@ let package = Package(
     dependencies: [
         .package(name: "MobileDesignSystem", path: "../MobileDesignSystem"),
         .package(name: "ExpenseTrackerCore", path: "../DevelopmentPackages/ExpenseTrackerCore"),
+        .package(name: "Utilities", path: "../DevelopmentPackages/Utilities")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
@@ -25,7 +26,8 @@ let package = Package(
             name: "HomeFeature",
             dependencies: [
                 .product(name: "MobileDesignSystem", package: "MobileDesignSystem"),
-                .product(name: "ExpenseTrackerCore", package: "ExpenseTrackerCore")
+                .product(name: "ExpenseTrackerCore", package: "ExpenseTrackerCore"),
+                .product(name: "Utilities", package: "Utilities")
             ]
         ),
         .testTarget(

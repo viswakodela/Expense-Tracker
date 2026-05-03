@@ -1,0 +1,65 @@
+//
+//  MockBudgetMonthRepository.swift
+//  HomeFeature
+//
+//  Created by Viswa Kodela on 2026-05-03.
+//
+
+import ExpenseTrackerCore
+import Foundation
+
+final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
+
+    enum BudgetMonthStubVariation {
+        case noBudgetMonthAvailable
+        case budgetMonthAvailable
+        case onTrackExpenses
+        case nearLimitExpenses
+        case overBudgetExpenses
+
+        var budgetMonth: BudgetMonthDomain? {
+            switch self {
+            case .noBudgetMonthAvailable:
+                return nil
+            case .budgetMonthAvailable:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000)
+            case .onTrackExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackExpensesMockData)
+            case .nearLimitExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitExpensesMockData)
+            case .overBudgetExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetExpensesMockData)
+            }
+        }
+    }
+
+    private let variation: BudgetMonthStubVariation
+
+    init (variation: BudgetMonthStubVariation) {
+        self.variation = variation
+    }
+
+    func addBudgetMonth(_ budgetMonthDomain: ExpenseTrackerCore.BudgetMonthDomain) async throws -> BudgetMonthDomain {
+        variation.budgetMonth!
+    }
+
+    func fetchBudgetFor(month: Int, year: Int) async throws -> BudgetMonthDomain? {
+        variation.budgetMonth
+    }
+
+    func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain] {
+        []
+    }
+
+    func rollOver(currentMonth oldMonth: BudgetMonthDomain, to newMonth: Int, and year: Int) async throws -> BudgetMonthDomain {
+        .createMockBudgetMonth(month: 5, year: 1, limit: nil)
+    }
+
+    func updateLimit(_ limit: Double?, month: Int, year: Int) async throws {
+
+    }
+
+    func updateRollover(_ enabled: Bool, month: Int, year: Int) async throws {
+
+    }
+}

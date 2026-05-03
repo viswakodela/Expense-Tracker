@@ -73,7 +73,9 @@ struct MonthlyBudgetView: View {
                 .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Spacer()
             Button {
-                parentViewModel.dismissBottomSheet()
+                Task {
+                    await parentViewModel.dismissBottomSheet(withRefresh: false)
+                }
             } label: {
                 Image(systemName: "xmark")
                     .padding(4)
@@ -148,7 +150,7 @@ struct MonthlyBudgetView: View {
         Button {
             Task {
                 await viewModel.onTapOfSaveBudgetLimit()
-                parentViewModel.dismissBottomSheet()
+                await parentViewModel.dismissBottomSheet()
             }
         } label: {
             Text(LocalizedStrings.saveBudgetLimitString)
