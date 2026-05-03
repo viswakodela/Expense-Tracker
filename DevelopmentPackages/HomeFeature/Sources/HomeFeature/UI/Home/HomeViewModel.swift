@@ -59,7 +59,7 @@ final class HomeViewModel {
     }
 
     /// Presents the add expense bottom sheet.
-    func onTapOfAddNewExpense() async {
+    func onTapOfAddNewExpense() {
         isBottomSheetPresented = true
         bottomViewType = .addExpense
     }

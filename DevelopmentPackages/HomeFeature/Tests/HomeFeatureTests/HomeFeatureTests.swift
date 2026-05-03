@@ -94,12 +94,73 @@ struct HomeViewModelTests {
         sut = HomeViewModel()
         sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
         await sut.onViewAppear()
-        #expect(sut.budgetStatus == .onTrack)
+        #expect(sut.budgetStatus == .nearLimit)
         #expect(sut.budgetStatusCardTitle == "Remaining")
         #expect(sut.hasMonthlyBudgetToPresent == true)
-        #expect(sut.cardInfoModels[0].content == "$1,945")
-        #expect(sut.cardInfoModels[0].subtitle == "On track")
+        #expect(sut.cardInfoModels[0].content == "$5")
+        #expect(sut.cardInfoModels[0].subtitle == "Near limit")
         #expect(sut.heroBudgetModel?.totalSpent == "$55")
+    }
+
+    @Test
+    mutating func testOverBudgetExpenses() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .overBudgetExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .overBudgetExpenses)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.budgetStatus == .overBudget)
+        #expect(sut.budgetStatusCardTitle == "Over by")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.cardInfoModels[0].content == "$70")
+        #expect(sut.cardInfoModels[0].subtitle == "Over budget")
+        #expect(sut.heroBudgetModel?.totalSpent == "$110")
+    }
+
+    @Test
+    mutating func onTapOfsetBudgetButton() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        sut.onTapOfSetBudget()
+        #expect(sut.bottomViewType == .monthlyBudget)
+    }
+
+    @Test
+    mutating func onTapOfAddExpenseButton() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        sut.onTapOfAddNewExpense()
+        #expect(sut.bottomViewType == .addExpense)
+    }
+
+    @Test
+    mutating func testDismissBottomSheet() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        await sut.dismissBottomSheet()
+        #expect(sut.bottomViewType == .none)
+    }
+
+    @Test
+    mutating func updateBudget() async {
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
+        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        sut = HomeViewModel()
+        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        await sut.onViewAppear()
+        #expect(sut.heroBudgetModel == nil)
+        await sut.updateBudgetMonth(with: .createMockBudgetMonth(month: 5, year: 2025, limit: 1000))
+        #expect(sut.heroBudgetModel != nil)
+        #expect(sut.heroBudgetModel?.usedAmountOutOfAvailable == "$0 of $1,000")
     }
 }
 
@@ -113,6 +174,7 @@ final class MockExpenseRepository: ExpenseRepositoryType {
         case onlyOrphanedExpenses
         case onTrackExpenses
         case nearLimitExpenses
+        case overBudgetExpenses
 
         var fetchExpenses: [ExpenseDomain] {
             switch self {
@@ -126,6 +188,8 @@ final class MockExpenseRepository: ExpenseRepositoryType {
                 return .onTrackExpensesMockData
             case .nearLimitExpenses:
                 return .nearLimitExpensesMockData
+            case .overBudgetExpenses:
+                return .overBudgetExpensesMockData
             }
         }
     }
@@ -171,6 +235,7 @@ final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
         case budgetMonthAvailable
         case onTrackExpenses
         case nearLimitExpenses
+        case overBudgetExpenses
 
         var budgetMonth: BudgetMonthDomain? {
             switch self {
@@ -181,7 +246,9 @@ final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
             case .onTrackExpenses:
                 return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackExpensesMockData)
             case .nearLimitExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 100, expenses: .nearLimitExpensesMockData)
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitExpensesMockData)
+            case .overBudgetExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetExpensesMockData)
             }
         }
     }
@@ -248,6 +315,7 @@ extension [ExpenseDomain] {
     static var expensesMockData: [ExpenseDomain] {
         var expenses: [ExpenseDomain] = []
 
+        // Addition of 1 to 10
         for amount in 0...10 {
             expenses.append(
                 .init(
@@ -264,12 +332,16 @@ extension [ExpenseDomain] {
         expensesMockData
     }
     static var nearLimitExpensesMockData: [ExpenseDomain] {
+        expensesMockData
+    }
+    static var overBudgetExpensesMockData: [ExpenseDomain] {
         expensesMockData + expensesMockData
     }
 
     static var orphanedExpensesMockDate: [ExpenseDomain] {
         var expenses: [ExpenseDomain] = []
 
+        // Addition of 1 to 5
         for amount in 0...5 {
             expenses.append(
                 .init(
