@@ -215,13 +215,6 @@ extension HomeViewModel {
         }
     }
 
-    var budgetStatusCardsSubtitle: String {
-        guard let budgetMonthDomain, !budgetMonthDomain.expenses.isEmpty else {
-            return LocalizedStrings.fullBudgetText
-        }
-        return budgetStatus?.label ?? LocalizedStrings.fullBudgetText
-    }
-
     var needsColorForAmountField: Bool {
         guard let budgetStatus, budgetMonthDomain != nil else {
             return false
