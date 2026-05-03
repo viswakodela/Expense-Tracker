@@ -119,7 +119,7 @@ private extension HomeViewModel {
         let roundedPercentageValue: String = numericConverter.string(from: (budget.percentageUsed) * 100, minDecimalPlaces: .zero, maxDecimalPlaces: .zero)
         let percentageUsed: String = "\(roundedPercentageValue) %"
         let totalSpent: String = currencyConverter.string(from: budget.totalSpent, minFractionDigits: 0)
-        let remainingBudget: String = currencyConverter.string(from: budget.remaining, minFractionDigits: 0)
+        let remainingBudget: String = remainingAmountText()
 
         var progressBarColor: Color {
             switch budget.budgetStatus {
@@ -147,7 +147,7 @@ private extension HomeViewModel {
         var cardInfoModels: [CardInfoModel] = []
         if let budgetMonth {
             let spentAmountTitle: String = budgetStatus == .overBudget ? LocalizedStrings.overByText : LocalizedStrings.remainingText
-            let spentAmountLabel: String = currencyConverter.string(from: budgetStatus == .overBudget ? budgetMonth.overSpentAmount : budgetMonth.remaining, maxFractionDigits: 0)
+            let spentAmountLabel: String = budgetStatus == .overBudget ? overSpentAmountText(maxFractionDigits: 0) : remainingAmountText()
             let spentAmountSubtitle: String = budgetMonth.hasNoExpenses ? LocalizedStrings.fullBudgetText : budgetMonth.budgetStatus.label
 
             cardInfoModels.append(
@@ -235,6 +235,21 @@ extension HomeViewModel {
     var needsColorForSubtitle: Bool {
         budgetMonthDomain != nil ? true : false
     }
+
+    func overSpentAmountText(maxFractionDigits: Int = 0) -> String {
+        if let amount = budgetMonthDomain?.overSpentAmount {
+            return currencyConverter.string(from: amount, maxFractionDigits: maxFractionDigits)
+        }
+        return ""
+    }
+
+    func remainingAmountText(maxFractionDigits: Int = 0) -> String {
+        if let amount = budgetMonthDomain?.remaining, amount >= 0 {
+            return currencyConverter.string(from: amount, maxFractionDigits: maxFractionDigits)
+        }
+        return ""
+    }
+
 }
 
 extension HomeViewModel {
@@ -251,10 +266,14 @@ extension HomeViewModel {
         static let remainingText: String = "Remaining"
         static let overByText: String = "Over by"
         static let fullBudgetText: String = "Full budget"
+        static let budgetStatusNearBudgetText: String = "Only %@ remaining — near your limit"
+        static let budgetStatusOverBudgetText: String = "Over budget by %@"
     }
 
     struct SFSymbols {
         static let searchSymbol: String = "magnifyingglass"
         static let plusSymbol: String = "plus"
+        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
+        static let exclamationCircleSymbol: String = "exclamationmark.circle"
     }
 }

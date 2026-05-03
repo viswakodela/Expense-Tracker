@@ -37,6 +37,47 @@ struct HomeSurfaceCardView: View {
     }
 }
 
+struct BudgetLimitWarningView: View {
+
+    struct BudgetLimitWarningViewConfig {
+        let icon: String
+        let text: String
+        let bgColor: Color
+        let textColor: Color
+        let strokeColor: Color
+        let attributedString: String?
+    }
+
+    private let config: BudgetLimitWarningViewConfig
+
+    init(config: BudgetLimitWarningViewConfig) {
+        self.config = config
+    }
+
+    var body: some View {
+        if !config.text.isEmpty {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(config.bgColor)
+                HStack {
+                    Image(systemName: config.icon)
+                        .resizable()
+                        .frame(width: 14, height: 14)
+                        .foregroundStyle(config.textColor)
+                    Text(config.text)
+                        .textStyle(.caption(color: config.textColor, bold: true))
+                    Spacer()
+                }
+                .padding(10)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(config.strokeColor)
+            }
+        }
+    }
+}
+
 #Preview {
     ZStack {
         ThemeProvider(.defaultTheme).colors.brandColors.secondary.color

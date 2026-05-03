@@ -77,6 +77,7 @@ public struct HomeView: View {
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
                 Text(heroBudgetModel.totalSpent)
                     .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
+                budgetWarningView
                 ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
                     .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
                 HStack {
@@ -89,6 +90,27 @@ public struct HomeView: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var budgetWarningView: some View {
+        if let budgetStatus = viewModel.budgetStatus {
+            if budgetStatus == .overBudget {
+                let string = String(format: LocalizedStrings.budgetStatusOverBudgetText, viewModel.overSpentAmountText(maxFractionDigits: 2))
+                let bgColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBackground
+                let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBorder
+                let textColor: Color = ThemeProvider(theme).colors.semanticColors.danger.color
+                BudgetLimitWarningView(config: .init(icon: SFSymbols.exclamationCircleSymbol, text: string, bgColor: bgColor, textColor: textColor, strokeColor: strokeColor, attributedString: nil))
+            } else if budgetStatus == .nearLimit {
+                let string = String(format: LocalizedStrings.budgetStatusNearBudgetText, viewModel.remainingAmountText(maxFractionDigits: 2))
+                let bgColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBackground
+                let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBorder
+                let textColor: Color = ThemeProvider(theme).colors.semanticColors.warning.color
+                BudgetLimitWarningView(config: .init(icon: SFSymbols.exclamationTriangleSymbol, text: string, bgColor: bgColor, textColor: textColor, strokeColor: strokeColor, attributedString: nil))
+            }
+        } else {
+            EmptyView()
         }
     }
 
