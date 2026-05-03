@@ -97,20 +97,48 @@ public struct HomeView: View {
     private var budgetWarningView: some View {
         if let budgetStatus = viewModel.budgetStatus {
             if budgetStatus == .overBudget {
-                let string = String(format: LocalizedStrings.budgetStatusOverBudgetText, viewModel.overSpentAmountText(maxFractionDigits: 2))
+                let text: String = String(format: LocalizedStrings.budgetStatusOverBudgetText, viewModel.overSpentAmountText(maxFractionDigits: 2))
                 let bgColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBackground
                 let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBorder
                 let textColor: Color = ThemeProvider(theme).colors.semanticColors.danger.color
-                BudgetLimitWarningView(config: .init(icon: SFSymbols.exclamationCircleSymbol, text: string, bgColor: bgColor, textColor: textColor, strokeColor: strokeColor, attributedString: nil))
+                let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
+                RoundedBackground(config: config) {
+                    createBudgetLimitHStackView(
+                        text: text,
+                        textColor: textColor,
+                        systemIcon: SFSymbols.exclamationCircleSymbol,
+                        config: config
+                    )
+                }
             } else if budgetStatus == .nearLimit {
-                let string = String(format: LocalizedStrings.budgetStatusNearBudgetText, viewModel.remainingAmountText(maxFractionDigits: 2))
+                let text: String = String(format: LocalizedStrings.budgetStatusNearBudgetText, viewModel.remainingAmountText(maxFractionDigits: 2))
                 let bgColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBackground
                 let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBorder
                 let textColor: Color = ThemeProvider(theme).colors.semanticColors.warning.color
-                BudgetLimitWarningView(config: .init(icon: SFSymbols.exclamationTriangleSymbol, text: string, bgColor: bgColor, textColor: textColor, strokeColor: strokeColor, attributedString: nil))
+                let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
+                RoundedBackground(config: config) {
+                    createBudgetLimitHStackView(
+                        text: text,
+                        textColor: textColor,
+                        systemIcon: SFSymbols.exclamationTriangleSymbol,
+                        config: config
+                    )
+                }
             }
         } else {
             EmptyView()
+        }
+    }
+
+    private func createBudgetLimitHStackView(text: String, textColor: Color, systemIcon: String, config: BudgetLimitWarningViewConfig) -> some View {
+        HStack {
+            Image(systemName: SFSymbols.exclamationCircleSymbol)
+                .resizable()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(textColor)
+            Text(text)
+                .textStyle(.caption(color: textColor, bold: true))
+            Spacer()
         }
     }
 
