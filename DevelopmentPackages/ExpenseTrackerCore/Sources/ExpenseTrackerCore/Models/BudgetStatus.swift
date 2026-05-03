@@ -18,3 +18,19 @@ public enum BudgetStatus: Sendable {
         }
     }
 }
+
+public enum RollOverBudgetStatus: Sendable, Identifiable, Equatable {
+    public var id: String {
+        switch self {
+        case .positive: return "positive"
+        case .negative: return "negative"
+        case .neutral: return "neutral"
+        case .none: return "none"
+        }
+    }
+
+    case positive(_ value: Double)
+    case negative(_ value: Double)
+    case neutral
+    case none
+}

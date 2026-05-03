@@ -98,6 +98,20 @@ public extension BudgetMonthDomain {
         }
     }
 
+    var rollOverBudgetStatus: RollOverBudgetStatus {
+        guard rolloverEnabled, let rolloverAmount else {
+            return .none
+        }
+
+        if rolloverAmount > 0 {
+            return .positive(rolloverAmount)
+        } else if rolloverAmount < 0 {
+            return .negative(rolloverAmount)
+        } else {
+            return .neutral
+        }
+    }
+
     var hasNoExpenses: Bool {
         expenses.isEmpty
     }

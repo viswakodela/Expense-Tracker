@@ -28,13 +28,17 @@ struct HeroCardView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(heroBudgetModel.cardTitle)
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
+
                 Text(amount)
                     .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
                     .contentTransition(.numericText())
 
                 budgetWarningView
+                rollOverWarningView
+
                 ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
                     .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
+
                 HStack {
                     if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
                         Text(heroBudgetModel.usedAmountOutOfAvailable)
@@ -51,6 +55,19 @@ struct HeroCardView: View {
             withAnimation(.easeInOut) {
                 amount = newValue.totalSpent
                 percentageText = newValue.percentageUsedText
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var rollOverWarningView: some View {
+        let (config, textColor) = viewModel.rollOverConfig(with: theme)
+        if let config, let textColor, let rollOverText = viewModel.rollOverText {
+            RoundedBackground(config: config) {
+                Text(rollOverText)
+                    .textStyle(.tabLabel(color: textColor))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: true, vertical: false)
             }
         }
     }
@@ -114,6 +131,7 @@ struct HeroCardView: View {
             Spacer()
         }
     }
+
 }
 
 extension HeroCardView {
@@ -124,5 +142,34 @@ extension HeroCardView {
     struct SFSymbols {
         static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
         static let exclamationCircleSymbol: String = "exclamationmark.circle"
+    }
+}
+
+fileprivate extension HomeViewModel {
+
+    func rollOverConfig(with theme: Theme) -> (BudgetLimitWarningViewConfig?, Color?) {
+        guard let heroBudgetModel else { return (nil, nil) }
+        switch heroBudgetModel.rollOverStatus {
+        case .negative: return (.init(bgColor: ThemeProvider(theme).colors.semanticColors.warningBannerBackground, strokeColor: ThemeProvider(theme).colors.semanticColors.warningBannerBorder), ThemeProvider(theme).colors.semanticColors.warning.color)
+        case .positive: return (.init(bgColor: ThemeProvider(theme).colors.semanticColors.successBannerBackground, strokeColor: ThemeProvider(theme).colors.semanticColors.successBannerBorder), ThemeProvider(theme).colors.semanticColors.success.color)
+        case .neutral: return (.init(bgColor: ThemeProvider(theme).colors.backgroundColors.secondary.color, strokeColor: ThemeProvider(theme).colors.backgroundColors.quaternary.color), ThemeProvider(theme).colors.textColors.onHeroCents.color)
+        default: return (nil, nil)
+        }
+    }
+
+    var rollOverText: String? {
+        guard let heroBudgetModel else { return nil }
+        switch heroBudgetModel.rollOverStatus {
+        case .negative(let value):
+            let amount: String = currencyConverter.string(from: value)
+            return "\(amount) from March"
+        case .positive(let value):
+            let amount: String = currencyConverter.string(from: value)
+            return "+\(amount) rolled over from March"
+        case .neutral:
+            return "Nothing to roll over from March"
+        case .none:
+            return nil
+        }
     }
 }

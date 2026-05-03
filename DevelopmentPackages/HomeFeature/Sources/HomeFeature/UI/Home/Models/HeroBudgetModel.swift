@@ -19,12 +19,23 @@ struct HeroBudgetModel: Identifiable, Sendable, Equatable {
     let remainingAmountText: String
     let totalSpent: String
     let progressBarColor: Color
+    let rollOverStatus: RollOverBudgetStatus
 
     var usedAmountOutOfAvailable: String {
         return "\(totalSpent) of \(overallLimit)"
     }
 
-    init(id: UUID = .init(), overallLimit: String, cardTitle: String, percentageValue: Float, percentageUsedText: String, remainingAmountText: String, totalSpent: String, progressBarColor: Color) {
+    init(
+        id: UUID = .init(),
+        overallLimit: String,
+        cardTitle: String,
+        percentageValue: Float,
+        percentageUsedText: String,
+        remainingAmountText: String,
+        totalSpent: String,
+        progressBarColor: Color,
+        rollOverStatus: RollOverBudgetStatus
+    ) {
         self.id = id
         self.overallLimit = overallLimit
         self.cardTitle = cardTitle
@@ -33,5 +44,6 @@ struct HeroBudgetModel: Identifiable, Sendable, Equatable {
         self.remainingAmountText = remainingAmountText
         self.totalSpent = totalSpent
         self.progressBarColor = progressBarColor
+        self.rollOverStatus = rollOverStatus
     }
 }

@@ -10,32 +10,6 @@ import ExpenseTrackerCore
 
 final class MockExpenseRepository: ExpenseRepositoryType {
 
-    enum ExpenseRepositoryStubVariation {
-        case noExpenses
-        case availableExpenses
-        case onlyOrphanedExpenses
-        case onTrackExpenses
-        case nearLimitExpenses
-        case overBudgetExpenses
-
-        var fetchExpenses: [ExpenseDomain] {
-            switch self {
-            case .noExpenses:
-                return []
-            case .availableExpenses:
-                return .expensesMockData
-            case .onlyOrphanedExpenses:
-                return .orphanedExpensesMockDate
-            case .onTrackExpenses:
-                return .onTrackExpensesMockData
-            case .nearLimitExpenses:
-                return .nearLimitExpensesMockData
-            case .overBudgetExpenses:
-                return .overBudgetExpensesMockData
-            }
-        }
-    }
-
     private let variation: ExpenseRepositoryStubVariation
 
     init(variation: ExpenseRepositoryStubVariation) {
@@ -67,5 +41,33 @@ final class MockExpenseRepository: ExpenseRepositoryType {
 
     func deleteAllOrphanedExpenses(_ expenses: [ExpenseDomain]) async throws {
 
+    }
+}
+
+extension MockExpenseRepository {
+    enum ExpenseRepositoryStubVariation {
+        case noExpenses
+        case availableExpenses
+        case onlyOrphanedExpenses
+        case onTrackExpenses
+        case nearLimitExpenses
+        case overBudgetExpenses
+
+        var fetchExpenses: [ExpenseDomain] {
+            switch self {
+            case .noExpenses:
+                return []
+            case .availableExpenses:
+                return .expensesMockData
+            case .onlyOrphanedExpenses:
+                return .orphanedExpensesMockDate
+            case .onTrackExpenses:
+                return .onTrackExpensesMockData
+            case .nearLimitExpenses:
+                return .nearLimitExpensesMockData
+            case .overBudgetExpenses:
+                return .overBudgetExpensesMockData
+            }
+        }
     }
 }

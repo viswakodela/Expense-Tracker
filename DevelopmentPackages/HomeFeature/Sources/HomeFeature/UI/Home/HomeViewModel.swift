@@ -25,7 +25,7 @@ final class HomeViewModel {
 
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
-    private let currencyConverter: CurrencyConverter
+    let currencyConverter: CurrencyConverter
     private let numericConverter: NumericConverter
     private let calendar: Calendar
 
@@ -89,8 +89,13 @@ private extension HomeViewModel {
         do {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
+            #if DEBUG
+            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: -1000, expenses: .overBudgetMockExpenses)
+            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
+            #else
             self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
             self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
+            #endif
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
         }
@@ -139,7 +144,8 @@ private extension HomeViewModel {
             percentageUsedText: percentageUsed,
             remainingAmountText: remainingBudget,
             totalSpent: totalSpent,
-            progressBarColor: progressBarColor
+            progressBarColor: progressBarColor,
+            rollOverStatus: budget.rollOverBudgetStatus
         )
     }
 
@@ -264,7 +270,70 @@ extension HomeViewModel {
     struct SFSymbols {
         static let searchSymbol: String = "magnifyingglass"
         static let plusSymbol: String = "plus"
-//        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
-//        static let exclamationCircleSymbol: String = "exclamationmark.circle"
+    }
+}
+
+extension BudgetMonthDomain {
+    static func createMockBudgetMonth(
+        month: Int,
+        year: Int,
+        limit: Double?,
+        rolloverEnabled: Bool = false,
+        rolloverAmount: Double? = nil,
+        expenses: [ExpenseDomain] = []
+    ) -> BudgetMonthDomain {
+        .init(
+            month: month,
+            year: year,
+            limit: limit,
+            rolloverEnabled: rolloverEnabled,
+            rolloverAmount: rolloverAmount,
+            expenses: expenses
+        )
+    }
+}
+
+#if DEBUG
+extension [ExpenseDomain] {
+    static func mockExpenses(count: Int = 10) -> [ExpenseDomain] {
+        var expenses: [ExpenseDomain] = []
+
+        // Addition of 1 to 10
+        for amount in 0...count {
+            expenses.append(
+                .init(
+                    amount: Double(amount),
+                    date: Calendar.current.date(from: Date.mockDateOfApril2nd) ?? .now,
+                    category: ExpenseCategory.allCases.randomElement() ?? .other,
+                    notes: nil
+                )
+            )
+        }
+        return expenses
+    }
+
+    static var onTrackMockExpenses: [ExpenseDomain] {
+        .mockExpenses(count: 10)
+    }
+
+    static var nearLimitMockExpenses: [ExpenseDomain] {
+        .mockExpenses(count: 60)
+    }
+
+    static var overBudgetMockExpenses: [ExpenseDomain] {
+        .mockExpenses(count: 70)
+    }
+}
+#endif
+
+extension Date {
+
+    // April 2 2026 mock date
+    static var mockDateOfApril2nd: DateComponents {
+        var components = DateComponents()
+        components.month = 4 // April
+        components.day = 2
+        components.year = 2026
+        return components
     }
 }
