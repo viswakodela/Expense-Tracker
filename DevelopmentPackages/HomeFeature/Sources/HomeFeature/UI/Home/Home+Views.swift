@@ -37,11 +37,6 @@ struct HomeSurfaceCardView: View {
     }
 }
 
-struct BudgetLimitWarningViewConfig: RoundedBackgroundConfigType {
-    let bgColor: Color
-    let strokeColor: Color
-}
-
 #Preview {
     ZStack {
         ThemeProvider(.defaultTheme).colors.brandColors.secondary.color
