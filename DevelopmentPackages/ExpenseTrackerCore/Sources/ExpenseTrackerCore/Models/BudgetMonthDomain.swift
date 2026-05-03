@@ -92,7 +92,7 @@ public extension BudgetMonthDomain {
     /// Returns nil when no limit is set
     var budgetStatus: BudgetStatus {
         switch percentageUsed {
-        case ..<0.85: return .onTrack
+        case ..<0.7: return .onTrack
         case ..<1.0: return .nearLimit
         default: return .overBudget
         }

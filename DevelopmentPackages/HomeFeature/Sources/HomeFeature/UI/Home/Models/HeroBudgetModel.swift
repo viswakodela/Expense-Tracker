@@ -10,7 +10,7 @@ import ExpenseTrackerCore
 import MobileDesignSystem
 import SwiftUI
 
-struct HeroBudgetModel: Identifiable, Sendable {
+struct HeroBudgetModel: Identifiable, Sendable, Equatable {
     let id: UUID
     let overallLimit: String
     let cardTitle: String

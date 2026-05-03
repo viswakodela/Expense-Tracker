@@ -1,0 +1,128 @@
+//
+//  Home+Card.swift
+//  HomeFeature
+//
+//  Created by Viswa Kodela on 2026-05-03.
+//
+
+import SwiftUI
+import MobileDesignSystem
+
+
+struct HeroCardView: View {
+    @Environment(\.preferredTheme) private var theme: Theme
+    @Environment(HomeViewModel.self) private var viewModel: HomeViewModel
+
+    @State private var amount: String
+    @State private var percentageText: String
+    let heroBudgetModel: HeroBudgetModel
+
+    init(heroBudgetModel: HeroBudgetModel) {
+        self.amount = heroBudgetModel.totalSpent
+        self.percentageText = heroBudgetModel.percentageUsedText
+        self.heroBudgetModel = heroBudgetModel
+    }
+
+    var body: some View {
+        CardBase(elevation: .high, style: .custom(heroCardBackground)) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(heroBudgetModel.cardTitle)
+                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
+                Text(amount)
+                    .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
+                    .contentTransition(.numericText())
+
+                budgetWarningView
+                ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
+                    .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
+                HStack {
+                    if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
+                        Text(heroBudgetModel.usedAmountOutOfAvailable)
+                            .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                        Spacer()
+                        Text(percentageText)
+                            .textStyle(.caption(color: heroBudgetModel.progressBarColor, bold: true))
+                            .contentTransition(.numericText())
+                    }
+                }
+            }
+        }
+        .onChange(of: heroBudgetModel) { _, newValue in
+            withAnimation(.easeInOut) {
+                amount = newValue.totalSpent
+                percentageText = newValue.percentageUsedText
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var budgetWarningView: some View {
+        if let budgetStatus = viewModel.budgetStatus {
+            if budgetStatus == .overBudget {
+                let text: String = String(format: LocalizedStrings.budgetStatusOverBudgetText, viewModel.overSpentAmountText(maxFractionDigits: 2))
+                let bgColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBackground
+                let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBorder
+                let textColor: Color = ThemeProvider(theme).colors.semanticColors.danger.color
+                let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
+                RoundedBackground(config: config) {
+                    createBudgetLimitHStackView(
+                        text: text,
+                        textColor: textColor,
+                        systemIcon: SFSymbols.exclamationCircleSymbol,
+                        config: config
+                    )
+                }
+            } else if budgetStatus == .nearLimit {
+                let text: String = String(format: LocalizedStrings.budgetStatusNearBudgetText, viewModel.remainingAmountText(maxFractionDigits: 2))
+                let bgColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBackground
+                let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBorder
+                let textColor: Color = ThemeProvider(theme).colors.semanticColors.warning.color
+                let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
+                RoundedBackground(config: config) {
+                    createBudgetLimitHStackView(
+                        text: text,
+                        textColor: textColor,
+                        systemIcon: SFSymbols.exclamationTriangleSymbol,
+                        config: config
+                    )
+                }
+            }
+        }
+    }
+
+    var heroCardBackground: Color {
+        switch viewModel.budgetStatus {
+        case .onTrack:
+            ThemeProvider(theme).colors.backgroundColors.hero.color
+        case .nearLimit:
+            ThemeProvider(theme).colors.backgroundColors.heroWarning.color
+        case .overBudget:
+            ThemeProvider(theme).colors.backgroundColors.heroDanger.color
+        default:
+            ThemeProvider(theme).colors.backgroundColors.hero.color
+        }
+    }
+
+    private func createBudgetLimitHStackView(text: String, textColor: Color, systemIcon: String, config: BudgetLimitWarningViewConfig) -> some View {
+        HStack {
+            Image(systemName: SFSymbols.exclamationCircleSymbol)
+                .resizable()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(textColor)
+            Text(text)
+                .textStyle(.caption(color: textColor, bold: true))
+            Spacer()
+        }
+    }
+}
+
+extension HeroCardView {
+    struct LocalizedStrings {
+        static let budgetStatusNearBudgetText: String = "Only %@ remaining — near your limit"
+        static let budgetStatusOverBudgetText: String = "Over budget by %@"
+    }
+    struct SFSymbols {
+        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
+        static let exclamationCircleSymbol: String = "exclamationmark.circle"
+    }
+}

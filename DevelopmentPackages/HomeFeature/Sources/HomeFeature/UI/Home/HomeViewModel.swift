@@ -178,7 +178,7 @@ private extension HomeViewModel {
 }
 
 extension HomeViewModel {
-    struct CardInfoModel: Identifiable, Hashable {
+    struct CardInfoModel: Identifiable, Hashable, Equatable {
         let id: UUID
         let title: String
         let content: String
@@ -259,14 +259,12 @@ extension HomeViewModel {
         static let remainingText: String = "Remaining"
         static let overByText: String = "Over by"
         static let fullBudgetText: String = "Full budget"
-        static let budgetStatusNearBudgetText: String = "Only %@ remaining — near your limit"
-        static let budgetStatusOverBudgetText: String = "Over budget by %@"
     }
 
     struct SFSymbols {
         static let searchSymbol: String = "magnifyingglass"
         static let plusSymbol: String = "plus"
-        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
-        static let exclamationCircleSymbol: String = "exclamationmark.circle"
+//        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
+//        static let exclamationCircleSymbol: String = "exclamationmark.circle"
     }
 }
