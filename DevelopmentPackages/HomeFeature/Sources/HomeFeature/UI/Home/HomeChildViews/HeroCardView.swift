@@ -38,6 +38,7 @@ struct HeroCardView: View {
 
                 ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
                     .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
+                    .animation(.easeInOut, value: heroBudgetModel.progressBarValue)
 
                 HStack {
                     if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
@@ -150,8 +151,8 @@ extension HeroCardView {
 fileprivate extension HomeViewModel {
 
     func rollOverBadgeColors(with theme: Theme) -> (foreground: Color?, background: Color?) {
-        guard let heroBudgetModel else { return (nil, nil) }
-        switch heroBudgetModel.rollOverStatus {
+        guard let heroCardModel else { return (nil, nil) }
+        switch heroCardModel.rollOverStatus {
         case .negative:
             let fg = ThemeProvider(theme).colors.semanticColors.warning.color
             return (fg, fg.opacity(0.2))
@@ -167,8 +168,8 @@ fileprivate extension HomeViewModel {
     }
 
     var rollOverText: String? {
-        guard let heroBudgetModel else { return nil }
-        switch heroBudgetModel.rollOverStatus {
+        guard let heroCardModel else { return nil }
+        switch heroCardModel.rollOverStatus {
         case .negative(let value):
             let amount: String = currencyConverter.string(from: value)
             return "\(amount) from March"

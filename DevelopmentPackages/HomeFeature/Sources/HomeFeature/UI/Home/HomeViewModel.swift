@@ -17,11 +17,8 @@ final class HomeViewModel {
     var isBottomSheetPresented: Bool = false
     var bottomViewType: HomeViewBottomSheetType = .none
     private var budgetMonthDomain: BudgetMonthDomain?
-    private(set) var heroBudgetModel: HeroCardModel?
+    private(set) var heroCardModel: HeroCardModel?
     private(set) var cardInfoModels: [CardInfoModel] = []
-    var hasMonthlyBudgetToPresent: Bool {
-        budgetMonthDomain?.limit != nil
-    }
 
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
@@ -49,7 +46,7 @@ final class HomeViewModel {
 
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
     func updateBudgetMonth(with data: BudgetMonthDomain) async {
-        self.heroBudgetModel = createHeroCardModel(from: data)
+        self.heroCardModel = createHeroCardModel(from: data)
     }
 
     /// Presents the monthly budget bottom sheet.
@@ -90,7 +87,7 @@ private extension HomeViewModel {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
             self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
-            self.heroBudgetModel = createHeroCardModel(from: budgetMonthDomain)
+            self.heroCardModel = createHeroCardModel(from: budgetMonthDomain)
 //            #if DEBUG
 //            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 0, expenses: .overBudgetMockExpenses)
 //            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
@@ -159,7 +156,7 @@ private extension HomeViewModel {
         if let budgetMonth {
             let spentAmountTitle: String = budgetStatus == .overBudget ? LocalizedStrings.overByText : LocalizedStrings.remainingText
             let spentAmountLabel: String = budgetStatus == .overBudget ? overSpentAmountText(maxFractionDigits: 0) : remainingAmountText()
-            let spentAmountSubtitle: String = budgetMonth.hasNoExpenses ? LocalizedStrings.fullBudgetText : budgetMonth.budgetStatus.label
+            let spentAmountSubtitle: String = !hasExpenses ? LocalizedStrings.fullBudgetText : budgetMonth.budgetStatus.label
 
             cardInfoModels.append(
                 .init(
@@ -238,6 +235,14 @@ extension HomeViewModel {
 
     var needsColorForSubtitle: Bool {
         budgetMonthDomain != nil ? true : false
+    }
+
+    var hasMonthlyBudgetToPresent: Bool {
+        budgetMonthDomain?.limit != nil
+    }
+
+    var hasExpenses: Bool {
+        budgetMonthDomain?.hasNoExpenses == false
     }
 
     func overSpentAmountText(maxFractionDigits: Int = 0) -> String {

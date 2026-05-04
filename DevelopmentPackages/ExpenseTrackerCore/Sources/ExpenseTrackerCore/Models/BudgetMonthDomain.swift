@@ -70,9 +70,6 @@ public extension BudgetMonthDomain {
     /// Daily average spend — stat card "Avg. per day"
     var averagePerDay: Double? {
         let calendar  = Calendar.current
-        guard let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else {
-            return nil
-        }
         let daysPassed = calendar.daysPassed(in: .now)
         guard daysPassed > 0 else {
             return 0

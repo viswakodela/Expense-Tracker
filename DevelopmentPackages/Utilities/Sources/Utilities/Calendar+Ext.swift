@@ -15,7 +15,6 @@ public extension Calendar {
     /// e.g. if today is Apr 10, returns 10.
     func daysPassed(in date: Date) -> Int {
         component(.day, from: date)
-//        dateComponents([.day], from: date, to: .now).day ?? 0
     }
 
     /// Number of days remaining after `date` in its month (not including `date`).
