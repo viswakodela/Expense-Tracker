@@ -10,29 +10,6 @@ import Foundation
 
 final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
 
-    enum BudgetMonthStubVariation {
-        case noBudgetMonthAvailable
-        case budgetMonthAvailable
-        case onTrackExpenses
-        case nearLimitExpenses
-        case overBudgetExpenses
-
-        var budgetMonth: BudgetMonthDomain? {
-            switch self {
-            case .noBudgetMonthAvailable:
-                return nil
-            case .budgetMonthAvailable:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000)
-            case .onTrackExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackExpensesMockData)
-            case .nearLimitExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitExpensesMockData)
-            case .overBudgetExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetExpensesMockData)
-            }
-        }
-    }
-
     private let variation: BudgetMonthStubVariation
 
     init (variation: BudgetMonthStubVariation) {
@@ -61,5 +38,33 @@ final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
 
     func updateRollover(_ enabled: Bool, month: Int, year: Int) async throws {
 
+    }
+}
+
+extension MockMonthlyBudgetRepository {
+    enum BudgetMonthStubVariation {
+        case noBudgetMonthAvailable
+        case budgetMonthAvailable
+        case onTrackExpenses
+        case nearLimitExpenses
+        case overBudgetExpenses
+        case rollOverEnabledBudgetMonth
+
+        var budgetMonth: BudgetMonthDomain? {
+            switch self {
+            case .noBudgetMonthAvailable:
+                return nil
+            case .budgetMonthAvailable:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000)
+            case .onTrackExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackExpensesMockData)
+            case .nearLimitExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitExpensesMockData)
+            case .overBudgetExpenses:
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetExpensesMockData)
+            case .rollOverEnabledBudgetMonth:
+                return .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 200, expenses: .onTrackExpensesMockData)
+            }
+        }
     }
 }

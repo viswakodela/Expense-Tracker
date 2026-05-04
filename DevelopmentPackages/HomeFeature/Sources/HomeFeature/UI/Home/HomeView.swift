@@ -14,8 +14,8 @@ public struct HomeView: View {
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
     @State private var viewModel: HomeViewModel
-    private typealias LocalizedStrings = HomeViewModel.LocalizedStrings
-    private typealias SFSymbols = HomeViewModel.SFSymbols
+    typealias LocalizedStrings = HomeViewModel.LocalizedStrings
+    typealias SFSymbols = HomeViewModel.SFSymbols
 
     public init() {
         self.viewModel = .init()
@@ -52,7 +52,8 @@ public struct HomeView: View {
     @ViewBuilder
     private var heroCardView: some View {
         if let heroBudgetModel = viewModel.heroBudgetModel, viewModel.hasMonthlyBudgetToPresent {
-            createMonthlyBudgetView(from: heroBudgetModel)
+            HeroCardView(heroBudgetModel: heroBudgetModel)
+                .environment(viewModel)
         } else {
             setBudgetLimitCard
         }
@@ -60,7 +61,7 @@ public struct HomeView: View {
 
     private var cardModels: some View {
         HStack(spacing: 14) {
-            ForEach(viewModel.cardInfoModels) { model in
+            ForEach(viewModel.cardInfoModels, id: \.id) { model in
                 let amountColor: Color = model.needsColorForAmountField ? infoCardBudgetStatusAmountTextColor : ThemeProvider(theme).colors.textColors.primary.color
                 let subtitleColor: Color = model.needsColorForSubtitleField ? infoCardBudgetStatusSubtitleTextColor : ThemeProvider(theme).colors.textColors.secondary.color
                 HomeSurfaceCardView(cardInfoModel: model, amountFieldColor: amountColor, subtitleColor: subtitleColor)
@@ -68,78 +69,6 @@ public struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .ignoresSafeArea(edges: .horizontal)
-    }
-
-    private func createMonthlyBudgetView(from heroBudgetModel: HeroBudgetModel) -> some View {
-        CardBase(elevation: .high, style: .custom(heroCardBackground)) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(heroBudgetModel.cardTitle)
-                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
-                Text(heroBudgetModel.totalSpent)
-                    .textStyle(.displayHero(color: ThemeProvider(theme).colors.textColors.onHero.color))
-                budgetWarningView
-                ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
-                    .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
-                HStack {
-                    if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
-                        Text(heroBudgetModel.usedAmountOutOfAvailable)
-                            .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
-                        Spacer()
-                        Text(heroBudgetModel.percentageUsedText)
-                            .textStyle(.caption(color: heroBudgetModel.progressBarColor, bold: true))
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var budgetWarningView: some View {
-        if let budgetStatus = viewModel.budgetStatus {
-            if budgetStatus == .overBudget {
-                let text: String = String(format: LocalizedStrings.budgetStatusOverBudgetText, viewModel.overSpentAmountText(maxFractionDigits: 2))
-                let bgColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBackground
-                let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBorder
-                let textColor: Color = ThemeProvider(theme).colors.semanticColors.danger.color
-                let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
-                RoundedBackground(config: config) {
-                    createBudgetLimitHStackView(
-                        text: text,
-                        textColor: textColor,
-                        systemIcon: SFSymbols.exclamationCircleSymbol,
-                        config: config
-                    )
-                }
-            } else if budgetStatus == .nearLimit {
-                let text: String = String(format: LocalizedStrings.budgetStatusNearBudgetText, viewModel.remainingAmountText(maxFractionDigits: 2))
-                let bgColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBackground
-                let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBorder
-                let textColor: Color = ThemeProvider(theme).colors.semanticColors.warning.color
-                let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
-                RoundedBackground(config: config) {
-                    createBudgetLimitHStackView(
-                        text: text,
-                        textColor: textColor,
-                        systemIcon: SFSymbols.exclamationTriangleSymbol,
-                        config: config
-                    )
-                }
-            }
-        } else {
-            EmptyView()
-        }
-    }
-
-    private func createBudgetLimitHStackView(text: String, textColor: Color, systemIcon: String, config: BudgetLimitWarningViewConfig) -> some View {
-        HStack {
-            Image(systemName: SFSymbols.exclamationCircleSymbol)
-                .resizable()
-                .frame(width: 14, height: 14)
-                .foregroundStyle(textColor)
-            Text(text)
-                .textStyle(.caption(color: textColor, bold: true))
-            Spacer()
-        }
     }
 
     private var setBudgetLimitCard: some View {
@@ -206,7 +135,7 @@ public struct HomeView: View {
     private var addExpenseButton: some View {
         Button {
             Task {
-                await viewModel.onTapOfAddNewExpense()
+                viewModel.onTapOfAddNewExpense()
             }
         } label: {
             Image(systemName: SFSymbols.plusSymbol)

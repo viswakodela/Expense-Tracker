@@ -92,9 +92,23 @@ public extension BudgetMonthDomain {
     /// Returns nil when no limit is set
     var budgetStatus: BudgetStatus {
         switch percentageUsed {
-        case ..<0.85: return .onTrack
+        case ..<0.7: return .onTrack
         case ..<1.0: return .nearLimit
         default: return .overBudget
+        }
+    }
+
+    var rollOverBudgetStatus: RollOverBudgetStatus {
+        guard rolloverEnabled, let rolloverAmount else {
+            return .none
+        }
+
+        if rolloverAmount > 0 {
+            return .positive(rolloverAmount)
+        } else if rolloverAmount < 0 {
+            return .negative(rolloverAmount)
+        } else {
+            return .neutral
         }
     }
 

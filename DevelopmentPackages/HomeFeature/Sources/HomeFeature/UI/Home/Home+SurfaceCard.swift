@@ -12,11 +12,13 @@ struct HomeSurfaceCardView: View {
 
     @Environment(\.preferredTheme) private var theme: Theme
 
+    @State private var contentText: String
     private let cardModel: HomeViewModel.CardInfoModel
     private let amountFieldColor: Color
     private let subtitleColor: Color
 
     init(cardInfoModel: HomeViewModel.CardInfoModel, amountFieldColor: Color, subtitleColor: Color) {
+        self.contentText = cardInfoModel.content
         self.cardModel = cardInfoModel
         self.amountFieldColor = amountFieldColor
         self.subtitleColor = subtitleColor
@@ -27,8 +29,9 @@ struct HomeSurfaceCardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(cardModel.title)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                Text(cardModel.content)
+                Text(contentText)
                     .textStyle(.sheetTitle(color: amountFieldColor))
+                    .contentTransition(.numericText())
                 Text(cardModel.subtitle)
                     .textStyle(.caption(color: subtitleColor, bold: cardModel.needsColorForSubtitleField))
             }
