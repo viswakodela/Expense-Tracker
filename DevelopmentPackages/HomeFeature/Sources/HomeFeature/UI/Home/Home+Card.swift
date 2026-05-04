@@ -64,6 +64,7 @@ struct HeroCardView: View {
         let (foregroundColor, backgroundColor) = viewModel.rollOverBadgeColors(with: theme)
         if let foregroundColor, let backgroundColor, let rollOverText = viewModel.rollOverText {
             RollOverBadgeView(
+                icon: SFSymbols.repeatSymbol,
                 text: rollOverText,
                 foregroundColor: foregroundColor,
                 backgroundColor: backgroundColor
@@ -140,6 +141,7 @@ extension HeroCardView {
         static let budgetStatusOverBudgetText: String = "Over budget by %@"
     }
     struct SFSymbols {
+        static let repeatSymbol: String = "repeat"
         static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
         static let exclamationCircleSymbol: String = "exclamationmark.circle"
     }
