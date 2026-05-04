@@ -31,14 +31,7 @@ public actor ExpenseRepository: ExpenseRepositoryType {
     /// - Parameter date: Any date within the target month; the function derives the month boundary automatically.
     /// - Returns: An array of `ExpenseDomain` objects with no associated budget month in that period.
     /// - Throws: A SwiftData error if the fetch fails, or if the end-of-month date cannot be computed.
-    public func fetchOrphanedExpenses(from date: Date) async throws -> [ExpenseDomain] {
-        let calendar = Calendar.current
-        let startDate = calendar.startOfMonth(for: date)
-        let endDate = calendar.endOfMonth(for: date)
-//        guard let endDate = calendar.date(byAdding: .month, value: 1, to: startDate) else {
-//            return []
-//        }
-
+    public func fetchOrphanedExpenses(between startDate: Date, and endDate: Date) async throws -> [ExpenseDomain] {
         let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor<ExpenseRecord>(
             predicate: #Predicate {
                 $0.budgetMonth == nil

@@ -89,13 +89,15 @@ private extension HomeViewModel {
         do {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
-            #if DEBUG
-            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: -1000, expenses: .overBudgetMockExpenses)
-            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
-            #else
             self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
             self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
-            #endif
+//            #if DEBUG
+//            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 0, expenses: .overBudgetMockExpenses)
+//            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
+//            #else
+//            self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
+//            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
+//            #endif
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
         }
@@ -106,8 +108,11 @@ private extension HomeViewModel {
             return []
         }
 
+        let date: Date = .now
+        let startDate = calendar.startOfMonth(for: date)
+        let endDate = calendar.endOfMonth(for: date)
         do {
-            return try await expensesRepository.fetchOrphanedExpenses(from: .now)
+            return try await expensesRepository.fetchOrphanedExpenses(between: startDate, and: endDate)
         } catch {
             print("Error fetching orphaned models: \(error)")
             return []

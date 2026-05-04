@@ -61,14 +61,14 @@ struct HeroCardView: View {
 
     @ViewBuilder
     private var rollOverWarningView: some View {
-        let (config, textColor) = viewModel.rollOverConfig(with: theme)
-        if let config, let textColor, let rollOverText = viewModel.rollOverText {
-            RoundedBackground(config: config) {
-                Text(rollOverText)
-                    .textStyle(.tabLabel(color: textColor))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: true, vertical: false)
-            }
+        let (foregroundColor, backgroundColor) = viewModel.rollOverBadgeColors(with: theme)
+        if let foregroundColor, let backgroundColor, let rollOverText = viewModel.rollOverText {
+            RollOverBadgeView(
+                text: rollOverText,
+                foregroundColor: foregroundColor,
+                backgroundColor: backgroundColor
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -147,13 +147,20 @@ extension HeroCardView {
 
 fileprivate extension HomeViewModel {
 
-    func rollOverConfig(with theme: Theme) -> (BudgetLimitWarningViewConfig?, Color?) {
+    func rollOverBadgeColors(with theme: Theme) -> (foreground: Color?, background: Color?) {
         guard let heroBudgetModel else { return (nil, nil) }
         switch heroBudgetModel.rollOverStatus {
-        case .negative: return (.init(bgColor: ThemeProvider(theme).colors.semanticColors.warningBannerBackground, strokeColor: ThemeProvider(theme).colors.semanticColors.warningBannerBorder), ThemeProvider(theme).colors.semanticColors.warning.color)
-        case .positive: return (.init(bgColor: ThemeProvider(theme).colors.semanticColors.successBannerBackground, strokeColor: ThemeProvider(theme).colors.semanticColors.successBannerBorder), ThemeProvider(theme).colors.semanticColors.success.color)
-        case .neutral: return (.init(bgColor: ThemeProvider(theme).colors.backgroundColors.secondary.color, strokeColor: ThemeProvider(theme).colors.backgroundColors.quaternary.color), ThemeProvider(theme).colors.textColors.onHeroCents.color)
-        default: return (nil, nil)
+        case .negative:
+            let fg = ThemeProvider(theme).colors.semanticColors.warning.color
+            return (fg, fg.opacity(0.2))
+        case .positive:
+            let fg = ThemeProvider(theme).colors.semanticColors.success.color
+            return (fg, fg.opacity(0.2))
+        case .neutral:
+            let fg = ThemeProvider(theme).colors.textColors.onHeroCents.color
+            return (fg, ThemeProvider(theme).colors.backgroundColors.secondary.color)
+        default:
+            return (nil, nil)
         }
     }
 
