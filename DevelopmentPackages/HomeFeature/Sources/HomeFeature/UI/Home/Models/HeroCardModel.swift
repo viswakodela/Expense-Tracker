@@ -1,5 +1,5 @@
 //
-//  HeroBudgetModel.swift
+//  HeroCardModel.swift
 //  HomeFeature
 //
 //  Created by Viswa Kodela on 2026-04-30.
@@ -10,7 +10,7 @@ import ExpenseTrackerCore
 import MobileDesignSystem
 import SwiftUI
 
-struct HeroBudgetModel: Identifiable, Sendable, Equatable {
+struct HeroCardModel: Identifiable, Sendable, Equatable {
     let id: UUID
     let overallLimit: String
     let cardTitle: String

@@ -15,9 +15,9 @@ struct HeroCardView: View {
 
     @State private var amount: String
     @State private var percentageText: String
-    let heroBudgetModel: HeroBudgetModel
+    let heroBudgetModel: HeroCardModel
 
-    init(heroBudgetModel: HeroBudgetModel) {
+    init(heroBudgetModel: HeroCardModel) {
         self.amount = heroBudgetModel.totalSpent
         self.percentageText = heroBudgetModel.percentageUsedText
         self.heroBudgetModel = heroBudgetModel
