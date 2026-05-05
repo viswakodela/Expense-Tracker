@@ -40,6 +40,24 @@ public extension Calendar {
         component(.month, from: date)
     }
 
+    func previousMonth(from date: Date) -> Int? {
+        // Subtract 1 month
+        guard let previousDate = self.date(bySetting: .month, value: -1, of: date) else {
+            return nil
+        }
+
+        // Extract month component (1...12)
+        return component(.month, from: previousDate)
+    }
+
+    func previousMonth(fromDate date: Date, dateStyle: Date.FormatStyle.DateStyle = .abbreviated, timeStyle: Date.FormatStyle.TimeStyle = .omitted) -> String? {
+        guard let safeDate = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: date),
+              let previousDate = Calendar.current.date(byAdding: .month, value: -1, to: safeDate) else {
+            return nil
+        }
+        return previousDate.formatted(date: dateStyle, time: timeStyle)
+    }
+
     func year(from date: Date) -> Int {
         component(.year, from: date)
     }
