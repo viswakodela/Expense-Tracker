@@ -15,9 +15,9 @@ struct HeroCardView: View {
 
     @State private var amount: String
     @State private var percentageText: String
-    let heroBudgetModel: HeroBudgetModel
+    let heroBudgetModel: HeroCardModel
 
-    init(heroBudgetModel: HeroBudgetModel) {
+    init(heroBudgetModel: HeroCardModel) {
         self.amount = heroBudgetModel.totalSpent
         self.percentageText = heroBudgetModel.percentageUsedText
         self.heroBudgetModel = heroBudgetModel
@@ -38,6 +38,7 @@ struct HeroCardView: View {
 
                 ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
                     .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
+                    .animation(.easeInOut, value: heroBudgetModel.progressBarValue)
 
                 HStack {
                     if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
@@ -64,6 +65,7 @@ struct HeroCardView: View {
         let (foregroundColor, backgroundColor) = viewModel.rollOverBadgeColors(with: theme)
         if let foregroundColor, let backgroundColor, let rollOverText = viewModel.rollOverText {
             RollOverBadgeView(
+                icon: SFSymbols.repeatSymbol,
                 text: rollOverText,
                 foregroundColor: foregroundColor,
                 backgroundColor: backgroundColor
@@ -140,6 +142,7 @@ extension HeroCardView {
         static let budgetStatusOverBudgetText: String = "Over budget by %@"
     }
     struct SFSymbols {
+        static let repeatSymbol: String = "repeat"
         static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
         static let exclamationCircleSymbol: String = "exclamationmark.circle"
     }
@@ -148,8 +151,8 @@ extension HeroCardView {
 fileprivate extension HomeViewModel {
 
     func rollOverBadgeColors(with theme: Theme) -> (foreground: Color?, background: Color?) {
-        guard let heroBudgetModel else { return (nil, nil) }
-        switch heroBudgetModel.rollOverStatus {
+        guard let heroCardModel else { return (nil, nil) }
+        switch heroCardModel.rollOverStatus {
         case .negative:
             let fg = ThemeProvider(theme).colors.semanticColors.warning.color
             return (fg, fg.opacity(0.2))
@@ -165,8 +168,8 @@ fileprivate extension HomeViewModel {
     }
 
     var rollOverText: String? {
-        guard let heroBudgetModel else { return nil }
-        switch heroBudgetModel.rollOverStatus {
+        guard let heroCardModel else { return nil }
+        switch heroCardModel.rollOverStatus {
         case .negative(let value):
             let amount: String = currencyConverter.string(from: value)
             return "\(amount) from March"

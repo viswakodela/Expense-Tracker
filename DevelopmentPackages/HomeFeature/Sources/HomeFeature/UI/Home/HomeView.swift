@@ -31,6 +31,8 @@ public struct HomeView: View {
                         navigationHeader
                         heroCardView
                         cardModels
+                            .padding(.bottom, 10)
+                        recentTransactionsSection
                     }
                     .padding(.horizontal, 16)
                 }
@@ -51,7 +53,7 @@ public struct HomeView: View {
 
     @ViewBuilder
     private var heroCardView: some View {
-        if let heroBudgetModel = viewModel.heroBudgetModel, viewModel.hasMonthlyBudgetToPresent {
+        if let heroBudgetModel = viewModel.heroCardModel, viewModel.hasMonthlyBudgetToPresent {
             HeroCardView(heroBudgetModel: heroBudgetModel)
                 .environment(viewModel)
         } else {
@@ -150,6 +152,26 @@ public struct HomeView: View {
         .buttonStyle(.primary)
         .shadow(for: .high, color: ThemeProvider(theme).colors.backgroundColors.hero.color)
     }
+
+    private var recentTransactionsSection: some View {
+        VStack {
+            HStack {
+                Text("Recent transactions")
+                    .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+                Spacer()
+                Button {
+
+                } label: {
+                    Text("See all")
+                        .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.link.color, bold: true))
+                }
+            }
+            .padding(.bottom, 14)
+            NoExpensesCardView()
+                .frame(maxWidth: .infinity)
+                .environment(viewModel)
+        }
+    }
 }
 
 private extension HomeView {
@@ -183,6 +205,9 @@ private extension HomeView {
     var infoCardBudgetStatusSubtitleTextColor: Color {
         guard let budgetStatus = viewModel.budgetStatus else {
             return ThemeProvider(theme).colors.textColors.secondary.color
+        }
+        if !viewModel.hasExpenses {
+            return ThemeProvider(theme).colors.textColors.link.color
         }
         switch budgetStatus {
         case .onTrack:

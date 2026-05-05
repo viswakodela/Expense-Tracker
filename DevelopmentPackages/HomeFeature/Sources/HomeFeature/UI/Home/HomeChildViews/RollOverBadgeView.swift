@@ -10,13 +10,14 @@ import MobileDesignSystem
 
 struct RollOverBadgeView: View {
 
+    let icon: String
     let text: String
     let foregroundColor: Color
     let backgroundColor: Color
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: "arrow.2.circlepath")
+            Image(systemName: icon)
                 .textStyle(.overline(color: foregroundColor))
             Text(text)
                 .textStyle(.tabLabel(color: foregroundColor))
@@ -38,16 +39,19 @@ struct RollOverBadgeView: View {
 #Preview {
     VStack(spacing: 12) {
         RollOverBadgeView(
+            icon: "repeat",
             text: "+$200 rolled over from March",
             foregroundColor: Color(red: 0.3, green: 0.85, blue: 0.5),
             backgroundColor: Color(red: 0.3, green: 0.85, blue: 0.5).opacity(0.2)
         )
         RollOverBadgeView(
+            icon: "repeat",
             text: "-$50 from March",
             foregroundColor: .orange,
             backgroundColor: Color.orange.opacity(0.2)
         )
         RollOverBadgeView(
+            icon: "repeat",
             text: "Nothing to roll over from March",
             foregroundColor: .gray,
             backgroundColor: Color.gray.opacity(0.2)
