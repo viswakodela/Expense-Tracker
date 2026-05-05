@@ -9,6 +9,7 @@ import ExpenseTrackerCore
 import Foundation
 
 final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
+    
 
     private let variation: BudgetMonthStubVariation
 
@@ -32,7 +33,7 @@ final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
         .createMockBudgetMonth(month: 5, year: 1, limit: nil)
     }
 
-    func updateLimit(_ limit: Double?, month: Int, year: Int) async throws {
+    func updateBudgetMonth(with budgetMonth: ExpenseTrackerCore.BudgetMonthDomain) async throws {
 
     }
 

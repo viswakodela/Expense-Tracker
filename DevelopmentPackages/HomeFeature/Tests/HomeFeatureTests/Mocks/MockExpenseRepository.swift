@@ -20,7 +20,7 @@ final class MockExpenseRepository: ExpenseRepositoryType {
         variation.fetchExpenses
     }
 
-    func fetchOrphanedExpenses(from date: Date) async throws -> [ExpenseDomain] {
+    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date) async throws -> [ExpenseDomain] {
         if variation == .onlyOrphanedExpenses {
             return .orphanedExpensesMockDate
         }
