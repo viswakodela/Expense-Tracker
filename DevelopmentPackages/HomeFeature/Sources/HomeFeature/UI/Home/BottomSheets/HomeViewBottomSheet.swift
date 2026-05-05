@@ -6,9 +6,10 @@
 //
 
 import SwiftUI
+import ExpenseTrackerCore
 
-enum HomeViewBottomSheetType {
-    case monthlyBudget
+enum HomeViewBottomSheetType: Sendable {
+    case monthlyBudget(budget: BudgetMonthDomain?)
     case addExpense
     case none
 }
@@ -21,8 +22,8 @@ struct HomeViewBottomSheet: View {
         switch viewModel.bottomViewType {
         case .addExpense:
             AddExpenseBottomSheetView()
-        case .monthlyBudget:
-            MonthlyBudgetView()
+        case .monthlyBudget(let budgetMonthDomain):
+            MonthlyBudgetView(budgetDomain: budgetMonthDomain)
         case .none:
             EmptyView()
         }

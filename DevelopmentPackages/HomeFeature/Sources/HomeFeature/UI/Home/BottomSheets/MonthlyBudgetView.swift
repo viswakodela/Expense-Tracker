@@ -18,8 +18,8 @@ struct MonthlyBudgetView: View {
     @FocusState private var isTexFieldFocused: Bool
     private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings
     
-    init() {
-        self._viewModel = State(initialValue: MonthlyBudgetViewModel())
+    init(budgetDomain: BudgetMonthDomain?) {
+        self._viewModel = State(initialValue: MonthlyBudgetViewModel(budgetDomain: budgetDomain))
     }
     
     var body: some View {
@@ -46,6 +46,7 @@ struct MonthlyBudgetView: View {
             .padding(.top, 30)
             .onAppear {
                 viewModel.initializeDependencies(appDataDependencies)
+                viewModel.onViewAppear()
             }
             .onChange(of: viewModel.amount) { _, amount in
                 viewModel.invalidatePresetSelectionIfNeeded(amount: amount ?? .zero)
@@ -180,7 +181,7 @@ struct MonthlyBudgetView: View {
 
 #if DEBUG
 #Preview {
-    MonthlyBudgetView()
+    MonthlyBudgetView(budgetDomain: nil)
         .preferredTheme(.defaultTheme)
         .environment(HomeViewModel())
 }

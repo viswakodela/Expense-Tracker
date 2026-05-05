@@ -52,7 +52,14 @@ final class HomeViewModel {
     /// Presents the monthly budget bottom sheet.
     func onTapOfSetBudget() {
         isBottomSheetPresented = true
-        bottomViewType = .monthlyBudget
+        bottomViewType = .monthlyBudget(budget: budgetMonthDomain)
+    }
+
+    func onTapOfUpdateBudget() {
+        if let budgetMonthDomain {
+            isBottomSheetPresented = true
+            bottomViewType = .monthlyBudget(budget: budgetMonthDomain)
+        }
     }
 
     /// Presents the add expense bottom sheet.

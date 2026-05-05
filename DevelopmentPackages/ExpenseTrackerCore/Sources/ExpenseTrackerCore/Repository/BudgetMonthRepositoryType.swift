@@ -64,7 +64,7 @@ public protocol BudgetMonthRepositoryType: Sendable {
     ///   - month: The calendar month (1–12).
     ///   - year: The four-digit calendar year.
     /// - Throws: A persistence error if the update fails.
-    func updateLimit(_ limit: Double?, month: Int, year: Int) async throws
+    func updateBudgetMonth(with budgetMonth: BudgetMonthDomain) async throws
 
     /// Enables or disables budget rollover for the specified month.
     ///

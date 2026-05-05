@@ -75,13 +75,19 @@ public actor BudgetMonthRepository: BudgetMonthRepositoryType {
         return try modelContext.fetch(descriptor).map { $0.toDomain() }
     }
     
-    public func updateLimit(_ limit: Double?, month: Int, year: Int) async throws {
+    public func updateBudgetMonth(with budgetMonth: BudgetMonthDomain) async throws {
+        let month: Int = budgetMonth.month
+        let year: Int = budgetMonth.year
+        let newLimit: Double? = budgetMonth.limit
+        let isRollOverEnabled: Bool = budgetMonth.rolloverEnabled
         var descriptor: FetchDescriptor<BudgetMonthRecord> = .init(
             predicate: #Predicate { $0.month == month && $0.year == year }
         )
         descriptor.fetchLimit = 1
         if let existing = try modelContext.fetch(descriptor).first {
-            existing.limit = limit
+            existing.limit = newLimit
+            existing.month = month
+            existing.rolloverEnabled = isRollOverEnabled
             try modelContext.save()
         }
     }
