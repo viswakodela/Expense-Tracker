@@ -16,18 +16,24 @@ final class HomeViewModel {
     // MARK: Observables
     var isBottomSheetPresented: Bool = false
     var bottomViewType: HomeViewBottomSheetType = .none
-    private var budgetMonthDomain: BudgetMonthDomain?
+    private(set) var budgetMonthDomain: BudgetMonthDomain?
     private(set) var heroCardModel: HeroCardModel?
     private(set) var cardInfoModels: [CardInfoModel] = []
+    private var isViewAppeared: Bool = false
+
+    // ChildViewModel
+    private(set) var recentExpensesViewModel: RecentTransactionsViewModel?
 
     // MARK: Injected
     private var dataDependency: AppDataDependencies?
     let currencyConverter: CurrencyConverter
+    private let dateConverter: DateConverter
     private let numericConverter: NumericConverter
     private let calendar: Calendar
 
-    init(currencyConverter: CurrencyConverter = .shared, numericConverter: NumericConverter = .default, calendar: Calendar = .current) {
+    init(currencyConverter: CurrencyConverter = .shared, dateConverter: DateConverter = .shared, numericConverter: NumericConverter = .default, calendar: Calendar = .current) {
         self.currencyConverter = currencyConverter
+        self.dateConverter = dateConverter
         self.numericConverter = numericConverter
         self.calendar = calendar
     }
@@ -35,13 +41,26 @@ final class HomeViewModel {
     /// Injects the data layer dependencies required for repository access.
     func initializeDependencies(_ dataDependency: AppDataDependencies?) {
         self.dataDependency = dataDependency
+
+        guard !isViewAppeared else {
+            return
+        }
+        initializeChildViewModels()
     }
 
     /// Called when the home view appears; triggers an initial budget fetch for the current month.
     func onViewAppear() async {
+        isViewAppeared = true
         await fetchBudgetMonth()
         let orphanedExpenses: [ExpenseDomain] = await fetchOrphanedExpenses()
         self.cardInfoModels = createCardInfoModels(from: budgetMonthDomain, orphanedExpenses: orphanedExpenses)
+
+        // UPDATE ANY CHILD VIEW MODELS THAT NEEDS REFRESH
+        recentExpensesViewModel?.updateData(with: budgetMonthDomain)
+    }
+
+    private func initializeChildViewModels() {
+        self.recentExpensesViewModel = RecentTransactionsViewModel(budgetMonthDomain: budgetMonthDomain, dateConverter: dateConverter, currencyConverter: currencyConverter, calendar: calendar)
     }
 
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
@@ -287,70 +306,5 @@ extension HomeViewModel {
     struct SFSymbols {
         static let searchSymbol: String = "magnifyingglass"
         static let plusSymbol: String = "plus"
-    }
-}
-
-extension BudgetMonthDomain {
-    static func createMockBudgetMonth(
-        month: Int,
-        year: Int,
-        limit: Double?,
-        rolloverEnabled: Bool = false,
-        rolloverAmount: Double? = nil,
-        expenses: [ExpenseDomain] = []
-    ) -> BudgetMonthDomain {
-        .init(
-            month: month,
-            year: year,
-            limit: limit,
-            rolloverEnabled: rolloverEnabled,
-            rolloverAmount: rolloverAmount,
-            expenses: expenses
-        )
-    }
-}
-
-#if DEBUG
-extension [ExpenseDomain] {
-    static func mockExpenses(count: Int = 10) -> [ExpenseDomain] {
-        var expenses: [ExpenseDomain] = []
-
-        // Addition of 1 to 10
-        for amount in 0...count {
-            expenses.append(
-                .init(
-                    amount: Double(amount),
-                    date: Calendar.current.date(from: Date.mockDateOfApril2nd) ?? .now,
-                    category: ExpenseCategory.allCases.randomElement() ?? .other,
-                    notes: nil
-                )
-            )
-        }
-        return expenses
-    }
-
-    static var onTrackMockExpenses: [ExpenseDomain] {
-        .mockExpenses(count: 10)
-    }
-
-    static var nearLimitMockExpenses: [ExpenseDomain] {
-        .mockExpenses(count: 60)
-    }
-
-    static var overBudgetMockExpenses: [ExpenseDomain] {
-        .mockExpenses(count: 70)
-    }
-}
-#endif
-
-extension Date {
-
-    // April 2 2026 mock date
-    static var mockDateOfApril2nd: DateComponents {
-        var components = DateComponents()
-        components.month = 4 // April
-        components.day = 2
-        components.year = 2026
-        return components
     }
 }

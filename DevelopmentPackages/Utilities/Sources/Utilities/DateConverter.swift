@@ -17,8 +17,8 @@ public final class DateConverter: Sendable {
     public func string(
         from date: Date,
         dateStyle: DateFormatter.Style,
-        timeStyle: DateFormatter.Style,
-        timeZone: TimeZone,
+        timeStyle: DateFormatter.Style = .none,
+        timeZone: TimeZone = .current,
         localeIdentifier: Locale = .current
     ) -> String {
         dateFormatter.dateStyle = dateStyle
@@ -30,6 +30,10 @@ public final class DateConverter: Sendable {
 
     public func fullMonth(from date: Date) -> AttributedString {
         date.formatted(.dateTime.attributedStyle.month(.abbreviated))
+    }
+
+    public func shortMonthAndDate(from date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day(.defaultDigits))
     }
 }
 

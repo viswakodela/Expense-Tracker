@@ -31,10 +31,11 @@ public struct HomeView: View {
                         navigationHeader
                         heroCardView
                         cardModels
-                            .padding(.bottom, 10)
-                        recentTransactionsSection
+                        recentTransactionsSectionHeader
+                        transactionsListView
                     }
                     .padding(.horizontal, 16)
+                    .padding(.bottom, 100)
                 }
                 addExpenseButton
                     .padding([.all], 32)
@@ -71,6 +72,7 @@ public struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .ignoresSafeArea(edges: .horizontal)
+        .padding(.bottom, 14)
     }
 
     private var setBudgetLimitCard: some View {
@@ -153,7 +155,7 @@ public struct HomeView: View {
         .shadow(for: .high, color: ThemeProvider(theme).colors.backgroundColors.hero.color)
     }
 
-    private var recentTransactionsSection: some View {
+    private var recentTransactionsSectionHeader: some View {
         VStack {
             HStack {
                 Text("Recent transactions")
@@ -167,9 +169,22 @@ public struct HomeView: View {
                 }
             }
             .padding(.bottom, 14)
-            NoExpensesCardView()
-                .frame(maxWidth: .infinity)
-                .environment(viewModel)
+        }
+    }
+
+    @ViewBuilder
+    private var transactionsListView: some View {
+        if let budgetMonthDomain = viewModel.budgetMonthDomain {
+            if budgetMonthDomain.hasNoExpenses {
+                NoExpensesCardView()
+                    .frame(maxWidth: .infinity)
+                    .environment(viewModel)
+            } else {
+                if let budgetViewModel = viewModel.recentExpensesViewModel {
+                    RecentTransactionsView(viewModel: budgetViewModel)
+                        .environment(viewModel)
+                }
+            }
         }
     }
 }
