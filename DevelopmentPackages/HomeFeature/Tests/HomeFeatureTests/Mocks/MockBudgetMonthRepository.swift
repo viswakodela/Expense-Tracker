@@ -60,9 +60,9 @@ extension MockMonthlyBudgetRepository {
             case .onTrackExpenses:
                 return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackMockExpenses)
             case .nearLimitExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitMockExpenses)
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .nearLimitMockExpenses)
             case .overBudgetExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetMockExpenses)
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .overBudgetMockExpenses)
             case .rollOverEnabledBudgetMonth:
                 return .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 200, expenses: .onTrackMockExpenses)
             }

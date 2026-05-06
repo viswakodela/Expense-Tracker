@@ -88,32 +88,32 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testNearLimitExpenses() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .nearLimitExpenses)
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
         let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .nearLimitExpenses)
         sut = HomeViewModel()
         sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
         await sut.onViewAppear()
         #expect(sut.budgetStatus == .nearLimit)
         #expect(sut.budgetStatusCardTitle == "Remaining")
-        #expect(sut.hasMonthlyBudgetToPresent == true)
-        #expect(sut.cardInfoModels[0].content == "$5")
+        #expect(sut.cardInfoModels[0].content == "$170")
         #expect(sut.cardInfoModels[0].subtitle == "Near limit")
-        #expect(sut.heroCardModel?.totalSpent == "$55")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.heroCardModel?.totalSpent == "$1,830")
     }
 
     @Test
     mutating func testOverBudgetExpenses() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .overBudgetExpenses)
+        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
         let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .overBudgetExpenses)
         sut = HomeViewModel()
         sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
         await sut.onViewAppear()
         #expect(sut.budgetStatus == .overBudget)
         #expect(sut.budgetStatusCardTitle == "Over by")
-        #expect(sut.hasMonthlyBudgetToPresent == true)
-        #expect(sut.cardInfoModels[0].content == "$70")
+        #expect(sut.cardInfoModels[0].content == "$485")
         #expect(sut.cardInfoModels[0].subtitle == "Over budget")
-        #expect(sut.heroCardModel?.totalSpent == "$110")
+        #expect(sut.hasMonthlyBudgetToPresent == true)
+        #expect(sut.heroCardModel?.totalSpent == "$2,485")
     }
 
     @Test
