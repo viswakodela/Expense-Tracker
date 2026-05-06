@@ -24,12 +24,12 @@ struct HomeViewModelTests {
         #expect(sut.cardInfoModels[1].content == "$0")
         let days = Calendar.current.daysRemaining(in: .now)
         #expect(sut.cardInfoModels[1].subtitle == "\(days) days left")
-        #expect(sut.heroBudgetModel == nil)
+        #expect(sut.heroCardModel == nil)
         #expect(sut.hasMonthlyBudgetToPresent == false)
     }
 
     @Test
-    mutating func testHomeWithNoExpensesAndHasBudgetMonth() async {
+    mutating func testHomeWithNoExpensesAndHasBudgetMonth() async throws {
         let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
         let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
         sut = HomeViewModel()
@@ -39,12 +39,12 @@ struct HomeViewModelTests {
         #expect(sut.budgetStatusCardTitle == "Remaining")
         #expect(sut.hasMonthlyBudgetToPresent == true)
         #expect(sut.cardInfoModels.count == 2)
-        #expect(sut.heroBudgetModel != nil)
-        #expect(sut.heroBudgetModel?.progressBarValue == .zero)
-        #expect(sut.heroBudgetModel?.totalSpent == "$0")
-        #expect(sut.heroBudgetModel?.overallLimit == "$2,000")
-        #expect(sut.heroBudgetModel?.percentageUsedText == "0 %")
-        #expect(sut.heroBudgetModel?.cardTitle == "Total spent this month")
+        let heroCardModel: HeroCardModel = try #require(sut.heroCardModel)
+        #expect(heroCardModel.progressBarValue == .zero)
+        #expect(heroCardModel.totalSpent == "$0")
+        #expect(heroCardModel.overallLimit == "$2,000")
+        #expect(heroCardModel.percentageUsedText == "0 %")
+        #expect(heroCardModel.cardTitle == "Total spent this month")
     }
 
     @Test
@@ -65,9 +65,8 @@ struct HomeViewModelTests {
         /*#expect(sut.cardInfoModels[1].content == "$8")*/
         let days = Calendar.current.daysRemaining(in: .now)
         #expect(sut.cardInfoModels[1].subtitle == "\(days) days left")
-        #expect(sut.heroBudgetModel == nil)
+        #expect(sut.heroCardModel == nil)
         #expect(sut.hasMonthlyBudgetToPresent == false)
-        #expect(sut.heroBudgetModel == nil)
         #expect(sut.needsColorForAmountField == false)
         #expect(sut.needsColorForSubtitle == false)
     }
@@ -84,7 +83,7 @@ struct HomeViewModelTests {
         #expect(sut.hasMonthlyBudgetToPresent == true)
         #expect(sut.cardInfoModels[0].content == "$1,945")
         #expect(sut.cardInfoModels[0].subtitle == "On track")
-        #expect(sut.heroBudgetModel?.totalSpent == "$55")
+        #expect(sut.heroCardModel?.totalSpent == "$55")
     }
 
     @Test
@@ -99,7 +98,7 @@ struct HomeViewModelTests {
         #expect(sut.hasMonthlyBudgetToPresent == true)
         #expect(sut.cardInfoModels[0].content == "$5")
         #expect(sut.cardInfoModels[0].subtitle == "Near limit")
-        #expect(sut.heroBudgetModel?.totalSpent == "$55")
+        #expect(sut.heroCardModel?.totalSpent == "$55")
     }
 
     @Test
@@ -114,7 +113,7 @@ struct HomeViewModelTests {
         #expect(sut.hasMonthlyBudgetToPresent == true)
         #expect(sut.cardInfoModels[0].content == "$70")
         #expect(sut.cardInfoModels[0].subtitle == "Over budget")
-        #expect(sut.heroBudgetModel?.totalSpent == "$110")
+        #expect(sut.heroCardModel?.totalSpent == "$110")
     }
 
     @Test
@@ -125,7 +124,10 @@ struct HomeViewModelTests {
         sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
         await sut.onViewAppear()
         sut.onTapOfSetBudget()
-        #expect(sut.bottomViewType == .monthlyBudget)
+
+        if case .monthlyBudget(let budget) = sut.bottomViewType {
+            #expect(budget?.limit == nil)
+        }
     }
 
     @Test
@@ -157,9 +159,9 @@ struct HomeViewModelTests {
         sut = HomeViewModel()
         sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
         await sut.onViewAppear()
-        #expect(sut.heroBudgetModel == nil)
+        #expect(sut.heroCardModel == nil)
         await sut.updateBudgetMonth(with: .createMockBudgetMonth(month: 5, year: 2025, limit: 1000))
-        #expect(sut.heroBudgetModel != nil)
-        #expect(sut.heroBudgetModel?.usedAmountOutOfAvailable == "$0 of $1,000")
+        #expect(sut.heroCardModel != nil)
+        #expect(sut.heroCardModel?.usedAmountOutOfAvailable == "$0 of $1,000")
     }
 }

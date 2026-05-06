@@ -9,6 +9,7 @@ import ExpenseTrackerCore
 import Foundation
 
 final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
+    
 
     private let variation: BudgetMonthStubVariation
 
@@ -32,7 +33,7 @@ final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
         .createMockBudgetMonth(month: 5, year: 1, limit: nil)
     }
 
-    func updateLimit(_ limit: Double?, month: Int, year: Int) async throws {
+    func updateBudgetMonth(with budgetMonth: ExpenseTrackerCore.BudgetMonthDomain) async throws {
 
     }
 
@@ -57,13 +58,13 @@ extension MockMonthlyBudgetRepository {
             case .budgetMonthAvailable:
                 return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000)
             case .onTrackExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackExpensesMockData)
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: .onTrackMockExpenses)
             case .nearLimitExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitExpensesMockData)
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 60, expenses: .nearLimitMockExpenses)
             case .overBudgetExpenses:
-                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetExpensesMockData)
+                return .createMockBudgetMonth(month: 5, year: 2026, limit: 40, expenses: .overBudgetMockExpenses)
             case .rollOverEnabledBudgetMonth:
-                return .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 200, expenses: .onTrackExpensesMockData)
+                return .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 200, expenses: .onTrackMockExpenses)
             }
         }
     }

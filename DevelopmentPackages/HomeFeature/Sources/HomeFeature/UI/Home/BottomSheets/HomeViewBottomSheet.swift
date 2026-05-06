@@ -6,11 +6,27 @@
 //
 
 import SwiftUI
+import ExpenseTrackerCore
 
-enum HomeViewBottomSheetType {
-    case monthlyBudget
+enum HomeViewBottomSheetType: Sendable, Equatable {
+    case monthlyBudget(budget: BudgetMonthDomain?)
     case addExpense
     case none
+
+    static func == (lhs: HomeViewBottomSheetType, rhs: HomeViewBottomSheetType) -> Bool {
+        switch (lhs, rhs) {
+        case (.monthlyBudget(let lhsBudget), .monthlyBudget(let rhsBudget)):
+            return lhsBudget?.id == rhsBudget?.id
+            && lhsBudget?.month == rhsBudget?.month
+            && lhsBudget?.year == rhsBudget?.year
+        case (.addExpense, .addExpense):
+            return true
+        case (.none, .none):
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 struct HomeViewBottomSheet: View {
@@ -21,8 +37,8 @@ struct HomeViewBottomSheet: View {
         switch viewModel.bottomViewType {
         case .addExpense:
             AddExpenseBottomSheetView()
-        case .monthlyBudget:
-            MonthlyBudgetView()
+        case .monthlyBudget(let budgetMonthDomain):
+            MonthlyBudgetView(budgetDomain: budgetMonthDomain)
         case .none:
             EmptyView()
         }

@@ -42,8 +42,20 @@ struct HeroCardView: View {
 
                 HStack {
                     if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
-                        Text(heroBudgetModel.usedAmountOutOfAvailable)
-                            .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                        Group {
+                            Text(heroBudgetModel.usedAmountOutOfAvailable)
+                                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                            Button {
+                                viewModel.onTapOfUpdateBudget()
+                            } label: {
+                                Image(systemName: SFSymbols.editSymbol)
+                                    .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
+                            }
+                        }
+                        .onTapGesture {
+                            viewModel.onTapOfSetBudget()
+                        }
+
                         Spacer()
                         Text(percentageText)
                             .textStyle(.caption(color: heroBudgetModel.progressBarColor, bold: true))
@@ -145,6 +157,7 @@ extension HeroCardView {
         static let repeatSymbol: String = "repeat"
         static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
         static let exclamationCircleSymbol: String = "exclamationmark.circle"
+        static let editSymbol: String = "square.and.pencil"
     }
 }
 

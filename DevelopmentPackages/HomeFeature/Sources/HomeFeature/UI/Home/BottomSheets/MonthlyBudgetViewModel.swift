@@ -11,26 +11,41 @@ import ExpenseTrackerCore
 @MainActor
 @Observable
 final class MonthlyBudgetViewModel {
-    
+
+    private(set) var savedMonthlyBudget: BudgetMonthDomain?
     var amount: Double?
     var selectedPresetBudgetAmount: Double?
     var isRollOverToggleOn: Bool = false
-    private(set) var savedMonthlyBudget: BudgetMonthDomain?
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
+    private var isUserUpdatingBudget: Bool = false
 
     private var dataDependencies: AppDataDependencies?
     private let calendar: Calendar
 
-    init(calendar: Calendar = .current) {
+    init(calendar: Calendar = .current, budgetDomain: BudgetMonthDomain?) {
         self.calendar = calendar
+        self.savedMonthlyBudget = budgetDomain
+    }
+
+    func onViewAppear() {
+        updateMonthlyBudgetIfNeeded()
     }
 
     func initializeDependencies(_ dataDependencies: AppDataDependencies?) {
         self.dataDependencies = dataDependencies
     }
 
+    private func updateMonthlyBudgetIfNeeded() {
+        if let savedMonthlyBudget {
+            isUserUpdatingBudget = true
+            amount = savedMonthlyBudget.limit
+            isRollOverToggleOn = savedMonthlyBudget.rolloverEnabled
+        }
+    }
+
     // This will be triggered when a preset is selected
     func onTapOfPreset(amount: Double) {
+        self.selectedPresetBudgetAmount = amount
         self.amount = amount
     }
     
@@ -38,6 +53,7 @@ final class MonthlyBudgetViewModel {
     func invalidatePresetSelectionIfNeeded(amount: Double) {
         if let selectedPresetBudgetAmount, amount != selectedPresetBudgetAmount {
             self.selectedPresetBudgetAmount = nil
+            self.amount = amount
         }
     }
     
@@ -50,19 +66,23 @@ final class MonthlyBudgetViewModel {
             let now: Date = .now
             let month: Int = calendar.component(.month, from: now)
             let year: Int = calendar.component(.year, from: now)
+            let existingExpenses: [ExpenseDomain] = self.savedMonthlyBudget?.expenses ?? []
             let orphanedExpenses: [ExpenseDomain] = await checkAnyOrphanedExpensesAvailable()
             if !orphanedExpenses.isEmpty {
                 await deleteOrphanedExpenses(expenses: orphanedExpenses)
             }
-            let budgetMonthDomain :BudgetMonthDomain = .init(
+            let budgetMonthDomain: BudgetMonthDomain = .init(
                 month: month,
                 year: year,
                 limit: amount,
                 rolloverEnabled: isRollOverToggleOn,
-                expenses: orphanedExpenses
+                expenses: existingExpenses + orphanedExpenses
             )
-            self.savedMonthlyBudget = try await budgetMonthRepository.addBudgetMonth(budgetMonthDomain)
-
+            if isUserUpdatingBudget {
+                try await budgetMonthRepository.updateBudgetMonth(with: budgetMonthDomain)
+            } else {
+                self.savedMonthlyBudget = try await budgetMonthRepository.addBudgetMonth(budgetMonthDomain)
+            }
         } catch {
             print(error)
         }
