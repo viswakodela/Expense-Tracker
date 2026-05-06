@@ -168,23 +168,19 @@ public struct HomeView: View {
                         .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.link.color, bold: true))
                 }
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, 10)
         }
     }
 
     @ViewBuilder
     private var transactionsListView: some View {
-        if let budgetMonthDomain = viewModel.budgetMonthDomain {
-            if budgetMonthDomain.hasNoExpenses {
-                NoExpensesCardView()
-                    .frame(maxWidth: .infinity)
-                    .environment(viewModel)
-            } else {
-                if let budgetViewModel = viewModel.recentExpensesViewModel {
-                    RecentTransactionsView(viewModel: budgetViewModel)
-                        .environment(viewModel)
-                }
-            }
+        if let budgetMonthDomain = viewModel.budgetMonthDomain, budgetMonthDomain.hasNoExpenses {
+            NoExpensesCardView()
+                .frame(maxWidth: .infinity)
+                .environment(viewModel)
+        } else if let budgetViewModel = viewModel.recentExpensesViewModel {
+            RecentTransactionsView(viewModel: budgetViewModel)
+                .environment(viewModel)
         }
     }
 }
@@ -237,6 +233,9 @@ private extension HomeView {
 
 #if DEBUG
 #Preview {
+
+    @Previewable @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
+
     HomeView()
         .preferredTheme(.defaultTheme)
 }

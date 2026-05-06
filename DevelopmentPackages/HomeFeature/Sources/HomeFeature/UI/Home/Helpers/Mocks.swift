@@ -8,7 +8,7 @@
 import ExpenseTrackerCore
 import Foundation
 
-extension BudgetMonthDomain {
+public extension BudgetMonthDomain {
     static func createMockBudgetMonth(
         month: Int,
         year: Int,
@@ -30,7 +30,7 @@ extension BudgetMonthDomain {
 
 #if DEBUG
 extension [ExpenseDomain] {
-    static func mockExpenses(count: Int = 10) -> [ExpenseDomain] {
+    public static func mockExpenses(count: Int = 10) -> [ExpenseDomain] {
         var expenses: [ExpenseDomain] = []
 
         // Addition of 1 to 10
@@ -47,15 +47,15 @@ extension [ExpenseDomain] {
         return expenses
     }
 
-    static var onTrackMockExpenses: [ExpenseDomain] {
+    public static var onTrackMockExpenses: [ExpenseDomain] {
         .mockExpenses(count: 10)
     }
 
-    static var nearLimitMockExpenses: [ExpenseDomain] {
+    public static var nearLimitMockExpenses: [ExpenseDomain] {
         .mockExpenses(count: 60)
     }
 
-    static var overBudgetMockExpenses: [ExpenseDomain] {
+    public static var overBudgetMockExpenses: [ExpenseDomain] {
         .mockExpenses(count: 70)
     }
 }
