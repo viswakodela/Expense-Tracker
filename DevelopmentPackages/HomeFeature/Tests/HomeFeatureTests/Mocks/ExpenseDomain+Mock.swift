@@ -8,16 +8,17 @@
 import ExpenseTrackerCore
 import Foundation
 
+#if DEBUG
 extension [ExpenseDomain] {
-    static var expensesMockData: [ExpenseDomain] {
+    static func mockExpenses(count: Int = 10) -> [ExpenseDomain] {
         var expenses: [ExpenseDomain] = []
 
         // Addition of 1 to 10
-        for amount in 0...10 {
+        for amount in 0...count {
             expenses.append(
                 .init(
                     amount: Double(amount),
-                    date: Date.mockRandomDate(),
+                    date: Calendar.current.date(from: Date.mockDateOfApril2nd) ?? .now,
                     category: ExpenseCategory.allCases.randomElement() ?? .other,
                     notes: nil
                 )
@@ -25,14 +26,17 @@ extension [ExpenseDomain] {
         }
         return expenses
     }
-    static var onTrackExpensesMockData: [ExpenseDomain] {
-        expensesMockData
+
+    static var onTrackMockExpenses: [ExpenseDomain] {
+        .mockExpenses(count: 10)
     }
-    static var nearLimitExpensesMockData: [ExpenseDomain] {
-        expensesMockData
+
+    static var nearLimitMockExpenses: [ExpenseDomain] {
+        .mockExpenses(count: 60)
     }
-    static var overBudgetExpensesMockData: [ExpenseDomain] {
-        expensesMockData + expensesMockData
+
+    static var overBudgetMockExpenses: [ExpenseDomain] {
+        .mockExpenses(count: 70)
     }
 
     static var orphanedExpensesMockDate: [ExpenseDomain] {
@@ -52,3 +56,5 @@ extension [ExpenseDomain] {
         return expenses
     }
 }
+#endif
+

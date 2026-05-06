@@ -8,9 +8,10 @@
 import Foundation
 import ExpenseTrackerCore
 
-final class MockExpenseRepository: ExpenseRepositoryType {
+final class MockExpenseRepository: ExpenseRepositoryType, @unchecked Sendable {
 
     private let variation: ExpenseRepositoryStubVariation
+    private(set) var orphanedExpenses: [ExpenseDomain] = .orphanedExpensesMockDate
 
     init(variation: ExpenseRepositoryStubVariation) {
         self.variation = variation
@@ -40,7 +41,7 @@ final class MockExpenseRepository: ExpenseRepositoryType {
     }
 
     func deleteAllOrphanedExpenses(_ expenses: [ExpenseDomain]) async throws {
-
+        orphanedExpenses = []
     }
 }
 
@@ -58,15 +59,15 @@ extension MockExpenseRepository {
             case .noExpenses:
                 return []
             case .availableExpenses:
-                return .expensesMockData
+                return .mockExpenses()
             case .onlyOrphanedExpenses:
                 return .orphanedExpensesMockDate
             case .onTrackExpenses:
-                return .onTrackExpensesMockData
+                return .onTrackMockExpenses
             case .nearLimitExpenses:
-                return .nearLimitExpensesMockData
+                return .nearLimitMockExpenses
             case .overBudgetExpenses:
-                return .overBudgetExpensesMockData
+                return .overBudgetMockExpenses
             }
         }
     }

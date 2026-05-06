@@ -45,6 +45,7 @@ final class MonthlyBudgetViewModel {
 
     // This will be triggered when a preset is selected
     func onTapOfPreset(amount: Double) {
+        self.selectedPresetBudgetAmount = amount
         self.amount = amount
     }
     
@@ -52,6 +53,7 @@ final class MonthlyBudgetViewModel {
     func invalidatePresetSelectionIfNeeded(amount: Double) {
         if let selectedPresetBudgetAmount, amount != selectedPresetBudgetAmount {
             self.selectedPresetBudgetAmount = nil
+            self.amount = amount
         }
     }
     
