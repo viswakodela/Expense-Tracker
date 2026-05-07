@@ -27,20 +27,25 @@ struct AddExpenseBottomSheetView: View {
         ZStack {
             ThemeProvider(theme).colors.backgroundColors.secondary.color
                 .ignoresSafeArea()
+
             ScrollView {
-                VStack {
+                VStack(spacing: 20) {
+                    if viewModel.showUnsavedWarning {
+                        unsavedExpensesWarning
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     sheetTitleView
                     currencyInputField
-                        .padding(.bottom, 16)
                     categoryPicker
-                        .padding(.bottom, 16)
                     detailsSection
-                        .padding(.bottom, 16)
-                    saveExpenseButton
                 }
                 .padding(.horizontal, 20)
+                .padding(.top, 30)
             }
-            .padding(.top, 30)
+            .safeAreaInset(edge: .bottom) {
+                saveExpenseButton
+                    .padding(.horizontal, 20)
+            }
             .scrollDismissesKeyboard(.interactively)
             .onTapGesture {
                 isTexFieldFocused = false
@@ -51,32 +56,57 @@ struct AddExpenseBottomSheetView: View {
                 }
             )
         }
-        .interactiveDismissDisabled(viewModel.canDismissSheet)
+        .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
+        .background(
+            SheetDismissAttemptDetector {
+                viewModel.handleDismissAttempt()
+            }
+        )
         .onAppear {
             viewModel.injectDataDependencies(appDataDependencies)
         }
     }
 
+    // MARK: - Sheet Title
+
     private var sheetTitleView: some View {
         HStack(alignment: .center) {
             Text(LocalizedStrings.sheetTitle)
-                .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+                .textStyle(.sheetTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Spacer()
             Button {
-                Task {
-                    await parentViewModel.dismissBottomSheet(withRefresh: false)
+                if viewModel.handleDismissAttempt() {
+                    Task {
+                        await parentViewModel.dismissBottomSheet(withRefresh: false)
+                    }
                 }
             } label: {
                 Image(systemName: SFSymbols.xmarkSymbol)
-                    .padding(4)
-                    .frame(width: 36, height: 36)
-                    .background(ThemeProvider(theme).colors.backgroundColors.tertiary.color)
-                    .foregroundStyle(.gray)
-                    .clipShape(.circle)
-                    .contentShape(Rectangle())
+                    .font(.system(size: 26, weight: .regular))
+                    .foregroundStyle(ThemeProvider(theme).colors.textColors.tertiary.color)
             }
         }
     }
+
+    // MARK: Unsaved Expenses Banner warning
+    private var unsavedExpensesWarning: some View {
+        UnsavedChangesWarningView(
+            pills: viewModel.unsavedPills,
+            onKeepEditing: {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    viewModel.showUnsavedWarning = false
+                }
+            },
+            onDiscard: {
+                viewModel.showUnsavedWarning = false
+                Task {
+                    await parentViewModel.dismissBottomSheet(withRefresh: false)
+                }
+            }
+        )
+    }
+
+    // MARK: - Amount Input
 
     private var currencyInputField: some View {
         CurrencyInputField(
@@ -89,12 +119,27 @@ struct AddExpenseBottomSheetView: View {
         )
     }
 
+    // MARK: - Category Picker
+
     private var categoryPicker: some View {
         VStack(alignment: .leading) {
             createSectionTitle(with: LocalizedStrings.categorySectionTitle)
-            CategoryGrid(items: viewModel.categories, spacing: 10, selected: $viewModel.selectedCategory)
+            CategoryGrid(
+                items: viewModel.categories,
+                spacing: 10,
+                selected: Binding(
+                    get: { viewModel.selectedCategory },
+                    set: { newValue in
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            viewModel.selectedCategory = newValue
+                        }
+                    }
+                )
+            )
         }
     }
+
+    // MARK: - Details Section
 
     private var detailsSection: some View {
         VStack(alignment: .leading) {
@@ -105,6 +150,8 @@ struct AddExpenseBottomSheetView: View {
                 padding: .fourteen
             ) {
                 VStack(alignment: .leading) {
+                    merchantNameRow
+                    Divider()
                     notesEntryRow
                     Divider()
                     datePickerRow
@@ -119,6 +166,26 @@ struct AddExpenseBottomSheetView: View {
         }
     }
 
+    private var merchantNameRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: SFSymbols.merchantSymbol)
+                .resizable()
+                .frame(width: 14, height: 14)
+            LimitedCharacterTextFieldView(
+                text: $viewModel.merchantName,
+                maxLength: 40,
+                placeholder: LocalizedStrings.merchantNamePlaceholder,
+                showDoneButton: true
+            )
+                .autocorrectionDisabled()
+            if viewModel.merchantName.isEmpty {
+                Text(LocalizedStrings.requiredLabel)
+                    .textStyle(.caption(color: ThemeProvider(theme).colors.semanticColors.danger.color, bold: true))
+                    .transition(.opacity)
+            }
+        }
+    }
+
     private var notesEntryRow: some View {
         HStack(spacing: 12) {
             Image(systemName: SFSymbols.notesSymbol)
@@ -128,7 +195,7 @@ struct AddExpenseBottomSheetView: View {
             LimitedCharacterTextFieldView(
                 text: $viewModel.notes,
                 maxLength: 40,
-                placeholder: viewModel.notesPlaceholder,
+                placeholder: LocalizedStrings.notesTextViewPlaceholder,
                 showDoneButton: true
             )
         }
@@ -140,7 +207,6 @@ struct AddExpenseBottomSheetView: View {
                 .resizable()
                 .frame(width: 14, height: 14)
                 .tint(ThemeProvider(theme).colors.textColors.link.color)
-
             Button {
                 viewModel.isDatePickerPresented = true
             } label: {
@@ -151,11 +217,13 @@ struct AddExpenseBottomSheetView: View {
         .padding(.vertical, 4)
     }
 
+    // MARK: - Save Button
+
     private var saveExpenseButton: some View {
         Button {
             Task {
-                await viewModel.onTapOfSaveExpense()
-                if viewModel.canDismissSheet {
+                let saved = await viewModel.onTapOfSaveExpense()
+                if saved {
                     await parentViewModel.dismissBottomSheet()
                 }
             }
@@ -165,7 +233,11 @@ struct AddExpenseBottomSheetView: View {
                 .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
         }
         .buttonStyle(.primary)
+        .opacity(viewModel.canSave ? 1.0 : 0.4)
+        .animation(.easeInOut(duration: 0.18), value: viewModel.canSave)
     }
+
+    // MARK: - Helpers
 
     private func createSectionTitle(with text: String) -> some View {
         Text(text)
@@ -173,6 +245,7 @@ struct AddExpenseBottomSheetView: View {
     }
 }
 
+// MARK: - Preview
 #Preview {
     AddExpenseBottomSheetView()
         .preferredTheme(.defaultTheme)
