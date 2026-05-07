@@ -17,16 +17,14 @@ final class AddExpenseBottomSheetViewModel {
     var expenseAmount: Double?
 
     // MARK: Category
-    let categories: [ExpenseCategory] = ExpenseCategory.allCases
     var selectedCategory: ExpenseCategory?
+    let categories: [ExpenseCategory] = ExpenseCategory.allCases
 
     // MARK: Merchant
     var merchantName: String = ""
-    var merchantNameTouched: Bool = false
 
     // MARK: Notes
     var notes: String = ""
-    var notesPlaceholder: String = LocalizedString.notesTextViewPlaceholder
 
     // MARK: Date
     var selectedDate: Date = .now
@@ -35,7 +33,6 @@ final class AddExpenseBottomSheetViewModel {
 
     // MARK: Dismiss guard / warning
     var showUnsavedWarning: Bool = false
-    var bounceOffset: CGFloat = 0
 
     // MARK: Computed
 
@@ -102,21 +99,10 @@ final class AddExpenseBottomSheetViewModel {
 
     /// Returns `true` on a successful save, `false` when validation fails.
     func onTapOfSaveExpense() async -> Bool {
-        merchantNameTouched = true
-
         guard canSave,
               let expenseAmount,
               let selectedCategory,
               let expensesRepository = dataDependencies?.expensesRepository else {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) {
-                bounceOffset = 8
-            }
-            Task {
-                try? await Task.sleep(for: .milliseconds(120))
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) {
-                    bounceOffset = 0
-                }
-            }
             return false
         }
         do {

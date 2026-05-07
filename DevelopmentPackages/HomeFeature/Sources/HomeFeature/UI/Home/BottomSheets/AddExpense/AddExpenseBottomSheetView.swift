@@ -29,24 +29,22 @@ struct AddExpenseBottomSheetView: View {
                 .ignoresSafeArea()
 
             ScrollView {
-                VStack {
+                VStack(spacing: 20) {
                     if viewModel.showUnsavedWarning {
                         unsavedExpensesWarning
                             .transition(.move(edge: .top).combined(with: .opacity))
-                            .padding(.bottom, 16)
                     }
-
                     sheetTitleView
                     currencyInputField
-                        .padding(.bottom, 16)
                     categoryPicker
-                        .padding(.bottom, 16)
                     detailsSection
-                        .padding(.bottom, 16)
-                    saveExpenseButton
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 30)
+            }
+            .safeAreaInset(edge: .bottom) {
+                saveExpenseButton
+                    .padding(.horizontal, 20)
             }
             .scrollDismissesKeyboard(.interactively)
             .onTapGesture {
@@ -58,7 +56,6 @@ struct AddExpenseBottomSheetView: View {
                 }
             )
         }
-        .offset(y: viewModel.bounceOffset)
         .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
         .background(
             SheetDismissAttemptDetector {
@@ -174,11 +171,6 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.merchantSymbol)
                 .resizable()
                 .frame(width: 14, height: 14)
-                .foregroundStyle(
-                    viewModel.merchantNameTouched && viewModel.merchantName.isEmpty
-                        ? ThemeProvider(theme).colors.semanticColors.danger.color
-                        : ThemeProvider(theme).colors.textColors.link.color
-                )
             LimitedCharacterTextFieldView(
                 text: $viewModel.merchantName,
                 maxLength: 40,
@@ -186,13 +178,12 @@ struct AddExpenseBottomSheetView: View {
                 showDoneButton: true
             )
                 .autocorrectionDisabled()
-            if viewModel.merchantNameTouched && viewModel.merchantName.isEmpty {
+            if viewModel.merchantName.isEmpty {
                 Text(LocalizedStrings.requiredLabel)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.semanticColors.danger.color, bold: true))
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.18), value: viewModel.merchantNameTouched)
     }
 
     private var notesEntryRow: some View {
@@ -204,7 +195,7 @@ struct AddExpenseBottomSheetView: View {
             LimitedCharacterTextFieldView(
                 text: $viewModel.notes,
                 maxLength: 40,
-                placeholder: viewModel.notesPlaceholder,
+                placeholder: LocalizedStrings.notesTextViewPlaceholder,
                 showDoneButton: true
             )
         }
