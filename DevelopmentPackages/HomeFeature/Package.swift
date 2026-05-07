@@ -15,9 +15,9 @@ let package = Package(
     ],
 //    dependencies: [.package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main")],
     dependencies: [
-        .package(name: "MobileDesignSystem", path: "../MobileDesignSystem"),
-        .package(name: "ExpenseTrackerCore", path: "../DevelopmentPackages/ExpenseTrackerCore"),
-        .package(name: "Utilities", path: "../DevelopmentPackages/Utilities")
+        .package(name: "MobileDesignSystem", path: "../../../MobileDesignSystem"),
+        .package(name: "ExpenseTrackerCore", path: "../ExpenseTrackerCore"),
+        .package(name: "Utilities", path: "../Utilities")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
