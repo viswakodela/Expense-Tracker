@@ -17,11 +17,11 @@ final class MockExpenseRepository: ExpenseRepositoryType, @unchecked Sendable {
         self.variation = variation
     }
 
-    func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseDomain] {
+    func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain] {
         variation.fetchExpenses
     }
 
-    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date) async throws -> [ExpenseDomain] {
+    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date, sortOption: ExpenseTrackerCore.ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
         if variation == .onlyOrphanedExpenses {
             return .orphanedExpensesMockDate
         }
@@ -29,7 +29,7 @@ final class MockExpenseRepository: ExpenseRepositoryType, @unchecked Sendable {
     }
 
     func addExpense(_ expense: ExpenseTrackerCore.ExpenseDomain, month: Int, year: Int) async throws -> ExpenseDomain {
-        variation.fetchExpenses.first ?? .init(amount: 0, category: .other, notes: nil)
+        variation.fetchExpenses.first ?? .init(amount: 0, category: .other, merchantName: "", notes: nil)
     }
 
     func updateExpense(_ expense: ExpenseDomain) async throws {

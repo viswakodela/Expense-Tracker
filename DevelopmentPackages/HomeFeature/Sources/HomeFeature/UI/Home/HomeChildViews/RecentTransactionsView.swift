@@ -18,102 +18,62 @@ struct RecentTransactionsView: View {
     @Bindable var viewModel: RecentTransactionsViewModel
 
     var body: some View {
-        CardBase(elevation: .low, style: .surface, padding: .init(top: 8, leading: 0, bottom: 8, trailing: 0)) {
-            VStack{
-                ForEach(viewModel.rows) { transactionItem in
-                    Button {
-                        
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text(transactionItem.categoryEmoji)
-                                .font(.callout)
-                                .padding(12)
-                                .background {
-                                    transactionItem.categoryColor
-                                }
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
+        CardBase(elevation: .low, style: .surface, padding: .init(top: viewModel.hasNoExpenses ? 40 : 8, leading: 0, bottom: viewModel.hasNoExpenses ? 40 : 8, trailing: 0)) {
+            if viewModel.hasNoExpenses {
+                noExpensesCard
+            } else {
+                expensesList
+            }
+        }
+    }
 
-                            VStack(alignment: .leading, spacing: 6) {
-                                if !transactionItem.title.isEmpty {
-                                    Text(transactionItem.title)
-                                        .textStyle(.rowLabel(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
-                                }
-                                Text(transactionItem.description)
-                                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                            }
+    private var expensesList: some View {
+        VStack{
+            ForEach(viewModel.rows) { transactionItem in
+                Button {
 
-                            Spacer()
-
-                            Text(transactionItem.amountValue)
-                                .textStyle(.rowLabel(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
-
-                        }
+                } label: {
+                    transactionRow(for: transactionItem)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 20)
-                    }
-                    if transactionItem.id != viewModel.rows.last?.id {
-                        Divider()
-                    }
+                }
+                if transactionItem.id != viewModel.rows.last?.id {
+                    Divider()
                 }
             }
         }
     }
-}
 
-import Utilities
+    private func transactionRow(for transactionItem: RecentTransactionsViewModel.TransactionRowItem) -> some View {
+        HStack(spacing: 12) {
+            Text(transactionItem.categoryEmoji)
+                .font(.callout)
+                .padding(12)
+                .background {
+                    transactionItem.categoryColor
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16))
 
-@Observable
-final class RecentTransactionsViewModel {
+            VStack(alignment: .leading, spacing: 6) {
+                if !transactionItem.title.isEmpty {
+                    Text(transactionItem.title)
+                        .textStyle(.rowLabel(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
+                }
+                Text(transactionItem.description)
+                    .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.secondary.color))
+            }
 
-    private var budgetMonthDomain: BudgetMonthDomain?
-    private var monthlyBudgetRepo: BudgetMonthRepositoryType?
-    private let calendar: Calendar
-    private let dateConverter: DateConverter
-    private let currencyConverter: CurrencyConverter
-    private(set) var rows: [TransactionRowItem] = []
-    private var isViewAppeared: Bool = false
+            Spacer()
 
-    struct TransactionRowItem: Identifiable, Sendable {
-        let id: UUID
-        let title: String
-        let description: String
-        let amountValue: String
-        let categoryEmoji: String
-        let categoryColor: Color
+            Text(transactionItem.amountValue)
+                .textStyle(.rowLabel(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
 
-        init(id: UUID = .init(), title: String, description: String, amountValue: String, categoryEmoji: String, categoryColor: Color) {
-            self.id = id
-            self.title = title
-            self.description = description
-            self.amountValue = amountValue
-            self.categoryEmoji = categoryEmoji
-            self.categoryColor = categoryColor
         }
     }
 
-    init(budgetMonthDomain: BudgetMonthDomain?, dateConverter: DateConverter = .shared, currencyConverter: CurrencyConverter = .shared, calendar: Calendar = .current) {
-        self.budgetMonthDomain = budgetMonthDomain
-        self.dateConverter = dateConverter
-        self.currencyConverter = currencyConverter
-        self.calendar = calendar
+    private var noExpensesCard: some View {
+        NoExpensesCardView()
+            .frame(maxWidth: .infinity)
+            .environment(viewModel)
     }
-
-    func updateData(with budgetDomain: BudgetMonthDomain?) {
-        self.budgetMonthDomain = budgetDomain
-        rows = fetchLatestTransactions(upTo: 5)
-    }
-
-    // TODO:Is it ideal to fetch the Expenses with Sorting?
-    private func fetchLatestTransactions(upTo count: Int, dateConverter: DateConverter = .shared) -> [TransactionRowItem] {
-        return budgetMonthDomain?.expenses.sorted(by: { $0.date > $1.date }).prefix(count).map {
-            let amount: String = currencyConverter.string(from: $0.amount)
-            let dateString: String = dateConverter.shortMonthAndDate(from: $0.date)
-            let description: String = $0.category.rawValue + " - " + dateString
-            return TransactionRowItem(title: $0.notes ?? "-", description: description, amountValue: amount, categoryEmoji: $0.category.emoji, categoryColor: $0.category.backgroundColor)
-        } ?? []
-    }
-}
-
-extension HomeViewModel {
-    typealias TransactionRowItem = RecentTransactionsViewModel.TransactionRowItem
 }

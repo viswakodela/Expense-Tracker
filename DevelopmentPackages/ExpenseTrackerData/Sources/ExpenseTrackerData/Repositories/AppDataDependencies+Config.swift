@@ -41,11 +41,11 @@ actor PreviewMockExpenseRepository: ExpenseRepositoryType {
         self.hasExpenses = hasExpenses
     }
 
-    func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
+    func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
         expenses
     }
 
-    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
+    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
         hasExpenses ? expenses : []
     }
 

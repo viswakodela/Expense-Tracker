@@ -56,11 +56,11 @@ final class HomeViewModel {
         self.cardInfoModels = createCardInfoModels(from: budgetMonthDomain, orphanedExpenses: orphanedExpenses)
 
         // UPDATE ANY CHILD VIEW MODELS THAT NEEDS REFRESH
-        recentExpensesViewModel?.updateData(with: budgetMonthDomain)
+        await recentExpensesViewModel?.updateData(with: dataDependency?.expensesRepository)
     }
 
     private func initializeChildViewModels() {
-        self.recentExpensesViewModel = RecentTransactionsViewModel(budgetMonthDomain: budgetMonthDomain, dateConverter: dateConverter, currencyConverter: currencyConverter, calendar: calendar)
+        self.recentExpensesViewModel = RecentTransactionsViewModel(dateConverter: dateConverter, currencyConverter: currencyConverter, calendar: calendar)
     }
 
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
@@ -135,7 +135,7 @@ private extension HomeViewModel {
         let startDate = calendar.startOfMonth(for: date)
         let endDate = calendar.endOfMonth(for: date)
         do {
-            return try await expensesRepository.fetchOrphanedExpenses(between: startDate, and: endDate)
+            return try await expensesRepository.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: .max)
         } catch {
             print("Error fetching orphaned models: \(error)")
             return []

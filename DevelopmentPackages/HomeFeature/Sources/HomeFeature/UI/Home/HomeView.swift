@@ -174,11 +174,7 @@ public struct HomeView: View {
 
     @ViewBuilder
     private var transactionsListView: some View {
-        if let budgetMonthDomain = viewModel.budgetMonthDomain, budgetMonthDomain.hasNoExpenses {
-            NoExpensesCardView()
-                .frame(maxWidth: .infinity)
-                .environment(viewModel)
-        } else if let budgetViewModel = viewModel.recentExpensesViewModel {
+        if let budgetViewModel = viewModel.recentExpensesViewModel {
             RecentTransactionsView(viewModel: budgetViewModel)
                 .environment(viewModel)
         }

@@ -97,7 +97,7 @@ final class MonthlyBudgetViewModel {
         let startDate = calendar.startOfMonth(for: date)
         let endDate = calendar.endOfMonth(for: date)
         do {
-            return try await expenseRepository.fetchOrphanedExpenses(between: startDate, and: endDate)
+            return try await expenseRepository.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: .max)
         } catch {
             print("Error fetching Orphaned expanses: \(error)")
             return []

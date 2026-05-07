@@ -12,18 +12,21 @@ import ExpenseTrackerCore
 @ModelActor
 public actor ExpenseRepository: ExpenseRepositoryType {
 
-    /// Fetches all expenses for the given month and year, sorted by date.
-    /// - Parameters:
-    ///   - month: The calendar month (1–12) to filter by.
-    ///   - year: The four-digit calendar year to filter by.
-    ///   - order: The sort order (ascending or descending) applied to the expense date.
-    /// - Returns: An array of `ExpenseDomain` objects belonging to the specified month and year.
-    /// - Throws: A SwiftData error if the fetch fails.
-    public func fetchExpenses(month: Int, year: Int, order: SortOrder) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
-        let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor<ExpenseRecord>(
-            predicate: #Predicate { $0.budgetMonth?.month == month && $0.budgetMonth?.year == year },
-            sortBy: [SortDescriptor(\ExpenseRecord.date, order: order)]
+    public func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain] {
+        let sortDescriptor: SortDescriptor<ExpenseRecord> = switch sortOption {
+        case .dateAscending: SortDescriptor(\ExpenseRecord.date, order: .forward)
+        case .dateDescending: SortDescriptor(\ExpenseRecord.date, order: .reverse)
+        case .amountAscending: SortDescriptor(\ExpenseRecord.amount, order: .forward)
+        case .amountDescending: SortDescriptor(\ExpenseRecord.amount, order: .reverse)
+        }
+        var descriptor = FetchDescriptor<ExpenseRecord>(
+            predicate: #Predicate {
+                $0.budgetMonth?.month == month
+                && $0.budgetMonth?.year == year
+            },
+            sortBy: [sortDescriptor]
         )
+        descriptor.fetchLimit = fetchLimit
         return try modelContext.fetch(descriptor).map { $0.toDomain() }
     }
 
@@ -31,13 +34,20 @@ public actor ExpenseRepository: ExpenseRepositoryType {
     /// - Parameter date: Any date within the target month; the function derives the month boundary automatically.
     /// - Returns: An array of `ExpenseDomain` objects with no associated budget month in that period.
     /// - Throws: A SwiftData error if the fetch fails, or if the end-of-month date cannot be computed.
-    public func fetchOrphanedExpenses(between startDate: Date, and endDate: Date) async throws -> [ExpenseDomain] {
+    public func fetchOrphanedExpenses(between startDate: Date, and endDate: Date, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain] {
+        let sortDescriptor: SortDescriptor<ExpenseRecord> = switch sortOption {
+        case .dateAscending: SortDescriptor(\ExpenseRecord.date, order: .forward)
+        case .dateDescending: SortDescriptor(\ExpenseRecord.date, order: .reverse)
+        case .amountAscending: SortDescriptor(\ExpenseRecord.amount, order: .forward)
+        case .amountDescending: SortDescriptor(\ExpenseRecord.amount, order: .reverse)
+        }
         let descriptor: FetchDescriptor<ExpenseRecord> = FetchDescriptor<ExpenseRecord>(
             predicate: #Predicate {
                 $0.budgetMonth == nil
                 && $0.date >= startDate
                 && $0.date < endDate
-            }
+            },
+            sortBy: [sortDescriptor]
         )
         return try modelContext.fetch(descriptor).map { $0.toDomain() }
     }

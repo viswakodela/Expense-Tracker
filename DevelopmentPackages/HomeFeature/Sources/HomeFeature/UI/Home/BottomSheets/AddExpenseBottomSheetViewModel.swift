@@ -18,6 +18,9 @@ final class AddExpenseBottomSheetViewModel {
     let categories: [ExpenseCategory] = ExpenseCategory.allCases
     var selectedCategory: ExpenseCategory?
 
+    // Marchant Data
+    var merchantName: String = ""
+
     // Notes related
     var notes: String = ""
     var notesPlaceholder: String = LocalizedString.notesTextViewPlaceholder
@@ -56,6 +59,7 @@ final class AddExpenseBottomSheetViewModel {
                 amount: expenseAmount,
                 date: selectedDate,
                 category: selectedCategory,
+                merchantName: merchantName,
                 notes: notes.isEmpty ? nil : notes
             )
             let month: Int = calendar.month(from: selectedDate)
