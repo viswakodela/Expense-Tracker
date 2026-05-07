@@ -14,7 +14,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(name: "Utilities", path: "../DevelopmentPackages/Utilities")
+        .package(name: "Utilities", path: "../Utilities")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.

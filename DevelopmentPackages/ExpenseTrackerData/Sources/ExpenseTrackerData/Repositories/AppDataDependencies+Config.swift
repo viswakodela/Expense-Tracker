@@ -30,7 +30,6 @@ public extension AppDataDependencies {
 }
 
 #if DEBUG
-import HomeFeature
 
 actor PreviewMockExpenseRepository: ExpenseRepositoryType {
 

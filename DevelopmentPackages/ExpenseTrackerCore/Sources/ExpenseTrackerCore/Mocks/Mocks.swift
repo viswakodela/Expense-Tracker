@@ -5,7 +5,6 @@
 //  Created by Viswa Kodela on 2026-05-05.
 //
 
-import ExpenseTrackerCore
 import Foundation
 
 public extension BudgetMonthDomain {

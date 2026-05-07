@@ -9,7 +9,12 @@
 /* Begin PBXBuildFile section */
 		BD2B3FA92F9DB8DF00795F30 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
 		BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD359CE42F9D41EC00F2B33E /* CoreNavigation */; };
-		BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
+		BD64D0982FACEBE500EB3B0F /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD598A9A2FACEA22007FDB3F /* HomeFeature */; };
+		BD64D0A52FACEC1100EB3B0F /* Utilities in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0A42FACEC1100EB3B0F /* Utilities */; };
+		BD64D0A82FACEC2600EB3B0F /* AnalyticsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0A72FACEC2600EB3B0F /* AnalyticsFeature */; };
+		BD64D0AB2FACEC3A00EB3B0F /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0AA2FACEC3A00EB3B0F /* CoreNavigation */; };
+		BD64D0AE2FACEC4B00EB3B0F /* ExpenseTrackerCore in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0AD2FACEC4B00EB3B0F /* ExpenseTrackerCore */; };
+		BD64D0B12FACEC6200EB3B0F /* ExpenseTrackerData in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0B02FACEC6200EB3B0F /* ExpenseTrackerData */; };
 		BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7AA7332F9AD047006B6D9E /* AnalyticsFeature */; };
 		BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */; };
 		BD9464F82FA1C40B00E05500 /* ExpenseTrackerData in Frameworks */ = {isa = PBXBuildFile; productRef = BDAD22CE2FA1C371001A3C43 /* ExpenseTrackerData */; };
@@ -17,13 +22,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		BD359CE32F9D343300F2B33E /* CoreNavigation */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = CoreNavigation; path = DevelopmentPackages/CoreNavigation; sourceTree = "<group>"; };
-		BD7342522F9ACE360049A766 /* HomeFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = HomeFeature; path = DevelopmentPackages/HomeFeature; sourceTree = "<group>"; };
-		BD7AA7322F9ACFE4006B6D9E /* AnalyticsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AnalyticsFeature; path = DevelopmentPackages/AnalyticsFeature; sourceTree = "<group>"; };
 		BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Expense Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		BDDD87492FA198D100C9D8BE /* ExpenseTrackerCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = ExpenseTrackerCore; path = DevelopmentPackages/ExpenseTrackerCore; sourceTree = "<group>"; };
-		BDDD874A2FA1AE6E00C9D8BE /* ExpenseTrackerData */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = ExpenseTrackerData; path = DevelopmentPackages/ExpenseTrackerData; sourceTree = "<group>"; };
-		BDEB69B92FA6639700FA9E3B /* Utilities */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Utilities; path = DevelopmentPackages/Utilities; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -52,13 +51,18 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD64D0982FACEBE500EB3B0F /* HomeFeature in Frameworks */,
+				BD64D0A82FACEC2600EB3B0F /* AnalyticsFeature in Frameworks */,
 				BD9464F82FA1C40B00E05500 /* ExpenseTrackerData in Frameworks */,
 				BD2B3FA92F9DB8DF00795F30 /* MobileDesignSystem in Frameworks */,
 				BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */,
 				BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */,
+				BD64D0A52FACEC1100EB3B0F /* Utilities in Frameworks */,
+				BD64D0AE2FACEC4B00EB3B0F /* ExpenseTrackerCore in Frameworks */,
+				BD64D0B12FACEC6200EB3B0F /* ExpenseTrackerData in Frameworks */,
 				BD9465092FA1C4DC00E05500 /* ExpenseTrackerCore in Frameworks */,
-				BD7342552F9ACE8B0049A766 /* HomeFeature in Frameworks */,
 				BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */,
+				BD64D0AB2FACEC3A00EB3B0F /* CoreNavigation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,12 +82,6 @@
 				BDD0B5D72F956D6B007602B5 /* Expense Tracker */,
 				BD7342532F9ACE8B0049A766 /* Frameworks */,
 				BDD0B5D62F956D6B007602B5 /* Products */,
-				BD7342522F9ACE360049A766 /* HomeFeature */,
-				BD7AA7322F9ACFE4006B6D9E /* AnalyticsFeature */,
-				BDDD87492FA198D100C9D8BE /* ExpenseTrackerCore */,
-				BDDD874A2FA1AE6E00C9D8BE /* ExpenseTrackerData */,
-				BD359CE32F9D343300F2B33E /* CoreNavigation */,
-				BDEB69B92FA6639700FA9E3B /* Utilities */,
 			);
 			sourceTree = "<group>";
 		};
@@ -122,6 +120,12 @@
 				BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */,
 				BDAD22CE2FA1C371001A3C43 /* ExpenseTrackerData */,
 				BD9465082FA1C4DC00E05500 /* ExpenseTrackerCore */,
+				BD598A9A2FACEA22007FDB3F /* HomeFeature */,
+				BD64D0A42FACEC1100EB3B0F /* Utilities */,
+				BD64D0A72FACEC2600EB3B0F /* AnalyticsFeature */,
+				BD64D0AA2FACEC3A00EB3B0F /* CoreNavigation */,
+				BD64D0AD2FACEC4B00EB3B0F /* ExpenseTrackerCore */,
+				BD64D0B02FACEC6200EB3B0F /* ExpenseTrackerData */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -153,6 +157,12 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				BDE9D5A42F9D60DB00A9CE64 /* XCLocalSwiftPackageReference "../MobileDesignSystem" */,
+				BD598A992FACEA22007FDB3F /* XCLocalSwiftPackageReference "DevelopmentPackages/HomeFeature" */,
+				BD64D0A32FACEC1100EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/Utilities" */,
+				BD64D0A62FACEC2600EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/AnalyticsFeature" */,
+				BD64D0A92FACEC3A00EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/CoreNavigation" */,
+				BD64D0AC2FACEC4B00EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/ExpenseTrackerCore" */,
+				BD64D0AF2FACEC6200EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/ExpenseTrackerData" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BDD0B5D62F956D6B007602B5 /* Products */;
@@ -421,6 +431,30 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		BD598A992FACEA22007FDB3F /* XCLocalSwiftPackageReference "DevelopmentPackages/HomeFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/HomeFeature;
+		};
+		BD64D0A32FACEC1100EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/Utilities" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/Utilities;
+		};
+		BD64D0A62FACEC2600EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/AnalyticsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/AnalyticsFeature;
+		};
+		BD64D0A92FACEC3A00EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/CoreNavigation" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/CoreNavigation;
+		};
+		BD64D0AC2FACEC4B00EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/ExpenseTrackerCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/ExpenseTrackerCore;
+		};
+		BD64D0AF2FACEC6200EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/ExpenseTrackerData" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/ExpenseTrackerData;
+		};
 		BDE9D5A42F9D60DB00A9CE64 /* XCLocalSwiftPackageReference "../MobileDesignSystem" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../MobileDesignSystem;
@@ -435,6 +469,30 @@
 		BD359CE42F9D41EC00F2B33E /* CoreNavigation */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CoreNavigation;
+		};
+		BD598A9A2FACEA22007FDB3F /* HomeFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HomeFeature;
+		};
+		BD64D0A42FACEC1100EB3B0F /* Utilities */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Utilities;
+		};
+		BD64D0A72FACEC2600EB3B0F /* AnalyticsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AnalyticsFeature;
+		};
+		BD64D0AA2FACEC3A00EB3B0F /* CoreNavigation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoreNavigation;
+		};
+		BD64D0AD2FACEC4B00EB3B0F /* ExpenseTrackerCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ExpenseTrackerCore;
+		};
+		BD64D0B02FACEC6200EB3B0F /* ExpenseTrackerData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ExpenseTrackerData;
 		};
 		BD7342542F9ACE8B0049A766 /* HomeFeature */ = {
 			isa = XCSwiftPackageProductDependency;
