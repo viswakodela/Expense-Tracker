@@ -9,22 +9,25 @@ import Foundation
 
 public struct ExpenseDomain: Identifiable, Sendable, Hashable {
     public let id: UUID
-    public var amount: Double
-    public var date: Date
-    public var category: ExpenseCategory
-    public var notes: String?
+    public let amount: Double
+    public let date: Date
+    public let category: ExpenseCategory
+    public let merchantName: String
+    public let notes: String?
 
     public init(
         id: UUID = .init(),
         amount: Double,
         date: Date = .now,
         category: ExpenseCategory,
+        merchantName: String,
         notes: String?
     ) {
         self.id = id
         self.amount = amount
         self.date = date
         self.category = category
+        self.merchantName = merchantName
         self.notes = notes
     }
 }

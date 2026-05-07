@@ -20,7 +20,7 @@ extension [ExpenseDomain] {
                     amount: Double(amount),
                     date: Calendar.current.date(from: Date.mockDateOfApril2nd) ?? .now,
                     category: ExpenseCategory.allCases.randomElement() ?? .other,
-                    notes: nil
+                    merchantName: "", notes: nil
                 )
             )
         }
@@ -49,7 +49,7 @@ extension [ExpenseDomain] {
                     amount: Double(amount),
                     date: Date.mockRandomDate(),
                     category: ExpenseCategory.allCases.randomElement() ?? .other,
-                    notes: nil
+                    merchantName: "", notes: nil
                 )
             )
         }

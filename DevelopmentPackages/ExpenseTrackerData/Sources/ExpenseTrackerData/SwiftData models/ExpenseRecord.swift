@@ -16,6 +16,7 @@ final class ExpenseRecord {
     var stableID: UUID
     var amount: Double
     var category: String
+    var merchantName: String
     var notes: String?
     var date: Date
     
@@ -27,6 +28,7 @@ final class ExpenseRecord {
         self.amount = domain.amount
         self.date = domain.date
         self.category = domain.category.rawValue
+        self.merchantName = domain.merchantName
         self.notes = domain.notes
     }
     
@@ -37,6 +39,7 @@ final class ExpenseRecord {
             amount: amount,
             date: date,
             category: ExpenseCategory(rawValue: category) ?? .other,
+            merchantName: merchantName,
             notes: notes
         )
     }
@@ -46,6 +49,7 @@ final class ExpenseRecord {
         amount = domain.amount
         date = domain.date
         category = domain.category.rawValue
+        merchantName = domain.merchantName
         notes = domain.notes
     }
 }
