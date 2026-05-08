@@ -15,6 +15,7 @@ let package = Package(
     ],
 //    dependencies: [.package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main")],
     dependencies: [
+        // .package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main"),
         .package(name: "MobileDesignSystem", path: "../../../MobileDesignSystem"),
         .package(name: "ExpenseTrackerCore", path: "../ExpenseTrackerCore"),
         .package(name: "Utilities", path: "../Utilities")

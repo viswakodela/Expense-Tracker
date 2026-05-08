@@ -9,6 +9,8 @@ import SwiftUI
 import ExpenseTrackerCore
 import MobileDesignSystem
 
+// MARK: - ViewModel
+
 @MainActor
 @Observable
 final class AddExpenseBottomSheetViewModel {
@@ -31,6 +33,10 @@ final class AddExpenseBottomSheetViewModel {
     var dayIntigerForIcon: Int { calendar.day(from: .now) }
     var isDatePickerPresented: Bool = false
 
+    // MARK: Recurring
+    var isRecurring: Bool = false
+    var recurringFrequency: RecurringFrequency?
+
     // MARK: Dismiss guard / warning
     var showUnsavedWarning: Bool = false
 
@@ -41,6 +47,7 @@ final class AddExpenseBottomSheetViewModel {
         || !merchantName.isEmpty
         || !notes.isEmpty
         || selectedCategory != nil
+        || isRecurring
     }
 
     var canSave: Bool {
@@ -63,6 +70,12 @@ final class AddExpenseBottomSheetViewModel {
             pills.append(.init(
                 label: merchantName,
                 color: ThemeProvider(.defaultTheme).colors.semanticColors.success.color
+            ))
+        }
+        if isRecurring, let recurringFrequency {
+            pills.append(.init(
+                label: "\(recurringFrequency.rawValue) · Recurring",
+                color: ThemeProvider(.defaultTheme).colors.semanticColors.purple.color
             ))
         }
         return pills
@@ -139,12 +152,16 @@ extension AddExpenseBottomSheetViewModel {
         static let unsavedWarningSubtitle: String = "These entries will be lost"
         static let discardLabel: String = "Discard"
         static let keepEditingLabel: String = "Keep editing"
+        static let recurringSectionTitle: String = "RECURRING"
+        static let recurringToggleLabel: String = "Recurring expense"
+        static let recurringFrequencyLabel: String = "Repeats"
     }
 
     struct SFSymbols {
         static let xmarkSymbol: String = "xmark.circle.fill"
         static let merchantSymbol: String = "storefront"
         static let notesSymbol: String = "list.bullet"
+        static let recurringSymbol: String = "repeat"
         static func calendar(_ date: Int) -> String { "\(date).calendar" }
     }
 }

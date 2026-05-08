@@ -38,6 +38,7 @@ struct AddExpenseBottomSheetView: View {
                     currencyInputField
                     categoryPicker
                     detailsSection
+                    recurringSection
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 30)
@@ -171,6 +172,12 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.merchantSymbol)
                 .resizable()
                 .frame(width: 14, height: 14)
+                .foregroundStyle(
+                    !viewModel.merchantName.isEmpty
+                    ? ThemeProvider(theme).colors.brandColors.active.color
+                    : ThemeProvider(theme).colors.textColors.secondary.color
+                )
+                .animation(.easeInOut, value: !viewModel.merchantName.isEmpty)
             LimitedCharacterTextFieldView(
                 text: $viewModel.merchantName,
                 maxLength: 40,
@@ -191,7 +198,12 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.notesSymbol)
                 .resizable()
                 .frame(width: 12, height: 12)
-                .tint(ThemeProvider(theme).colors.textColors.link.color)
+                .foregroundStyle(
+                    !viewModel.notes.isEmpty
+                    ? ThemeProvider(theme).colors.brandColors.active.color
+                    : ThemeProvider(theme).colors.textColors.secondary.color
+                )
+                .animation(.easeInOut, value: !viewModel.notes.isEmpty)
             LimitedCharacterTextFieldView(
                 text: $viewModel.notes,
                 maxLength: 40,
@@ -206,7 +218,7 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.calendar(viewModel.dayIntigerForIcon))
                 .resizable()
                 .frame(width: 14, height: 14)
-                .tint(ThemeProvider(theme).colors.textColors.link.color)
+                .foregroundStyle(ThemeProvider(theme).colors.brandColors.active.color)
             Button {
                 viewModel.isDatePickerPresented = true
             } label: {
@@ -235,6 +247,75 @@ struct AddExpenseBottomSheetView: View {
         .buttonStyle(.primary)
         .opacity(viewModel.canSave ? 1.0 : 0.4)
         .animation(.easeInOut(duration: 0.18), value: viewModel.canSave)
+    }
+
+    // MARK: - Recurring Section
+
+    private var recurringSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            createSectionTitle(with: LocalizedStrings.recurringSectionTitle)
+            CardBase(
+                elevation: .none,
+                style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color),
+                padding: .fourteen
+            ) {
+                VStack(alignment: .leading, spacing: 0) {
+                    recurringToggleRow
+                    if viewModel.isRecurring {
+                        Divider()
+                            .padding(.vertical, 4)
+                        recurringFrequencyPicker
+                    }
+                }
+                .animation(.easeInOut, value: viewModel.isRecurring)
+            }
+        }
+    }
+
+    private var recurringToggleRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: SFSymbols.recurringSymbol)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(
+                    viewModel.isRecurring
+                        ? ThemeProvider(theme).colors.brandColors.active.color
+                        : ThemeProvider(theme).colors.textColors.secondary.color
+                )
+                .animation(.easeInOut, value: viewModel.isRecurring)
+            Text(LocalizedStrings.recurringToggleLabel)
+                .textStyle(.rowBody(color: ThemeProvider(theme).colors.textColors.primary.color))
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { viewModel.isRecurring },
+                set: { newValue in
+                    viewModel.isRecurring = newValue
+                }
+            ))
+            .tint(ThemeProvider(theme).colors.brandColors.active.color)
+            .labelsHidden()
+        }
+    }
+
+    private var recurringFrequencyPicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(LocalizedStrings.recurringFrequencyLabel)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+            CategoryGrid(
+                items: RecurringFrequency.allCases,
+                spacing: 8,
+                selected: Binding(
+                    get: { viewModel.recurringFrequency },
+                    set: { newValue in
+                        guard let newValue else { return }
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            viewModel.recurringFrequency = newValue
+                        }
+                    }
+                )
+            )
+        }
     }
 
     // MARK: - Helpers
