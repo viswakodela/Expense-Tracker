@@ -8,6 +8,7 @@
 import SwiftUI
 import ExpenseTrackerCore
 import MobileDesignSystem
+import Utilities
 
 // MARK: - ViewModel
 
@@ -36,6 +37,9 @@ final class AddExpenseBottomSheetViewModel {
     // MARK: Recurring
     var isRecurring: Bool = false
     var recurringFrequency: RecurringFrequency?
+    var nextRecurringFrequencyDate: String? {
+        recurringFrequency?.nextTransactionDate(from: selectedDate, dateConverter: dateConverter)
+    }
 
     // MARK: Dismiss guard / warning
     var showUnsavedWarning: Bool = false
@@ -52,7 +56,7 @@ final class AddExpenseBottomSheetViewModel {
 
     var canSave: Bool {
         guard let amount = expenseAmount, amount > 0 else { return false }
-        return !merchantName.trimmingCharacters(in: .whitespaces).isEmpty
+        return !merchantName.trimmingCharacters(in: .whitespaces).isEmpty && !isRecurring
     }
 
     var unsavedPills: [UnsavedPill] {
@@ -84,10 +88,16 @@ final class AddExpenseBottomSheetViewModel {
     // MARK: Injected
     private let calendar: Calendar
     private let currencyConverter: CurrencyConverter
+    private let dateConverter: DateConverter
     private var dataDependencies: AppDataDependencies?
 
-    init(currencyConverter: CurrencyConverter = .shared, calendar: Calendar = .current) {
+    init(
+        currencyConverter: CurrencyConverter = .shared,
+        dateConverter: DateConverter = .shared,
+        calendar: Calendar = .current
+    ) {
         self.currencyConverter = currencyConverter
+        self.dateConverter = dateConverter
         self.calendar = calendar
     }
 
@@ -155,6 +165,7 @@ extension AddExpenseBottomSheetViewModel {
         static let recurringSectionTitle: String = "RECURRING"
         static let recurringToggleLabel: String = "Recurring expense"
         static let recurringFrequencyLabel: String = "Repeats"
+        static let nextTransactionLabel: String = "Next transaction"
     }
 
     struct SFSymbols {

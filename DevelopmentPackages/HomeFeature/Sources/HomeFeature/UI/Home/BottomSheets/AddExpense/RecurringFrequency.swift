@@ -7,6 +7,8 @@
 
 import SwiftUI
 import MobileDesignSystem
+import Foundation
+import Utilities
 
 enum RecurringFrequency: String, CaseIterable, Identifiable, Hashable, Sendable {
     case daily = "Daily"
@@ -41,5 +43,20 @@ extension RecurringFrequency: CategoryItem {
 
     public var unselectedBackgroundColor: Color {
         ThemeProvider(.defaultTheme).colors.backgroundColors.secondary.color
+    }
+
+    func nextTransactionDate(from selectedDate: Date, dateConverter: DateConverter) -> String? {
+        let components: DateComponents
+        switch self {
+        case .daily: components = DateComponents(day: 1)
+        case .weekly: components = DateComponents(day: 7)
+        case .biweekly: components = DateComponents(day: 14)
+        case .monthly: components = DateComponents(month: 1)
+        case .yearly: components = DateComponents(year: 1)
+        }
+        if let date: Date = Calendar.current.date(byAdding: components, to: selectedDate) {
+            return dateConverter.shortMonthDateYear(from: date)
+        }
+        return nil
     }
 }

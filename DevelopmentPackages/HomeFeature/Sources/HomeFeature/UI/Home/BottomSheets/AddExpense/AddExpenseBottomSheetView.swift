@@ -305,17 +305,27 @@ struct AddExpenseBottomSheetView: View {
             CategoryGrid(
                 items: RecurringFrequency.allCases,
                 spacing: 8,
-                selected: Binding(
-                    get: { viewModel.recurringFrequency },
-                    set: { newValue in
-                        guard let newValue else { return }
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            viewModel.recurringFrequency = newValue
-                        }
-                    }
-                )
+                selected: $viewModel.recurringFrequency
             )
+            if let nextDate = viewModel.nextRecurringFrequencyDate {
+                nextTransactionRow(date: nextDate)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
+        .animation(.easeOut(duration: 0.22), value: viewModel.recurringFrequency)
+    }
+
+    private func nextTransactionRow(date: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "calendar.circle")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(ThemeProvider(theme).colors.brandColors.active.color)
+            Text(LocalizedStrings.nextTransactionLabel)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+            Text(date)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
+        }
+        .padding(.horizontal, 4)
     }
 
     // MARK: - Helpers
