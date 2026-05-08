@@ -33,6 +33,17 @@ final class AddExpenseBottomSheetViewModel {
     var selectedDate: Date = .now
     var dayIntigerForIcon: Int { calendar.day(from: .now) }
     var isDatePickerPresented: Bool = false
+    var dateRange: ClosedRange<Date> {
+        if isRecurring {
+            let today: Date = .now
+            /// Latest date that the recurring expense will end is 5 years from today
+            let nextFiveYearsRange: Date = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            return today...nextFiveYearsRange
+        } else {
+            let startOfTheMonth: Date = calendar.startOfMonth(for: .now)
+            return startOfTheMonth...Date()
+        }
+    }
 
     // MARK: Recurring
     var isRecurring: Bool = false
@@ -56,7 +67,9 @@ final class AddExpenseBottomSheetViewModel {
 
     var canSave: Bool {
         guard let amount = expenseAmount, amount > 0 else { return false }
-        return !merchantName.trimmingCharacters(in: .whitespaces).isEmpty && !isRecurring
+        guard !merchantName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        if isRecurring { return recurringFrequency != nil }
+        return true
     }
 
     var unsavedPills: [UnsavedPill] {
@@ -114,7 +127,7 @@ final class AddExpenseBottomSheetViewModel {
         guard hasUnsavedChanges else {
             return true
         }
-        withAnimation(.easeOut(duration: 0.22)) {
+        withAnimation(.smooth) {
             showUnsavedWarning = true
         }
         return false
@@ -122,23 +135,53 @@ final class AddExpenseBottomSheetViewModel {
 
     /// Returns `true` on a successful save, `false` when validation fails.
     func onTapOfSaveExpense() async -> Bool {
-        guard canSave,
-              let expenseAmount,
-              let selectedCategory,
-              let expensesRepository = dataDependencies?.expensesRepository else {
+        guard canSave, let expenseAmount, let selectedCategory else { return false }
+        if isRecurring {
+            return await saveAsRecurring(amount: expenseAmount, category: selectedCategory)
+        } else {
+            return await saveAsSingle(amount: expenseAmount, category: selectedCategory)
+        }
+    }
+
+    private func saveAsRecurring(amount: Double, category: ExpenseCategory) async -> Bool {
+        guard let frequency = recurringFrequency,
+              let expensesRepo = dataDependencies?.expensesRepository else {
             return false
         }
         do {
-            let expenseDomain: ExpenseDomain = .init(
-                amount: expenseAmount,
+            let expense = ExpenseDomain(
+                amount: amount,
                 date: selectedDate,
-                category: selectedCategory,
+                category: category,
+                merchantName: merchantName,
+                notes: notes.isEmpty ? nil : notes,
+                recurringFrequency: frequency,
+                nextOccurrenceDate: frequency.nextDate(after: selectedDate),
+                recurringIsActive: true
+            )
+            let month = calendar.month(from: selectedDate)
+            let year = calendar.year(from: selectedDate)
+            try await expensesRepo.addExpense(expense, month: month, year: year)
+            return true
+        } catch {
+            print("Error saving recurring expense: \(error)")
+            return false
+        }
+    }
+
+    private func saveAsSingle(amount: Double, category: ExpenseCategory) async -> Bool {
+        guard let expensesRepo = dataDependencies?.expensesRepository else { return false }
+        do {
+            let expense = ExpenseDomain(
+                amount: amount,
+                date: selectedDate,
+                category: category,
                 merchantName: merchantName,
                 notes: notes.isEmpty ? nil : notes
             )
-            let month: Int = calendar.month(from: selectedDate)
-            let year: Int = calendar.year(from: selectedDate)
-            try await expensesRepository.addExpense(expenseDomain, month: month, year: year)
+            let month = calendar.month(from: selectedDate)
+            let year = calendar.year(from: selectedDate)
+            try await expensesRepo.addExpense(expense, month: month, year: year)
             return true
         } catch {
             print("Error while saving expense: \(error)")

@@ -15,13 +15,21 @@ public struct ExpenseDomain: Identifiable, Sendable, Hashable {
     public let merchantName: String
     public let notes: String?
 
+    // Recurring schedule fields — nil/false on one-off expenses
+    public let recurringFrequency: RecurringFrequency?
+    public let nextOccurrenceDate: Date?
+    public let recurringIsActive: Bool
+
     public init(
         id: UUID = .init(),
         amount: Double,
         date: Date = .now,
         category: ExpenseCategory,
         merchantName: String,
-        notes: String?
+        notes: String?,
+        recurringFrequency: RecurringFrequency? = nil,
+        nextOccurrenceDate: Date? = nil,
+        recurringIsActive: Bool = false
     ) {
         self.id = id
         self.amount = amount
@@ -29,6 +37,9 @@ public struct ExpenseDomain: Identifiable, Sendable, Hashable {
         self.category = category
         self.merchantName = merchantName
         self.notes = notes
+        self.recurringFrequency = recurringFrequency
+        self.nextOccurrenceDate = nextOccurrenceDate
+        self.recurringIsActive = recurringIsActive
     }
 }
 
@@ -46,7 +57,7 @@ public extension [ExpenseDomain] {
         guard let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else {
             return nil
         }
-        let daysPassed = calendar.daysPassed(in: .now) // calendar.dateComponents([.day], from: startDate, to: .now).day ?? 1
+        let daysPassed = calendar.daysPassed(in: .now)
         guard daysPassed > 0 else {
             return 0
         }

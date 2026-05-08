@@ -162,7 +162,8 @@ struct AddExpenseBottomSheetView: View {
         .sheet(isPresented: $viewModel.isDatePickerPresented) {
             DatePickerSheet(
                 selectedDate: $viewModel.selectedDate,
-                isPresented: $viewModel.isDatePickerPresented
+                isPresented: $viewModel.isDatePickerPresented,
+                dateRange: viewModel.dateRange
             )
         }
     }
@@ -291,6 +292,9 @@ struct AddExpenseBottomSheetView: View {
                 get: { viewModel.isRecurring },
                 set: { newValue in
                     viewModel.isRecurring = newValue
+                    // Every time user toggles the Recurring toggle, reset the selected Date to now
+                    // so that we can make sure the date will not be in incorrectly added.
+                    viewModel.selectedDate = .now
                 }
             ))
             .tint(ThemeProvider(theme).colors.brandColors.active.color)

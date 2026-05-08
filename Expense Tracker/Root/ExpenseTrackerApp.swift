@@ -14,6 +14,8 @@ import ExpenseTrackerData
 
 @main
 struct Expense_TrackerApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
     private let appRouter = AppRouter()
     private let appDataDependencies: AppDataDependencies
     private let modelContainer: ModelContainer
@@ -36,6 +38,16 @@ struct Expense_TrackerApp: App {
                     print(coreDataPath)
                 }
             #endif
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                let service = RecurringExpenseProcessingService(
+                    expensesRepo: appDataDependencies.expensesRepository
+                )
+                Task {
+                    await service.processDueExpenses()
+                }
+            }
         }
     }
 }

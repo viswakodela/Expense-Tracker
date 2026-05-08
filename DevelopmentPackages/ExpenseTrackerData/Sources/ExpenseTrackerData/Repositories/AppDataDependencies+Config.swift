@@ -10,15 +10,14 @@ import SwiftData
 import SwiftUI
 
 public extension AppDataDependencies {
-    
-    /// static func that helps initialize `AppDataDependencies` with concrete repository types.
+
     static func live(container: ModelContainer) -> AppDataDependencies {
         .init(
             expensesRepository: ExpenseRepository(modelContainer: container),
             budgetMonthRepository: BudgetMonthRepository(modelContainer: container)
         )
     }
-    
+
     #if DEBUG
     static func preview(container: ModelContainer) -> AppDataDependencies {
         .init(
@@ -40,29 +39,29 @@ actor PreviewMockExpenseRepository: ExpenseRepositoryType {
         self.hasExpenses = hasExpenses
     }
 
-    func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
+    func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain] {
         expenses
     }
 
-    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
+    func fetchOrphanedExpenses(between startDate: Date, and endDate: Date, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain] {
         hasExpenses ? expenses : []
     }
 
-    func addExpense(_ expense: ExpenseTrackerCore.ExpenseDomain, month: Int, year: Int) async throws -> ExpenseDomain {
+    func addExpense(_ expense: ExpenseDomain, month: Int, year: Int) async throws -> ExpenseDomain {
         expenses.last!
     }
 
-    func updateExpense(_ expense: ExpenseTrackerCore.ExpenseDomain) async throws {
+    func updateExpense(_ expense: ExpenseDomain) async throws {}
 
-    }
+    func deleteExpense(id: UUID) async throws {}
 
-    func deleteExpense(id: UUID) async throws {
+    func deleteAllOrphanedExpenses(_ expenses: [ExpenseDomain]) async throws {}
 
-    }
+    func fetchDueRecurringExpenses(before date: Date) async throws -> [ExpenseDomain] { [] }
 
-    func deleteAllOrphanedExpenses(_ expenses: [ExpenseTrackerCore.ExpenseDomain]) async throws {
+    func updateNextOccurrence(id: UUID, to nextDate: Date) async throws {}
 
-    }
+    func deactivateRecurring(id: UUID) async throws {}
 }
 
 actor PreviewMockBudgetMonthRepository: BudgetMonthRepositoryType {
@@ -77,26 +76,22 @@ actor PreviewMockBudgetMonthRepository: BudgetMonthRepositoryType {
     func addBudgetMonth(_ budgetMonthDomain: BudgetMonthDomain) async throws -> BudgetMonthDomain {
         budgetMonthDomain
     }
-    
-    func fetchBudgetFor(month: Int, year: Int) async throws -> ExpenseTrackerCore.BudgetMonthDomain? {
+
+    func fetchBudgetFor(month: Int, year: Int) async throws -> BudgetMonthDomain? {
         hasBudgetMonth ? budgetMonth : nil
     }
-    
-    func fetchAllMonths(sortOrder: SortOrder) async throws -> [ExpenseTrackerCore.BudgetMonthDomain] {
+
+    func fetchAllMonths(sortOrder: SortOrder) async throws -> [BudgetMonthDomain] {
         hasBudgetMonth ? [budgetMonth] : []
     }
-    
-    func rollOver(currentMonth oldMonth: ExpenseTrackerCore.BudgetMonthDomain, to newMonth: Int, and year: Int) async throws -> BudgetMonthDomain {
+
+    func rollOver(currentMonth oldMonth: BudgetMonthDomain, to newMonth: Int, and year: Int) async throws -> BudgetMonthDomain {
         budgetMonth
     }
-    
-    func updateBudgetMonth(with budgetMonth: ExpenseTrackerCore.BudgetMonthDomain) async throws {
 
-    }
-    
-    func updateRollover(_ enabled: Bool, month: Int, year: Int) async throws {
-        
-    }
+    func updateBudgetMonth(with budgetMonth: BudgetMonthDomain) async throws {}
+
+    func updateRollover(_ enabled: Bool, month: Int, year: Int) async throws {}
 }
 
 #endif
