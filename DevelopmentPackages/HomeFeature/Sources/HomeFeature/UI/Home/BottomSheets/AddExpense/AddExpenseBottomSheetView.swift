@@ -52,11 +52,6 @@ struct AddExpenseBottomSheetView: View {
             .onTapGesture {
                 viewModel.focusField = nil
             }
-//            .gesture(
-//                DragGesture().onChanged { _ in
-//                    focusField = nil
-//                }
-//            )
         }
         .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
         .background(
