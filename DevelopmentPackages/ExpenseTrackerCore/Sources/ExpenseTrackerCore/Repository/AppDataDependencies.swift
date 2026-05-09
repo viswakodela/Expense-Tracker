@@ -11,7 +11,7 @@ import SwiftUI
 public struct AppDataDependencies: Sendable {
     public let expensesRepository: any ExpenseRepositoryType
     public let budgetMonthRepository: any BudgetMonthRepositoryType
-    
+
     public init(
         expensesRepository: any ExpenseRepositoryType,
         budgetMonthRepository: any BudgetMonthRepositoryType

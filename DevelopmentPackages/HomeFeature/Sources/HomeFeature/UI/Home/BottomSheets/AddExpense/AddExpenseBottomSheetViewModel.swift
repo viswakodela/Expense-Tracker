@@ -8,6 +8,9 @@
 import SwiftUI
 import ExpenseTrackerCore
 import MobileDesignSystem
+import Utilities
+
+// MARK: - ViewModel
 
 @MainActor
 @Observable
@@ -30,6 +33,24 @@ final class AddExpenseBottomSheetViewModel {
     var selectedDate: Date = .now
     var dayIntigerForIcon: Int { calendar.day(from: .now) }
     var isDatePickerPresented: Bool = false
+    var dateRange: ClosedRange<Date> {
+        if isRecurring {
+            let today: Date = .now
+            /// Latest date that the recurring expense will end is 5 years from today
+            let nextFiveYearsRange: Date = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            return today...nextFiveYearsRange
+        } else {
+            let startOfTheMonth: Date = calendar.startOfMonth(for: .now)
+            return startOfTheMonth...Date()
+        }
+    }
+
+    // MARK: Recurring
+    var isRecurring: Bool = false
+    var recurringFrequency: RecurringFrequency?
+    var nextRecurringFrequencyDate: String? {
+        recurringFrequency?.nextTransactionDate(from: selectedDate, dateConverter: dateConverter)
+    }
 
     // MARK: Dismiss guard / warning
     var showUnsavedWarning: Bool = false
@@ -41,11 +62,34 @@ final class AddExpenseBottomSheetViewModel {
         || !merchantName.isEmpty
         || !notes.isEmpty
         || selectedCategory != nil
+        || isRecurring
     }
 
     var canSave: Bool {
         guard let amount = expenseAmount, amount > 0 else { return false }
-        return !merchantName.trimmingCharacters(in: .whitespaces).isEmpty
+        guard !merchantName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        guard selectedCategory != nil else { return false }
+        if isRecurring { return recurringFrequency != nil }
+        return true
+    }
+
+    enum Field: Hashable {
+        case amount
+        case merchant
+        case notes
+    }
+
+    var focusField: Field?
+    var submitLabelOfKeyboard: SubmitLabel {
+        guard let focusField else { return .next }
+        switch focusField {
+        case .amount where isRecurring || merchantName.isEmpty: return .continue
+        case .merchant where isRecurring || notes.isEmpty || expenseAmount == nil: return .continue
+        case .notes where isRecurring || expenseAmount == nil || merchantName.isEmpty: return .return
+        case .amount: return .continue
+        case .merchant: return .continue
+        case .notes: return .done
+        }
     }
 
     var unsavedPills: [UnsavedPill] {
@@ -65,16 +109,28 @@ final class AddExpenseBottomSheetViewModel {
                 color: ThemeProvider(.defaultTheme).colors.semanticColors.success.color
             ))
         }
+        if isRecurring, let recurringFrequency {
+            pills.append(.init(
+                label: "\(recurringFrequency.rawValue) · Recurring",
+                color: ThemeProvider(.defaultTheme).colors.semanticColors.purple.color
+            ))
+        }
         return pills
     }
 
     // MARK: Injected
     private let calendar: Calendar
     private let currencyConverter: CurrencyConverter
+    private let dateConverter: DateConverter
     private var dataDependencies: AppDataDependencies?
 
-    init(currencyConverter: CurrencyConverter = .shared, calendar: Calendar = .current) {
+    init(
+        currencyConverter: CurrencyConverter = .shared,
+        dateConverter: DateConverter = .shared,
+        calendar: Calendar = .current
+    ) {
         self.currencyConverter = currencyConverter
+        self.dateConverter = dateConverter
         self.calendar = calendar
     }
 
@@ -91,7 +147,7 @@ final class AddExpenseBottomSheetViewModel {
         guard hasUnsavedChanges else {
             return true
         }
-        withAnimation(.easeOut(duration: 0.22)) {
+        withAnimation(.smooth) {
             showUnsavedWarning = true
         }
         return false
@@ -99,23 +155,53 @@ final class AddExpenseBottomSheetViewModel {
 
     /// Returns `true` on a successful save, `false` when validation fails.
     func onTapOfSaveExpense() async -> Bool {
-        guard canSave,
-              let expenseAmount,
-              let selectedCategory,
-              let expensesRepository = dataDependencies?.expensesRepository else {
+        guard canSave, let expenseAmount, let selectedCategory else { return false }
+        if isRecurring {
+            return await saveAsRecurring(amount: expenseAmount, category: selectedCategory)
+        } else {
+            return await saveAsSingle(amount: expenseAmount, category: selectedCategory)
+        }
+    }
+
+    private func saveAsRecurring(amount: Double, category: ExpenseCategory) async -> Bool {
+        guard let frequency = recurringFrequency,
+              let expensesRepo = dataDependencies?.expensesRepository else {
             return false
         }
         do {
-            let expenseDomain: ExpenseDomain = .init(
-                amount: expenseAmount,
+            let expense = ExpenseDomain(
+                amount: amount,
                 date: selectedDate,
-                category: selectedCategory,
+                category: category,
+                merchantName: merchantName,
+                notes: notes.isEmpty ? nil : notes,
+                recurringFrequency: frequency,
+                nextOccurrenceDate: frequency.nextDate(after: selectedDate),
+                recurringIsActive: true
+            )
+            let month = calendar.month(from: selectedDate)
+            let year = calendar.year(from: selectedDate)
+            try await expensesRepo.addExpense(expense, month: month, year: year)
+            return true
+        } catch {
+            print("Error saving recurring expense: \(error)")
+            return false
+        }
+    }
+
+    private func saveAsSingle(amount: Double, category: ExpenseCategory) async -> Bool {
+        guard let expensesRepo = dataDependencies?.expensesRepository else { return false }
+        do {
+            let expense = ExpenseDomain(
+                amount: amount,
+                date: selectedDate,
+                category: category,
                 merchantName: merchantName,
                 notes: notes.isEmpty ? nil : notes
             )
-            let month: Int = calendar.month(from: selectedDate)
-            let year: Int = calendar.year(from: selectedDate)
-            try await expensesRepository.addExpense(expenseDomain, month: month, year: year)
+            let month = calendar.month(from: selectedDate)
+            let year = calendar.year(from: selectedDate)
+            try await expensesRepo.addExpense(expense, month: month, year: year)
             return true
         } catch {
             print("Error while saving expense: \(error)")
@@ -139,12 +225,17 @@ extension AddExpenseBottomSheetViewModel {
         static let unsavedWarningSubtitle: String = "These entries will be lost"
         static let discardLabel: String = "Discard"
         static let keepEditingLabel: String = "Keep editing"
+        static let recurringSectionTitle: String = "RECURRING"
+        static let recurringToggleLabel: String = "Recurring expense"
+        static let recurringFrequencyLabel: String = "Repeats"
+        static let nextTransactionLabel: String = "Next transaction"
     }
 
     struct SFSymbols {
         static let xmarkSymbol: String = "xmark.circle.fill"
         static let merchantSymbol: String = "storefront"
         static let notesSymbol: String = "list.bullet"
+        static let recurringSymbol: String = "repeat"
         static func calendar(_ date: Int) -> String { "\(date).calendar" }
     }
 }

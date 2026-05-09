@@ -18,6 +18,7 @@ struct AddExpenseBottomSheetView: View {
     @Environment(\.appDataDependencies) private var appDataDependencies: AppDataDependencies?
     @State private var viewModel: AddExpenseBottomSheetViewModel
     @FocusState private var isTexFieldFocused: Bool
+    @FocusState private var focusFieldState: AddExpenseBottomSheetViewModel.Field?
 
     init() {
         self._viewModel = State(initialValue: .init())
@@ -38,6 +39,7 @@ struct AddExpenseBottomSheetView: View {
                     currencyInputField
                     categoryPicker
                     detailsSection
+                    recurringSection
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 30)
@@ -48,13 +50,8 @@ struct AddExpenseBottomSheetView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onTapGesture {
-                isTexFieldFocused = false
+                viewModel.focusField = nil
             }
-            .gesture(
-                DragGesture().onChanged { _ in
-                    isTexFieldFocused = false
-                }
-            )
         }
         .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
         .background(
@@ -115,8 +112,15 @@ struct AddExpenseBottomSheetView: View {
             isTextFieldFocused: $isTexFieldFocused,
             validators: [CurrencyInputFieldValidator()],
             placeholderString: LocalizedStrings.expenseTextFieldPlaceholder,
-            keyboardType: .decimalPad
+            keyboardType: .decimalPad,
+            actionOnReturnKey: {
+                viewModel.focusField = .amount
+            }
         )
+        .focused($focusFieldState, equals: .amount)
+        .onSubmit {
+            focusFieldState = .merchant
+        }
     }
 
     // MARK: - Category Picker
@@ -161,7 +165,8 @@ struct AddExpenseBottomSheetView: View {
         .sheet(isPresented: $viewModel.isDatePickerPresented) {
             DatePickerSheet(
                 selectedDate: $viewModel.selectedDate,
-                isPresented: $viewModel.isDatePickerPresented
+                isPresented: $viewModel.isDatePickerPresented,
+                dateRange: viewModel.dateRange
             )
         }
     }
@@ -171,13 +176,30 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.merchantSymbol)
                 .resizable()
                 .frame(width: 14, height: 14)
+                .foregroundStyle(
+                    !viewModel.merchantName.isEmpty
+                    ? ThemeProvider(theme).colors.brandColors.active.color
+                    : ThemeProvider(theme).colors.textColors.secondary.color
+                )
+                .animation(.easeInOut, value: !viewModel.merchantName.isEmpty)
+
             LimitedCharacterTextFieldView(
                 text: $viewModel.merchantName,
                 maxLength: 40,
                 placeholder: LocalizedStrings.merchantNamePlaceholder,
-                showDoneButton: true
+                showDoneButton: true,
+                actionOnReturnKey: {
+                    viewModel.focusField = .notes
+                }
             )
-                .autocorrectionDisabled()
+            .focused($focusFieldState, equals: .merchant)
+            .submitLabel(viewModel.submitLabelOfKeyboard)
+            .onSubmit {
+                focusFieldState = .notes
+            }
+
+            .autocorrectionDisabled()
+
             if viewModel.merchantName.isEmpty {
                 Text(LocalizedStrings.requiredLabel)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.semanticColors.danger.color, bold: true))
@@ -191,13 +213,26 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.notesSymbol)
                 .resizable()
                 .frame(width: 12, height: 12)
-                .tint(ThemeProvider(theme).colors.textColors.link.color)
+                .foregroundStyle(
+                    !viewModel.notes.isEmpty
+                    ? ThemeProvider(theme).colors.brandColors.active.color
+                    : ThemeProvider(theme).colors.textColors.secondary.color
+                )
+                .animation(.easeInOut, value: !viewModel.notes.isEmpty)
             LimitedCharacterTextFieldView(
                 text: $viewModel.notes,
                 maxLength: 40,
                 placeholder: LocalizedStrings.notesTextViewPlaceholder,
-                showDoneButton: true
+                showDoneButton: true,
+                actionOnReturnKey: {
+                    viewModel.focusField = viewModel.canSave ? nil : .amount
+                }
             )
+            .focused($focusFieldState, equals: .notes)
+            .submitLabel(viewModel.submitLabelOfKeyboard)
+            .onSubmit {
+                focusFieldState = nil
+            }
         }
     }
 
@@ -206,7 +241,7 @@ struct AddExpenseBottomSheetView: View {
             Image(systemName: SFSymbols.calendar(viewModel.dayIntigerForIcon))
                 .resizable()
                 .frame(width: 14, height: 14)
-                .tint(ThemeProvider(theme).colors.textColors.link.color)
+                .foregroundStyle(ThemeProvider(theme).colors.brandColors.active.color)
             Button {
                 viewModel.isDatePickerPresented = true
             } label: {
@@ -235,6 +270,88 @@ struct AddExpenseBottomSheetView: View {
         .buttonStyle(.primary)
         .opacity(viewModel.canSave ? 1.0 : 0.4)
         .animation(.easeInOut(duration: 0.18), value: viewModel.canSave)
+    }
+
+    // MARK: - Recurring Section
+
+    private var recurringSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            createSectionTitle(with: LocalizedStrings.recurringSectionTitle)
+            CardBase(
+                elevation: .none,
+                style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color),
+                padding: .fourteen
+            ) {
+                VStack(alignment: .leading, spacing: 0) {
+                    recurringToggleRow
+                    if viewModel.isRecurring {
+                        Divider()
+                            .padding(.vertical, 4)
+                        recurringFrequencyPicker
+                    }
+                }
+                .animation(.easeInOut, value: viewModel.isRecurring)
+            }
+        }
+    }
+
+    private var recurringToggleRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: SFSymbols.recurringSymbol)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(
+                    viewModel.isRecurring
+                        ? ThemeProvider(theme).colors.brandColors.active.color
+                        : ThemeProvider(theme).colors.textColors.secondary.color
+                )
+                .animation(.easeInOut, value: viewModel.isRecurring)
+            Text(LocalizedStrings.recurringToggleLabel)
+                .textStyle(.rowBody(color: ThemeProvider(theme).colors.textColors.primary.color))
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { viewModel.isRecurring },
+                set: { newValue in
+                    viewModel.isRecurring = newValue
+                    // Every time user toggles the Recurring toggle, reset the selected Date to now
+                    // so that we can make sure the date will not be in incorrectly added.
+                    viewModel.selectedDate = .now
+                }
+            ))
+            .tint(ThemeProvider(theme).colors.brandColors.active.color)
+            .labelsHidden()
+        }
+    }
+
+    private var recurringFrequencyPicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(LocalizedStrings.recurringFrequencyLabel)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+            CategoryGrid(
+                items: RecurringFrequency.allCases,
+                spacing: 8,
+                selected: $viewModel.recurringFrequency
+            )
+            if let nextDate = viewModel.nextRecurringFrequencyDate {
+                nextTransactionRow(date: nextDate)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.easeOut(duration: 0.22), value: viewModel.recurringFrequency)
+    }
+
+    private func nextTransactionRow(date: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "calendar.circle")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(ThemeProvider(theme).colors.brandColors.active.color)
+            Text(LocalizedStrings.nextTransactionLabel)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+            Text(date)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.primary.color, bold: true))
+        }
+        .padding(.horizontal, 4)
     }
 
     // MARK: - Helpers

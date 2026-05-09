@@ -35,6 +35,10 @@ public final class DateConverter: Sendable {
     public func shortMonthAndDate(from date: Date) -> String {
         date.formatted(.dateTime.month(.abbreviated).day(.defaultDigits))
     }
+
+    public func shortMonthDateYear(from date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day(.defaultDigits).year())
+    }
 }
 
 extension DateFormatter {

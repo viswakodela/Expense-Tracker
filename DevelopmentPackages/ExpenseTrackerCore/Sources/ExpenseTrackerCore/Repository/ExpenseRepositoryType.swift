@@ -7,7 +7,19 @@
 
 import Foundation
 
-public protocol ExpenseRepositoryType: Sendable {
+public protocol RecurringExpenseRepository: Sendable {
+
+    /// Fetch all active recurring templates whose next occurrence is on or before `date`.
+    func fetchDueRecurringExpenses(before date: Date) async throws -> [ExpenseDomain]
+
+    /// Advance the `nextOccurrenceDate` of a recurring template after an occurrence has been created.
+    func updateNextOccurrence(id: UUID, to nextDate: Date) async throws
+
+    /// Mark a recurring template as inactive so it is no longer processed.
+    func deactivateRecurring(id: UUID) async throws
+}
+
+public protocol ExpenseRepositoryType: Sendable, RecurringExpenseRepository {
     
     /// Fetch all expenses for a given month/year, sorted by the given option.
     func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain]

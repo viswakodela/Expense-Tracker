@@ -111,6 +111,33 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         try modelContext.save()
     }
 
+    public func fetchDueRecurringExpenses(before date: Date) async throws -> [ExpenseDomain] {
+        let descriptor = FetchDescriptor<ExpenseRecord>(
+            predicate: #Predicate { $0.recurringIsActive && $0.recurringFrequencyRaw != nil }
+        )
+        return try modelContext.fetch(descriptor)
+            .filter { ($0.nextOccurrenceDate ?? .distantFuture) <= date }
+            .map { $0.toDomain() }
+    }
+
+    public func updateNextOccurrence(id: UUID, to nextDate: Date) async throws {
+        let descriptor = FetchDescriptor<ExpenseRecord>(predicate: #Predicate { $0.stableID == id })
+        guard let record = try modelContext.fetch(descriptor).first else {
+            throw RepositoryError.notFound(id: id)
+        }
+        record.nextOccurrenceDate = nextDate
+        try modelContext.save()
+    }
+
+    public func deactivateRecurring(id: UUID) async throws {
+        let descriptor = FetchDescriptor<ExpenseRecord>(predicate: #Predicate { $0.stableID == id })
+        guard let record = try modelContext.fetch(descriptor).first else {
+            throw RepositoryError.notFound(id: id)
+        }
+        record.recurringIsActive = false
+        try modelContext.save()
+    }
+
     /// Returns the `BudgetMonthRecord` for the given month and year, only if it has a spending limit set.
     /// - Parameters:
     ///   - month: The calendar month (1–12) to look up.
