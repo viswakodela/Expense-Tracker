@@ -68,8 +68,28 @@ final class AddExpenseBottomSheetViewModel {
     var canSave: Bool {
         guard let amount = expenseAmount, amount > 0 else { return false }
         guard !merchantName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        guard selectedCategory != nil else { return false }
         if isRecurring { return recurringFrequency != nil }
         return true
+    }
+
+    enum Field: Hashable {
+        case amount
+        case merchant
+        case notes
+    }
+
+    var focusField: Field?
+    var submitLabelOfKeyboard: SubmitLabel {
+        guard let focusField else { return .next }
+        switch focusField {
+        case .amount where isRecurring || merchantName.isEmpty: return .continue
+        case .merchant where isRecurring || notes.isEmpty || expenseAmount == nil: return .continue
+        case .notes where isRecurring || expenseAmount == nil || merchantName.isEmpty: return .return
+        case .amount: return .continue
+        case .merchant: return .continue
+        case .notes: return .done
+        }
     }
 
     var unsavedPills: [UnsavedPill] {

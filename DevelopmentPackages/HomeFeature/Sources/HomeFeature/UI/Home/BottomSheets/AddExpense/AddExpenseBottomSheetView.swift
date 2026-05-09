@@ -18,6 +18,7 @@ struct AddExpenseBottomSheetView: View {
     @Environment(\.appDataDependencies) private var appDataDependencies: AppDataDependencies?
     @State private var viewModel: AddExpenseBottomSheetViewModel
     @FocusState private var isTexFieldFocused: Bool
+    @FocusState private var focusFieldState: AddExpenseBottomSheetViewModel.Field?
 
     init() {
         self._viewModel = State(initialValue: .init())
@@ -49,13 +50,13 @@ struct AddExpenseBottomSheetView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onTapGesture {
-                isTexFieldFocused = false
+                viewModel.focusField = nil
             }
-            .gesture(
-                DragGesture().onChanged { _ in
-                    isTexFieldFocused = false
-                }
-            )
+//            .gesture(
+//                DragGesture().onChanged { _ in
+//                    focusField = nil
+//                }
+//            )
         }
         .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
         .background(
@@ -116,8 +117,15 @@ struct AddExpenseBottomSheetView: View {
             isTextFieldFocused: $isTexFieldFocused,
             validators: [CurrencyInputFieldValidator()],
             placeholderString: LocalizedStrings.expenseTextFieldPlaceholder,
-            keyboardType: .decimalPad
+            keyboardType: .decimalPad,
+            actionOnReturnKey: {
+                viewModel.focusField = .amount
+            }
         )
+        .focused($focusFieldState, equals: .amount)
+        .onSubmit {
+            focusFieldState = .merchant
+        }
     }
 
     // MARK: - Category Picker
@@ -179,13 +187,24 @@ struct AddExpenseBottomSheetView: View {
                     : ThemeProvider(theme).colors.textColors.secondary.color
                 )
                 .animation(.easeInOut, value: !viewModel.merchantName.isEmpty)
+
             LimitedCharacterTextFieldView(
                 text: $viewModel.merchantName,
                 maxLength: 40,
                 placeholder: LocalizedStrings.merchantNamePlaceholder,
-                showDoneButton: true
+                showDoneButton: true,
+                actionOnReturnKey: {
+                    viewModel.focusField = .notes
+                }
             )
-                .autocorrectionDisabled()
+            .focused($focusFieldState, equals: .merchant)
+            .submitLabel(viewModel.submitLabelOfKeyboard)
+            .onSubmit {
+                focusFieldState = .notes
+            }
+
+            .autocorrectionDisabled()
+
             if viewModel.merchantName.isEmpty {
                 Text(LocalizedStrings.requiredLabel)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.semanticColors.danger.color, bold: true))
@@ -209,8 +228,16 @@ struct AddExpenseBottomSheetView: View {
                 text: $viewModel.notes,
                 maxLength: 40,
                 placeholder: LocalizedStrings.notesTextViewPlaceholder,
-                showDoneButton: true
+                showDoneButton: true,
+                actionOnReturnKey: {
+                    viewModel.focusField = viewModel.canSave ? nil : .amount
+                }
             )
+            .focused($focusFieldState, equals: .notes)
+            .submitLabel(viewModel.submitLabelOfKeyboard)
+            .onSubmit {
+                focusFieldState = nil
+            }
         }
     }
 
