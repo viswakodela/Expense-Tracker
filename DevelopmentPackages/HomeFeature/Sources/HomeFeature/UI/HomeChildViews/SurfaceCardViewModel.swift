@@ -1,6 +1,7 @@
 import SwiftUI
 import MobileDesignSystem
 import ExpenseTrackerCore
+import Utilities
 
 @MainActor
 @Observable

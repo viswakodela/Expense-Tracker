@@ -29,7 +29,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ExpenseTrackerDataTests",
-            dependencies: ["ExpenseTrackerData", "ExpenseTrackerCore"]
+            dependencies: ["ExpenseTrackerData"]
         ),
     ],
     swiftLanguageModes: [.v6]

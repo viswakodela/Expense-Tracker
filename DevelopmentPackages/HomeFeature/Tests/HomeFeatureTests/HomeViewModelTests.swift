@@ -9,11 +9,6 @@ struct HomeViewModelTests {
     private var sut: HomeViewModel!
     private var router: MockNavigationRouter!
 
-    private mutating func makeSUT(expenseVariation: MockExpenseRepository.ExpenseStubVariation, budgetVariation: MockMonthlyBudgetRepository.BudgetMonthStubVariation) -> HomeViewModel {
-        router = MockNavigationRouter()
-        return HomeViewModel(navigationHandler: router)
-    }
-
     @Test
     mutating func testHomeWithNoExpensesAndNoBudgetMonth() async {
         let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)

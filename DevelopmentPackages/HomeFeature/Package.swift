@@ -13,7 +13,6 @@ let package = Package(
             targets: ["HomeFeature"]
         ),
     ],
-//    dependencies: [.package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main")],
     dependencies: [
         // .package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main"),
         .package(path: "../../../MobileDesignSystem"),
