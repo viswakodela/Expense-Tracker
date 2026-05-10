@@ -1,31 +1,25 @@
-//
-//  Home+Card.swift
-//  HomeFeature
-//
-//  Created by Viswa Kodela on 2026-05-03.
-//
-
 import SwiftUI
 import MobileDesignSystem
 
 struct HeroCardView: View {
-    @Environment(\.preferredTheme) private var theme: Theme
-    @Environment(HomeViewModel.self) private var viewModel: HomeViewModel
 
+    @Environment(\.preferredTheme) private var theme: Theme
+    @Environment(HomeViewModel.self) private var parentViewModel: HomeViewModel
+
+    @Bindable var viewModel: HeroCardViewModel
     @State private var amount: String
     @State private var percentageText: String
-    let heroBudgetModel: HeroCardModel
 
-    init(heroBudgetModel: HeroCardModel) {
-        self.amount = heroBudgetModel.totalSpent
-        self.percentageText = heroBudgetModel.percentageUsedText
-        self.heroBudgetModel = heroBudgetModel
+    init(viewModel: HeroCardViewModel) {
+        self.viewModel = viewModel
+        self._amount = State(initialValue: viewModel.totalSpent)
+        self._percentageText = State(initialValue: viewModel.percentageUsedText)
     }
 
     var body: some View {
         CardBase(elevation: .high, style: .custom(heroCardBackground)) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(heroBudgetModel.cardTitle)
+                Text(viewModel.cardTitle)
                     .textStyle(.fieldLabel(color: ThemeProvider(theme).colors.textColors.onHeroMuted.color))
 
                 Text(amount)
@@ -35,39 +29,39 @@ struct HeroCardView: View {
                 budgetWarningView
                 rollOverWarningView
 
-                ProgressView(value: heroBudgetModel.progressBarValue, total: 1)
-                    .createETProgressViewStyle(with: 6, color: heroBudgetModel.progressBarColor)
-                    .animation(.easeInOut, value: heroBudgetModel.progressBarValue)
+                ProgressView(value: viewModel.progressBarValue, total: 1)
+                    .createETProgressViewStyle(with: 6, color: viewModel.progressBarColor)
+                    .animation(.easeInOut, value: viewModel.progressBarValue)
 
                 HStack {
-                    if !heroBudgetModel.usedAmountOutOfAvailable.isEmpty {
+                    if !viewModel.usedAmountOutOfAvailable.isEmpty {
                         Group {
-                            Text(heroBudgetModel.usedAmountOutOfAvailable)
+                            Text(viewModel.usedAmountOutOfAvailable)
                                 .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
                             Button {
-                                viewModel.onTapOfUpdateBudget()
+                                parentViewModel.onTapOfUpdateBudget()
                             } label: {
                                 Image(systemName: SFSymbols.editSymbol)
                                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.onHeroFaint.color))
                             }
                         }
                         .onTapGesture {
-                            viewModel.onTapOfSetBudget()
+                            parentViewModel.onTapOfSetBudget()
                         }
 
                         Spacer()
                         Text(percentageText)
-                            .textStyle(.caption(color: heroBudgetModel.progressBarColor, bold: true))
+                            .textStyle(.caption(color: viewModel.progressBarColor, bold: true))
                             .contentTransition(.numericText())
                     }
                 }
             }
         }
-        .onChange(of: heroBudgetModel) { _, newValue in
-            withAnimation(.easeInOut) {
-                amount = newValue.totalSpent
-                percentageText = newValue.percentageUsedText
-            }
+        .onChange(of: viewModel.totalSpent) { _, newValue in
+            withAnimation(.easeInOut) { amount = newValue }
+        }
+        .onChange(of: viewModel.percentageUsedText) { _, newValue in
+            withAnimation(.easeInOut) { percentageText = newValue }
         }
     }
 
@@ -89,32 +83,22 @@ struct HeroCardView: View {
     private var budgetWarningView: some View {
         if let budgetStatus = viewModel.budgetStatus {
             if budgetStatus == .overBudget {
-                let text: String = String(format: LocalizedStrings.budgetStatusOverBudgetText, viewModel.overSpentAmountText(maxFractionDigits: 2))
                 let bgColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBackground
                 let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.dangerBannerBorder
                 let textColor: Color = ThemeProvider(theme).colors.semanticColors.danger.color
                 let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
+                let text = String(format: LocalizedStrings.overBudgetText, viewModel.overSpentAmountText)
                 RoundedBackground(config: config) {
-                    createBudgetLimitHStackView(
-                        text: text,
-                        textColor: textColor,
-                        systemIcon: SFSymbols.exclamationCircleSymbol,
-                        config: config
-                    )
+                    warningRow(text: text, textColor: textColor, config: config)
                 }
             } else if budgetStatus == .nearLimit {
-                let text: String = String(format: LocalizedStrings.budgetStatusNearBudgetText, viewModel.remainingAmountText(maxFractionDigits: 2))
                 let bgColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBackground
                 let strokeColor: Color = ThemeProvider(theme).colors.semanticColors.warningBannerBorder
                 let textColor: Color = ThemeProvider(theme).colors.semanticColors.warning.color
                 let config: BudgetLimitWarningViewConfig = .init(bgColor: bgColor, strokeColor: strokeColor)
+                let text = String(format: LocalizedStrings.nearLimitText, viewModel.remainingAmountText)
                 RoundedBackground(config: config) {
-                    createBudgetLimitHStackView(
-                        text: text,
-                        textColor: textColor,
-                        systemIcon: SFSymbols.exclamationTriangleSymbol,
-                        config: config
-                    )
+                    warningRow(text: text, textColor: textColor, config: config)
                 }
             }
         }
@@ -133,7 +117,7 @@ struct HeroCardView: View {
         }
     }
 
-    private func createBudgetLimitHStackView(text: String, textColor: Color, systemIcon: String, config: BudgetLimitWarningViewConfig) -> some View {
+    private func warningRow(text: String, textColor: Color, config: BudgetLimitWarningViewConfig) -> some View {
         HStack {
             Image(systemName: SFSymbols.exclamationCircleSymbol)
                 .resizable()
@@ -144,54 +128,17 @@ struct HeroCardView: View {
             Spacer()
         }
     }
-
 }
 
 extension HeroCardView {
     struct LocalizedStrings {
-        static let budgetStatusNearBudgetText: String = "Only %@ remaining — near your limit"
-        static let budgetStatusOverBudgetText: String = "Over budget by %@"
+        static let nearLimitText = "Only %@ remaining — near your limit"
+        static let overBudgetText = "Over budget by %@"
     }
     struct SFSymbols {
-        static let repeatSymbol: String = "repeat"
-        static let exclamationTriangleSymbol: String = "exclamationmark.triangle"
-        static let exclamationCircleSymbol: String = "exclamationmark.circle"
-        static let editSymbol: String = "square.and.pencil"
-    }
-}
-
-fileprivate extension HomeViewModel {
-
-    func rollOverBadgeColors(with theme: Theme) -> (foreground: Color?, background: Color?) {
-        guard let heroCardModel else { return (nil, nil) }
-        switch heroCardModel.rollOverStatus {
-        case .negative:
-            let fg = ThemeProvider(theme).colors.semanticColors.warning.color
-            return (fg, fg.opacity(0.2))
-        case .positive:
-            let fg = ThemeProvider(theme).colors.semanticColors.success.color
-            return (fg, fg.opacity(0.2))
-        case .neutral:
-            let fg = ThemeProvider(theme).colors.textColors.onHeroCents.color
-            return (fg, ThemeProvider(theme).colors.backgroundColors.secondary.color)
-        default:
-            return (nil, nil)
-        }
-    }
-
-    var rollOverText: String? {
-        guard let heroCardModel else { return nil }
-        switch heroCardModel.rollOverStatus {
-        case .negative(let value):
-            let amount: String = currencyConverter.string(from: value)
-            return "\(amount) from March"
-        case .positive(let value):
-            let amount: String = currencyConverter.string(from: value)
-            return "+\(amount) rolled over from March"
-        case .neutral:
-            return "Nothing to roll over from March"
-        case .none:
-            return nil
-        }
+        static let repeatSymbol = "repeat"
+        static let exclamationTriangleSymbol = "exclamationmark.triangle"
+        static let exclamationCircleSymbol = "exclamationmark.circle"
+        static let editSymbol = "square.and.pencil"
     }
 }

@@ -52,12 +52,6 @@ struct MonthlyBudgetView: View {
             .onChange(of: viewModel.amount) { _, amount in
                 viewModel.invalidatePresetSelectionIfNeeded(amount: amount ?? .zero)
             }
-            .onChange(of: viewModel.savedMonthlyBudget) { _, newValue in
-                guard let newValue else { return }
-                Task {
-                    await parentViewModel.updateBudgetMonth(with: newValue)
-                }
-            }
             .onTapGesture {
                 isTexFieldFocused = false
             }

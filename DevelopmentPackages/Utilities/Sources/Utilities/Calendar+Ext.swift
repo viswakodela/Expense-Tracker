@@ -50,12 +50,15 @@ public extension Calendar {
         return component(.month, from: previousDate)
     }
 
-    func previousMonth(fromDate date: Date, dateStyle: Date.FormatStyle.DateStyle = .abbreviated, timeStyle: Date.FormatStyle.TimeStyle = .omitted) -> String? {
-        guard let safeDate = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: date),
-              let previousDate = Calendar.current.date(byAdding: .month, value: -1, to: safeDate) else {
-            return nil
+    func getPreviousMonthString(of date: Date) -> String {
+        let calendar = Calendar.current
+        // 1. Get current date
+
+        // 2. Subtract 1 month
+        guard let previousMonthDate = calendar.date(byAdding: .month, value: -1, to: date) else {
+            return ""
         }
-        return previousDate.formatted(date: dateStyle, time: timeStyle)
+        return previousMonthDate.formatted(.dateTime.month(.wide))
     }
 
     func year(from date: Date) -> Int {

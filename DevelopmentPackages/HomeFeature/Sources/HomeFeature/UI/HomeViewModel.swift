@@ -16,11 +16,11 @@ import CoreNavigation
 final class HomeViewModel {
     // MARK: Observables
     private(set) var budgetMonthDomain: BudgetMonthDomain?
-    private(set) var heroCardModel: HeroCardModel?
     private(set) var cardInfoModels: [CardInfoModel] = []
     private var isViewAppeared: Bool = false
 
-    // ChildViewModel
+    // ChildViewModels
+    private(set) var heroCardViewModel: HeroCardViewModel?
     private(set) var recentExpensesViewModel: RecentTransactionsViewModel?
 
     // MARK: Injected
@@ -63,17 +63,19 @@ final class HomeViewModel {
         self.cardInfoModels = createCardInfoModels(from: budgetMonthDomain, orphanedExpenses: orphanedExpenses)
 
         // UPDATE ANY CHILD VIEW MODELS THAT NEEDS REFRESH
+        heroCardViewModel?.update(with: budgetMonthDomain)
         await recentExpensesViewModel?.updateData(with: dataDependency?.expensesRepository)
     }
 
     private func initializeChildViewModels() {
+        self.heroCardViewModel = HeroCardViewModel(currencyConverter: currencyConverter, numericConverter: numericConverter)
         self.recentExpensesViewModel = RecentTransactionsViewModel(dateConverter: dateConverter, currencyConverter: currencyConverter, calendar: calendar)
     }
 
     /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
-    func updateBudgetMonth(with data: BudgetMonthDomain) async {
-        self.heroCardModel = createHeroCardModel(from: data)
-    }
+//    func updateBudgetMonth(with data: BudgetMonthDomain) async {
+//        heroCardViewModel?.update(with: data)
+//    }
 
     func onTapOfSetBudget() {
         navigationHandler.handle(.sheet(.monthlyBudget))
@@ -100,7 +102,6 @@ private extension HomeViewModel {
     func refreshHomePage() async {
         await onViewAppear()
     }
-    /// Fetches the budget record for the current month/year and populates `heroBudgetModel`.
     func fetchBudgetMonth() async {
         guard let budgetMonthRepository = dataDependency?.budgetMonthRepository else {
             return
@@ -110,13 +111,10 @@ private extension HomeViewModel {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
             self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
-            self.heroCardModel = createHeroCardModel(from: budgetMonthDomain)
 //            #if DEBUG
-//            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 0, expenses: .overBudgetMockExpenses)
-//            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
+//            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 0, expenses: .onTrackMockExpenses)
 //            #else
 //            self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
-//            self.heroBudgetModel = createHeroBudgetModel(from: budgetMonthDomain)
 //            #endif
         } catch {
             print("HomeView Failed with Error 🚨, \(error)")
@@ -137,41 +135,6 @@ private extension HomeViewModel {
             print("Error fetching orphaned models: \(error)")
             return []
         }
-    }
-
-    /// Converts a `BudgetMonthDomain` into a display-ready `HeroBudgetModel`, formatting
-    /// currency strings and mapping budget status to a progress bar color.
-    private func createHeroCardModel(from budget: BudgetMonthDomain?) -> HeroCardModel? {
-        guard let budget else {
-            return nil
-        }
-        let dollarAmount: String = currencyConverter.string(from: budget.limit, minFractionDigits: 0)
-        let roundedPercentageValue: String = numericConverter.string(from: (budget.percentageUsed) * 100, minDecimalPlaces: .zero, maxDecimalPlaces: .zero)
-        let percentageUsed: String = "\(roundedPercentageValue) %"
-        let totalSpent: String = currencyConverter.string(from: budget.totalSpent, minFractionDigits: 0)
-        let remainingBudget: String = remainingAmountText()
-
-        var progressBarColor: Color {
-            switch budget.budgetStatus {
-            case .overBudget:
-                return ThemeProvider(.defaultTheme).colors.semanticColors.danger.color
-            case .onTrack:
-                return ThemeProvider(.defaultTheme).colors.semanticColors.success.color
-            case .nearLimit:
-                return ThemeProvider(.defaultTheme).colors.semanticColors.warning.color
-            }
-        }
-
-        return .init(
-            overallLimit: dollarAmount,
-            cardTitle: LocalizedStrings.monthlyBudgetCardTitle,
-            percentageValue: Float(min(1, budget.percentageUsed)), // min is used to limit the warning we get on ProgressView.
-            percentageUsedText: percentageUsed,
-            remainingAmountText: remainingBudget,
-            totalSpent: totalSpent,
-            progressBarColor: progressBarColor,
-            rollOverStatus: budget.rollOverBudgetStatus
-        )
     }
 
     private func createCardInfoModels(from budgetMonth: BudgetMonthDomain?, orphanedExpenses: [ExpenseDomain]) -> [CardInfoModel] {
@@ -236,14 +199,6 @@ extension HomeViewModel {
 
     var budgetStatus: BudgetStatus? {
         budgetMonthDomain?.budgetStatus
-    }
-
-    var budgetStatusCardTitle: String {
-        switch budgetStatus {
-        case .onTrack, .nearLimit: LocalizedStrings.remainingText
-        case .overBudget: LocalizedStrings.overByText
-        default: ""
-        }
     }
 
     var needsColorForAmountField: Bool {

@@ -58,8 +58,8 @@ public struct HomeView: View {
 
     @ViewBuilder
     private var heroCardView: some View {
-        if let heroBudgetModel = viewModel.heroCardModel, viewModel.hasMonthlyBudgetToPresent {
-            HeroCardView(heroBudgetModel: heroBudgetModel)
+        if let heroCardViewModel = viewModel.heroCardViewModel, viewModel.hasMonthlyBudgetToPresent {
+            HeroCardView(viewModel: heroCardViewModel)
                 .environment(viewModel)
         } else {
             setBudgetLimitCard
