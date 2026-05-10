@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BD2937C82FB0C87900219EC9 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
 		BD2B3FA92F9DB8DF00795F30 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
 		BD359CE52F9D41EC00F2B33E /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD359CE42F9D41EC00F2B33E /* CoreNavigation */; };
 		BD64D0982FACEBE500EB3B0F /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD598A9A2FACEA22007FDB3F /* HomeFeature */; };
@@ -51,6 +52,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD2937C82FB0C87900219EC9 /* HomeFeature in Frameworks */,
 				BD64D0982FACEBE500EB3B0F /* HomeFeature in Frameworks */,
 				BD64D0A82FACEC2600EB3B0F /* AnalyticsFeature in Frameworks */,
 				BD9464F82FA1C40B00E05500 /* ExpenseTrackerData in Frameworks */,

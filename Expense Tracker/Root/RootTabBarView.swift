@@ -16,34 +16,39 @@ import ExpenseTrackerCore
 struct RootTabBarView: View {
 
     @Environment(\.preferredTheme) var theme: Theme
-    @Environment(\.appRouter) var appRouter: AppRouter
-    @State private var selectedTab: AppTab = .home
+    @Environment(\.appCoordinator) var appCoordinator: AppCoordinator
 
     var body: some View {
-        @Bindable var appRouter = appRouter
-
-        TabView(selection: $selectedTab) {
-
-            NavigationStack(path: $appRouter.homePath) {
-                HomeView()
-            }
-            .tabItem {
-                Image(systemName: AppTab.home.icon(isSelected: appRouter.selectedTab == .home))
-                Text(AppTab.home.tabName)
-            }
-            .tag(AppTab.home)
-
-            NavigationStack(path: $appRouter.analyticsPath) {
-                AnalyticsView()
-
-            }
-            .tabItem {
-                Image(systemName: AppTab.analytics.icon(isSelected: appRouter.selectedTab == .analytics))
-                Text(AppTab.analytics.tabName)
-            }
-            .tag(AppTab.analytics)
+        @Bindable var appCoordinator = appCoordinator
+        TabView(selection: $appCoordinator.selectedTab) {
+            homeTab
+            analyticsTab
         }
         .tint(ThemeProvider(theme).colors.brandColors.active.color)
+    }
+
+    private var homeTab: some View {
+        @Bindable var appCoordinator = appCoordinator
+        return NavigationStack(path: $appCoordinator.homePath) {
+            HomeView()
+        }
+        .tabItem {
+            Image(systemName: AppTab.home.icon(isSelected: appCoordinator.selectedTab == .home))
+            Text(AppTab.home.tabName)
+        }
+        .tag(AppTab.home)
+    }
+
+    private var analyticsTab: some View {
+        @Bindable var appCoordinator = appCoordinator
+        return NavigationStack(path: $appCoordinator.analyticsPath) {
+            AnalyticsView()
+        }
+        .tabItem {
+            Image(systemName: AppTab.analytics.icon(isSelected: appCoordinator.selectedTab == .analytics))
+            Text(AppTab.analytics.tabName)
+        }
+        .tag(AppTab.analytics)
     }
 }
 
@@ -53,6 +58,7 @@ import ExpenseTrackerCore
 #Preview {
     let container = ModelContainerFactory.preview
     RootTabBarView()
+        .appCoordinator(.init())
         .environment(\.previewAppDataDependencies, .preview(container: container))
 }
 #endif

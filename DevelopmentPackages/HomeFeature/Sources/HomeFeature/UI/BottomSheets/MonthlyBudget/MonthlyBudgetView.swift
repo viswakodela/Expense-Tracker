@@ -10,10 +10,11 @@ import MobileDesignSystem
 import ExpenseTrackerCore
 
 struct MonthlyBudgetView: View {
-    
+
     @Environment(\.preferredTheme) var theme: Theme
     @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
     @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
+
     @State private var viewModel: MonthlyBudgetViewModel
     @FocusState private var isTexFieldFocused: Bool
     private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings

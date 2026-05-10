@@ -8,7 +8,6 @@
 import SwiftUI
 import MobileDesignSystem
 
-
 struct HeroCardView: View {
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(HomeViewModel.self) private var viewModel: HomeViewModel
