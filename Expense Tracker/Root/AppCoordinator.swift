@@ -68,14 +68,10 @@ final class AppCoordinator: NavigationRouter {
 
     private func handleHome(_ route: HomeRoutes) {
         switch route {
-        case .home:
-            homePath = []
         case .addExpense:
             sheet = .addExpense
         case .monthlyBudget:
             sheet = .monthlyBudget
-        case .none:
-            break
         }
     }
 }

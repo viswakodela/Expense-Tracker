@@ -270,6 +270,7 @@ struct AddExpenseBottomSheetView: View {
         .buttonStyle(.primary)
         .opacity(viewModel.canSave ? 1.0 : 0.4)
         .animation(.easeInOut(duration: 0.18), value: viewModel.canSave)
+        .padding(.vertical, 20)
     }
 
     // MARK: - Recurring Section
@@ -282,7 +283,7 @@ struct AddExpenseBottomSheetView: View {
                 style: .custom(ThemeProvider(theme).colors.backgroundColors.primary.color),
                 padding: .fourteen
             ) {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 10) {
                     recurringToggleRow
                     if viewModel.isRecurring {
                         Divider()
@@ -290,9 +291,9 @@ struct AddExpenseBottomSheetView: View {
                         recurringFrequencyPicker
                     }
                 }
-                .animation(.easeInOut, value: viewModel.isRecurring)
             }
         }
+        .animation(.easeInOut, value: viewModel.isRecurring)
     }
 
     private var recurringToggleRow: some View {

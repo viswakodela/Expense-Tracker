@@ -12,10 +12,8 @@ public enum AppRoute: Sendable {
 }
 
 public enum HomeRoutes: Hashable, Sendable {
-    case home
     case addExpense
     case monthlyBudget
-    case none
 }
 
 public enum AnalyticsRoutes: Hashable, Sendable {
