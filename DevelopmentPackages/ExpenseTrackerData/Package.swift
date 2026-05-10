@@ -15,7 +15,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../ExpenseTrackerCore"),
-        .package(name: "Utilities", path: "../Utilities")
+        .package(path: "../Utilities")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
