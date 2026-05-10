@@ -16,12 +16,12 @@ import CoreNavigation
 final class HomeViewModel {
     // MARK: Observables
     private(set) var budgetMonthDomain: BudgetMonthDomain?
-    private(set) var cardInfoModels: [CardInfoModel] = []
     private var isViewAppeared: Bool = false
 
     // ChildViewModels
     private(set) var heroCardViewModel: HeroCardViewModel?
     private(set) var recentExpensesViewModel: RecentTransactionsViewModel?
+    private(set) var surfaceCardViewModels: [SurfaceCardViewModel] = []
 
     // MARK: Injected
     private let navigationHandler: any NavigationRouter
@@ -60,22 +60,20 @@ final class HomeViewModel {
         isViewAppeared = true
         await fetchBudgetMonth()
         let orphanedExpenses: [ExpenseDomain] = await fetchOrphanedExpenses()
-        self.cardInfoModels = createCardInfoModels(from: budgetMonthDomain, orphanedExpenses: orphanedExpenses)
 
-        // UPDATE ANY CHILD VIEW MODELS THAT NEEDS REFRESH
         heroCardViewModel?.update(with: budgetMonthDomain)
+        surfaceCardViewModels.forEach { $0.update(with: budgetMonthDomain, orphanedExpenses: orphanedExpenses) }
         await recentExpensesViewModel?.updateData(with: dataDependency?.expensesRepository)
     }
 
     private func initializeChildViewModels() {
         self.heroCardViewModel = HeroCardViewModel(currencyConverter: currencyConverter, numericConverter: numericConverter)
         self.recentExpensesViewModel = RecentTransactionsViewModel(dateConverter: dateConverter, currencyConverter: currencyConverter, calendar: calendar)
+        self.surfaceCardViewModels = [
+            SurfaceCardViewModel(role: .budgetStatus, currencyConverter: currencyConverter, calendar: calendar),
+            SurfaceCardViewModel(role: .avgPerDay, currencyConverter: currencyConverter, calendar: calendar)
+        ]
     }
-
-    /// Updates the hero card when an external budget change is observed (e.g. after setting a new limit).
-//    func updateBudgetMonth(with data: BudgetMonthDomain) async {
-//        heroCardViewModel?.update(with: data)
-//    }
 
     func onTapOfSetBudget() {
         navigationHandler.handle(.sheet(.monthlyBudget))
@@ -137,106 +135,12 @@ private extension HomeViewModel {
         }
     }
 
-    private func createCardInfoModels(from budgetMonth: BudgetMonthDomain?, orphanedExpenses: [ExpenseDomain]) -> [CardInfoModel] {
-        var cardInfoModels: [CardInfoModel] = []
-        if let budgetMonth {
-            let spentAmountTitle: String = budgetStatus == .overBudget ? LocalizedStrings.overByText : LocalizedStrings.remainingText
-            let spentAmountLabel: String = budgetStatus == .overBudget ? overSpentAmountText(maxFractionDigits: 0) : remainingAmountText()
-            let spentAmountSubtitle: String = !hasExpenses ? LocalizedStrings.fullBudgetText : budgetMonth.budgetStatus.label
-
-            cardInfoModels.append(
-                .init(
-                    title: spentAmountTitle,
-                    content: spentAmountLabel,
-                    subtitle: spentAmountSubtitle,
-                    needsColorForAmountField: needsColorForAmountField,
-                    needsColorForSubtitleField: needsColorForSubtitle
-                )
-            )
-
-            let avgPerDayAmountLabel: String = currencyConverter.string(from: budgetMonth.averagePerDay, maxFractionDigits: 0)
-            let remainingDaysLeft: String = "\(calendar.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
-            cardInfoModels.append(.init(title: LocalizedStrings.avgPerDayText, content: avgPerDayAmountLabel, subtitle: remainingDaysLeft))
-        } else {
-
-            let orphanedExpenseAmount: Double = orphanedExpenses.reduce(0) { $0 + $1.amount }
-            let amountValue: String = currencyConverter.string(from: orphanedExpenseAmount)
-            cardInfoModels.append(.init(title: LocalizedStrings.spentSoFarText, content: amountValue, subtitle: LocalizedStrings.noLimitSetText))
-
-            let avgPerDayAmountLabel: String = currencyConverter.string(from: orphanedExpenses.averagePerDay, maxFractionDigits: 0)
-            let remainingDaysLeft: String = "\(calendar.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
-            cardInfoModels.append(.init(title: LocalizedStrings.avgPerDayText, content: avgPerDayAmountLabel, subtitle: remainingDaysLeft))
-        }
-        return cardInfoModels
-    }
 }
 
 extension HomeViewModel {
-    struct CardInfoModel: Identifiable, Hashable, Equatable {
-        let id: UUID
-        let title: String
-        let content: String
-        let subtitle: String
-        let needsColorForAmountField: Bool
-        let needsColorForSubtitleField: Bool
-
-        init(
-            id: UUID = .init(),
-            title: String,
-            content: String,
-            subtitle: String,
-            needsColorForAmountField: Bool = false,
-            needsColorForSubtitleField: Bool = false
-        ) {
-            self.id = id
-            self.title = title
-            self.content = content
-            self.subtitle = subtitle
-            self.needsColorForAmountField = needsColorForAmountField
-            self.needsColorForSubtitleField = needsColorForSubtitleField
-        }
-    }
-
-    var budgetStatus: BudgetStatus? {
-        budgetMonthDomain?.budgetStatus
-    }
-
-    var needsColorForAmountField: Bool {
-        guard let budgetStatus, budgetMonthDomain != nil else {
-            return false
-        }
-        switch budgetStatus {
-        case .onTrack: return false
-        case .nearLimit, .overBudget: return true
-        }
-    }
-
-    var needsColorForSubtitle: Bool {
-        budgetMonthDomain != nil ? true : false
-    }
-
     var hasMonthlyBudgetToPresent: Bool {
         budgetMonthDomain?.limit != nil
     }
-
-    var hasExpenses: Bool {
-        budgetMonthDomain?.hasNoExpenses == false
-    }
-
-    func overSpentAmountText(maxFractionDigits: Int = 0) -> String {
-        if let amount = budgetMonthDomain?.overSpentAmount {
-            return currencyConverter.string(from: amount, maxFractionDigits: maxFractionDigits)
-        }
-        return ""
-    }
-
-    func remainingAmountText(maxFractionDigits: Int = 0) -> String {
-        if let amount = budgetMonthDomain?.remaining, amount >= 0 {
-            return currencyConverter.string(from: amount, maxFractionDigits: maxFractionDigits)
-        }
-        return ""
-    }
-
 }
 
 extension HomeViewModel {
@@ -245,14 +149,6 @@ extension HomeViewModel {
         static let unavailableMonthlyBudgetSubtitle: String = "Track your spending against a goal and stay on top of your finances every month."
         static let unavailableMonthlyBudgetButtonText: String = "Set my budget"
         static let screenTitle: String = "My Expenses"
-        static let monthlyBudgetCardTitle: String = "Total spent this month"
-        static let spentSoFarText: String = "Spent so far"
-        static let noLimitSetText: String = "No limit set"
-        static let avgPerDayText: String = "Avg. per day"
-        static let daysLeftText: String = "days left"
-        static let remainingText: String = "Remaining"
-        static let overByText: String = "Over by"
-        static let fullBudgetText: String = "Full budget"
     }
 
     struct SFSymbols {

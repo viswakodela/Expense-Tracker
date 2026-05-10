@@ -6,7 +6,7 @@
 //
 
 
-public enum AppRoute: Sendable {
+public enum AppRoute: Equatable, Sendable {
     case home(HomeRoutes)
     case analytics(AnalyticsRoutes)
 }
@@ -20,7 +20,7 @@ public enum AnalyticsRoutes: Hashable, Sendable {
     case none
 }
 
-public enum AppSheetRoute: Sendable, Identifiable {
+public enum AppSheetRoute: Equatable, Sendable, Identifiable {
     public var id: String {
         switch self {
         case .addExpense:
@@ -34,6 +34,6 @@ public enum AppSheetRoute: Sendable, Identifiable {
     case monthlyBudget
 }
 
-public enum AppFullSheet: Sendable {
+public enum AppFullSheet: Equatable, Sendable {
     case none
 }

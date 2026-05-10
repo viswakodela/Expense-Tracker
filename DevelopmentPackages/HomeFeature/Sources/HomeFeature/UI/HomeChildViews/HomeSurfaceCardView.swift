@@ -7,53 +7,59 @@
 
 import SwiftUI
 import MobileDesignSystem
+import ExpenseTrackerCore
 
 struct HomeSurfaceCardView: View {
 
     @Environment(\.preferredTheme) private var theme: Theme
-
+    @Bindable var viewModel: SurfaceCardViewModel
     @State private var contentText: String
-    private let cardModel: HomeViewModel.CardInfoModel
-    private let amountFieldColor: Color
-    private let subtitleColor: Color
 
-    init(cardInfoModel: HomeViewModel.CardInfoModel, amountFieldColor: Color, subtitleColor: Color) {
-        self.contentText = cardInfoModel.content
-        self.cardModel = cardInfoModel
-        self.amountFieldColor = amountFieldColor
-        self.subtitleColor = subtitleColor
+    init(viewModel: SurfaceCardViewModel) {
+        self.viewModel = viewModel
+        self._contentText = State(initialValue: viewModel.content)
     }
 
     var body: some View {
         CardBase.surface {
             VStack(alignment: .leading, spacing: 4) {
-                Text(cardModel.title)
+                Text(viewModel.title)
                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
                 Text(contentText)
                     .textStyle(.sheetTitle(color: amountFieldColor))
                     .contentTransition(.numericText())
-                Text(cardModel.subtitle)
-                    .textStyle(.caption(color: subtitleColor, bold: cardModel.needsColorForSubtitleField))
+                Text(viewModel.subtitle)
+                    .textStyle(.caption(color: subtitleColor, bold: viewModel.needsColorForSubtitleField))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-}
-
-#Preview {
-    ZStack {
-        ThemeProvider(.defaultTheme).colors.brandColors.secondary.color
-            .edgesIgnoringSafeArea(.all)
-        HomeSurfaceCardView.init(
-            cardInfoModel: .init(
-                title: "Spent so far",
-                content: "$2,146",
-                subtitle: "No limit set",
-                needsColorForAmountField: true
-            ),
-            amountFieldColor: ThemeProvider(.defaultTheme).colors.backgroundColors.hero.color,
-            subtitleColor: ThemeProvider(.defaultTheme).colors.textColors.secondary.color
-        )
+        .onChange(of: viewModel.content) { _, newValue in
+            withAnimation(.easeInOut) { contentText = newValue }
+        }
     }
 
+    private var amountFieldColor: Color {
+        guard viewModel.needsColorForAmountField, let budgetStatus = viewModel.budgetStatus else {
+            return ThemeProvider(theme).colors.textColors.primary.color
+        }
+        switch budgetStatus {
+        case .onTrack: return ThemeProvider(theme).colors.textColors.primary.color
+        case .nearLimit: return ThemeProvider(theme).colors.semanticColors.warning.color
+        case .overBudget: return ThemeProvider(theme).colors.semanticColors.danger.color
+        }
+    }
+
+    private var subtitleColor: Color {
+        guard viewModel.needsColorForSubtitleField, let budgetStatus = viewModel.budgetStatus else {
+            return ThemeProvider(theme).colors.textColors.secondary.color
+        }
+        if !viewModel.hasExpenses {
+            return ThemeProvider(theme).colors.textColors.link.color
+        }
+        switch budgetStatus {
+        case .onTrack: return ThemeProvider(theme).colors.semanticColors.success.color
+        case .nearLimit: return ThemeProvider(theme).colors.semanticColors.warning.color
+        case .overBudget: return ThemeProvider(theme).colors.semanticColors.danger.color
+        }
+    }
 }

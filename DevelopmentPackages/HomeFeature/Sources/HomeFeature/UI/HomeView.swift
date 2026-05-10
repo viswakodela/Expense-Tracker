@@ -68,10 +68,8 @@ public struct HomeView: View {
 
     private var cardModels: some View {
         HStack(spacing: 14) {
-            ForEach(viewModel.cardInfoModels, id: \.id) { model in
-                let amountColor: Color = model.needsColorForAmountField ? infoCardBudgetStatusAmountTextColor : ThemeProvider(theme).colors.textColors.primary.color
-                let subtitleColor: Color = model.needsColorForSubtitleField ? infoCardBudgetStatusSubtitleTextColor : ThemeProvider(theme).colors.textColors.secondary.color
-                HomeSurfaceCardView(cardInfoModel: model, amountFieldColor: amountColor, subtitleColor: subtitleColor)
+            ForEach(viewModel.surfaceCardViewModels) { cardViewModel in
+                HomeSurfaceCardView(viewModel: cardViewModel)
             }
         }
         .frame(maxWidth: .infinity)
@@ -185,51 +183,6 @@ public struct HomeView: View {
     }
 }
 
-private extension HomeView {
-    var heroCardBackground: Color {
-        switch viewModel.budgetStatus {
-        case .onTrack:
-            ThemeProvider(theme).colors.backgroundColors.hero.color
-        case .nearLimit:
-            ThemeProvider(theme).colors.backgroundColors.heroWarning.color
-        case .overBudget:
-            ThemeProvider(theme).colors.backgroundColors.heroDanger.color
-        default:
-            ThemeProvider(theme).colors.backgroundColors.hero.color
-        }
-    }
-
-    var infoCardBudgetStatusAmountTextColor: Color {
-        guard let budgetStatus = viewModel.budgetStatus else {
-            return ThemeProvider(theme).colors.textColors.primary.color
-        }
-        switch budgetStatus {
-        case .onTrack:
-            return ThemeProvider(theme).colors.textColors.primary.color
-        case .nearLimit:
-            return ThemeProvider(theme).colors.semanticColors.warning.color
-        case .overBudget:
-            return ThemeProvider(theme).colors.semanticColors.danger.color
-        }
-    }
-
-    var infoCardBudgetStatusSubtitleTextColor: Color {
-        guard let budgetStatus = viewModel.budgetStatus else {
-            return ThemeProvider(theme).colors.textColors.secondary.color
-        }
-        if !viewModel.hasExpenses {
-            return ThemeProvider(theme).colors.textColors.link.color
-        }
-        switch budgetStatus {
-        case .onTrack:
-            return ThemeProvider(theme).colors.semanticColors.success.color
-        case .nearLimit:
-            return ThemeProvider(theme).colors.semanticColors.warning.color
-        case .overBudget:
-            return ThemeProvider(theme).colors.semanticColors.danger.color
-        }
-    }
-}
 
 #if DEBUG
 //#Preview {

@@ -10,7 +10,7 @@ public protocol NavigationRouter {
     func handle(_ action: NavigationAction)
 }
 
-public enum NavigationAction: Sendable {
+public enum NavigationAction: Equatable, Sendable {
     case push(AppRoute)
     case pop
     case popToRoot
