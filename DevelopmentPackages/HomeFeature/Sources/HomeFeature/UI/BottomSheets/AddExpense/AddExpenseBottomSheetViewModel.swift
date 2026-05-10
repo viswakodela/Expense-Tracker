@@ -147,7 +147,7 @@ final class AddExpenseBottomSheetViewModel {
         guard hasUnsavedChanges else {
             return true
         }
-        withAnimation(.smooth) {
+        withAnimation(.easeInOut(duration: 0.18)) {
             showUnsavedWarning = true
         }
         return false

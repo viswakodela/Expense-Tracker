@@ -9,13 +9,12 @@ import SwiftUI
 import ExpenseTrackerCore
 import MobileDesignSystem
 import Utilities
+import CoreNavigation
 
 @MainActor
 @Observable
 final class HomeViewModel {
     // MARK: Observables
-    var isBottomSheetPresented: Bool = false
-    var bottomViewType: HomeViewBottomSheetType = .none
     private(set) var budgetMonthDomain: BudgetMonthDomain?
     private(set) var heroCardModel: HeroCardModel?
     private(set) var cardInfoModels: [CardInfoModel] = []
@@ -25,13 +24,21 @@ final class HomeViewModel {
     private(set) var recentExpensesViewModel: RecentTransactionsViewModel?
 
     // MARK: Injected
+    private let navigationHandler: any NavigationRouter
     private var dataDependency: AppDataDependencies?
     let currencyConverter: CurrencyConverter
     private let dateConverter: DateConverter
     private let numericConverter: NumericConverter
     private let calendar: Calendar
 
-    init(currencyConverter: CurrencyConverter = .shared, dateConverter: DateConverter = .shared, numericConverter: NumericConverter = .default, calendar: Calendar = .current) {
+    init(
+        navigationHandler: any NavigationRouter,
+        currencyConverter: CurrencyConverter = .shared,
+        dateConverter: DateConverter = .shared,
+        numericConverter: NumericConverter = .default,
+        calendar: Calendar = .current
+    ) {
+        self.navigationHandler = navigationHandler
         self.currencyConverter = currencyConverter
         self.dateConverter = dateConverter
         self.numericConverter = numericConverter
@@ -68,33 +75,23 @@ final class HomeViewModel {
         self.heroCardModel = createHeroCardModel(from: data)
     }
 
-    /// Presents the monthly budget bottom sheet.
     func onTapOfSetBudget() {
-        isBottomSheetPresented = true
-        bottomViewType = .monthlyBudget(budget: budgetMonthDomain)
+        navigationHandler.handle(.sheet(.monthlyBudget))
     }
 
     func onTapOfUpdateBudget() {
-        if let budgetMonthDomain {
-            isBottomSheetPresented = true
-            bottomViewType = .monthlyBudget(budget: budgetMonthDomain)
-        }
+        navigationHandler.handle(.sheet(.monthlyBudget))
     }
 
-    /// Presents the add expense bottom sheet.
     func onTapOfAddNewExpense() {
-        isBottomSheetPresented = true
-        bottomViewType = .addExpense
+        navigationHandler.handle(.sheet(.addExpense))
     }
 
-    /// Dismisses any active bottom sheet and resets its type.
     func dismissBottomSheet(withRefresh shouldRefresh: Bool = true) async {
+        navigationHandler.handle(.dismiss)
         if shouldRefresh {
             await refreshHomePage()
         }
-
-        isBottomSheetPresented = false
-        bottomViewType = .none
     }
 }
 

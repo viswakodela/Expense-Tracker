@@ -90,7 +90,7 @@ struct AddExpenseBottomSheetView: View {
         UnsavedChangesWarningView(
             pills: viewModel.unsavedPills,
             onKeepEditing: {
-                withAnimation(.easeOut(duration: 0.18)) {
+                withAnimation(.easeInOut(duration: 0.18)) {
                     viewModel.showUnsavedWarning = false
                 }
             },
@@ -363,8 +363,8 @@ struct AddExpenseBottomSheetView: View {
 }
 
 // MARK: - Preview
-#Preview {
-    AddExpenseBottomSheetView()
-        .preferredTheme(.defaultTheme)
-        .environment(HomeViewModel())
-}
+//#Preview {
+//    AddExpenseBottomSheetView()
+//        .preferredTheme(.defaultTheme)
+//        .environment(HomeViewModel(navigationHandler: ))
+//}

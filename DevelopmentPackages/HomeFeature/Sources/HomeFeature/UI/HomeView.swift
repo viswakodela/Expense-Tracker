@@ -8,19 +8,23 @@
 import SwiftUI
 import MobileDesignSystem
 import ExpenseTrackerCore
+import CoreNavigation
 
 public struct HomeView: View {
-    
+
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
+    @Binding private var activeSheet: AppSheetRoute?
     @State private var viewModel: HomeViewModel
+
     typealias LocalizedStrings = HomeViewModel.LocalizedStrings
     typealias SFSymbols = HomeViewModel.SFSymbols
 
-    public init() {
-        self.viewModel = .init()
+    public init(activeSheet: Binding<AppSheetRoute?>, navigationHandler: any NavigationRouter) {
+        self._activeSheet = activeSheet
+        self.viewModel = .init(navigationHandler: navigationHandler)
     }
-    
+
     public var body: some View {
         ZStack {
             ThemeProvider(theme).colors.backgroundColors.primary.color
@@ -46,8 +50,8 @@ public struct HomeView: View {
             viewModel.initializeDependencies(dataDependencies)
             await viewModel.onViewAppear()
         }
-        .bottomSheet(isPresented: $viewModel.isBottomSheetPresented) {
-            HomeViewBottomSheet()
+        .sheet(item: $activeSheet) { route in
+            HomeViewBottomSheet(route: route)
                 .environment(viewModel)
         }
     }
@@ -228,11 +232,9 @@ private extension HomeView {
 }
 
 #if DEBUG
-#Preview {
-
-    @Previewable @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
-
-    HomeView()
-        .preferredTheme(.defaultTheme)
-}
+//#Preview {
+//    @Previewable @State var sheet: AppSheetRoute? = nil
+//    HomeView(activeSheet: $sheet, navigationHandler: )
+//        .preferredTheme(.defaultTheme)
+//}
 #endif // DEBUG

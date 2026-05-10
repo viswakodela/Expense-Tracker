@@ -30,7 +30,7 @@ struct RootTabBarView: View {
     private var homeTab: some View {
         @Bindable var appCoordinator = appCoordinator
         return NavigationStack(path: $appCoordinator.homePath) {
-            HomeView()
+            HomeView(activeSheet: $appCoordinator.sheet, navigationHandler: appCoordinator)
         }
         .tabItem {
             Image(systemName: AppTab.home.icon(isSelected: appCoordinator.selectedTab == .home))

@@ -181,9 +181,9 @@ struct MonthlyBudgetView: View {
 }
 
 #if DEBUG
-#Preview {
-    MonthlyBudgetView(budgetDomain: nil)
-        .preferredTheme(.defaultTheme)
-        .environment(HomeViewModel())
-}
+//#Preview {
+//    MonthlyBudgetView(budgetDomain: nil)
+//        .preferredTheme(.defaultTheme)
+//        .environment(HomeViewModel(navigationHandler: ))
+//}
 #endif

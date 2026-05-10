@@ -8,8 +8,9 @@
 import SwiftUI
 import CoreNavigation
 
+@MainActor
 @Observable
-final class AppCoordinator {
+final class AppCoordinator: NavigationRouter {
     var selectedTab: AppTab = .home
     var homePath: [HomeRoutes] = []
     var analyticsPath: [AnalyticsRoutes] = []
