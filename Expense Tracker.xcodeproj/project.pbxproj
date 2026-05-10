@@ -7,12 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		BD06005E2FB11A8B006741E6 /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BD339CF42F9A90DE00519C2D /* MobileDesignSystem */; };
-		BD06005F2FB11A8B006741E6 /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD7342542F9ACE8B0049A766 /* HomeFeature */; };
-		BD0600602FB11A8B006741E6 /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD359CE42F9D41EC00F2B33E /* CoreNavigation */; };
-		BD0600612FB11A8B006741E6 /* ExpenseTrackerData in Frameworks */ = {isa = PBXBuildFile; productRef = BDAD22CE2FA1C371001A3C43 /* ExpenseTrackerData */; };
-		BD0600622FB11A8B006741E6 /* AnalyticsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0A72FACEC2600EB3B0F /* AnalyticsFeature */; };
-		BD0600632FB11A8B006741E6 /* ExpenseTrackerCore in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0AD2FACEC4B00EB3B0F /* ExpenseTrackerCore */; };
 		BD64D0982FACEBE500EB3B0F /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD598A9A2FACEA22007FDB3F /* HomeFeature */; };
 		BD64D0A52FACEC1100EB3B0F /* Utilities in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0A42FACEC1100EB3B0F /* Utilities */; };
 		BD64D0AB2FACEC3A00EB3B0F /* CoreNavigation in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0AA2FACEC3A00EB3B0F /* CoreNavigation */; };
@@ -52,12 +46,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BD0600632FB11A8B006741E6 /* ExpenseTrackerCore in Frameworks */,
-				BD0600622FB11A8B006741E6 /* AnalyticsFeature in Frameworks */,
-				BD0600612FB11A8B006741E6 /* ExpenseTrackerData in Frameworks */,
-				BD0600602FB11A8B006741E6 /* CoreNavigation in Frameworks */,
-				BD06005F2FB11A8B006741E6 /* HomeFeature in Frameworks */,
-				BD06005E2FB11A8B006741E6 /* MobileDesignSystem in Frameworks */,
 				BD64D0982FACEBE500EB3B0F /* HomeFeature in Frameworks */,
 				BD8390542F9D947C001599FB /* MobileDesignSystem in Frameworks */,
 				BD7AA7342F9AD047006B6D9E /* AnalyticsFeature in Frameworks */,

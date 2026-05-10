@@ -27,10 +27,10 @@ let package = Package(
         .target(
             name: "HomeFeature",
             dependencies: [
-                .product(name: "MobileDesignSystem", package: "MobileDesignSystem"),
-                .product(name: "ExpenseTrackerCore", package: "ExpenseTrackerCore"),
-                .product(name: "Utilities", package: "Utilities"),
-                .product(name: "CoreNavigation", package: "CoreNavigation")
+                "MobileDesignSystem",
+                "ExpenseTrackerCore",
+                "Utilities",
+                "CoreNavigation"
             ]
         ),
         .testTarget(

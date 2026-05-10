@@ -24,7 +24,7 @@ let package = Package(
             name: "ExpenseTrackerData",
             dependencies: [
                 "ExpenseTrackerCore",
-                .product(name: "Utilities", package: "Utilities")
+                "Utilities"
             ]
         ),
         .testTarget(
