@@ -8,19 +8,23 @@
 import SwiftUI
 import MobileDesignSystem
 import ExpenseTrackerCore
+import CoreNavigation
 
 public struct HomeView: View {
-    
+
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
+    @Binding private var activeSheet: AppSheetRoute?
     @State private var viewModel: HomeViewModel
+
     typealias LocalizedStrings = HomeViewModel.LocalizedStrings
     typealias SFSymbols = HomeViewModel.SFSymbols
 
-    public init() {
-        self.viewModel = .init()
+    public init(activeSheet: Binding<AppSheetRoute?>, navigationHandler: any NavigationRouter) {
+        self._activeSheet = activeSheet
+        self.viewModel = .init(navigationHandler: navigationHandler)
     }
-    
+
     public var body: some View {
         ZStack {
             ThemeProvider(theme).colors.backgroundColors.primary.color
@@ -46,16 +50,16 @@ public struct HomeView: View {
             viewModel.initializeDependencies(dataDependencies)
             await viewModel.onViewAppear()
         }
-        .bottomSheet(isPresented: $viewModel.isBottomSheetPresented) {
-            HomeViewBottomSheet()
+        .sheet(item: $activeSheet) { route in
+            HomeViewBottomSheet(route: route)
                 .environment(viewModel)
         }
     }
 
     @ViewBuilder
     private var heroCardView: some View {
-        if let heroBudgetModel = viewModel.heroCardModel, viewModel.hasMonthlyBudgetToPresent {
-            HeroCardView(heroBudgetModel: heroBudgetModel)
+        if let heroCardViewModel = viewModel.heroCardViewModel, viewModel.hasMonthlyBudgetToPresent {
+            HeroCardView(viewModel: heroCardViewModel)
                 .environment(viewModel)
         } else {
             setBudgetLimitCard
@@ -64,10 +68,8 @@ public struct HomeView: View {
 
     private var cardModels: some View {
         HStack(spacing: 14) {
-            ForEach(viewModel.cardInfoModels, id: \.id) { model in
-                let amountColor: Color = model.needsColorForAmountField ? infoCardBudgetStatusAmountTextColor : ThemeProvider(theme).colors.textColors.primary.color
-                let subtitleColor: Color = model.needsColorForSubtitleField ? infoCardBudgetStatusSubtitleTextColor : ThemeProvider(theme).colors.textColors.secondary.color
-                HomeSurfaceCardView(cardInfoModel: model, amountFieldColor: amountColor, subtitleColor: subtitleColor)
+            ForEach(viewModel.surfaceCardViewModels) { cardViewModel in
+                HomeSurfaceCardView(viewModel: cardViewModel)
             }
         }
         .frame(maxWidth: .infinity)
@@ -181,58 +183,11 @@ public struct HomeView: View {
     }
 }
 
-private extension HomeView {
-    var heroCardBackground: Color {
-        switch viewModel.budgetStatus {
-        case .onTrack:
-            ThemeProvider(theme).colors.backgroundColors.hero.color
-        case .nearLimit:
-            ThemeProvider(theme).colors.backgroundColors.heroWarning.color
-        case .overBudget:
-            ThemeProvider(theme).colors.backgroundColors.heroDanger.color
-        default:
-            ThemeProvider(theme).colors.backgroundColors.hero.color
-        }
-    }
-
-    var infoCardBudgetStatusAmountTextColor: Color {
-        guard let budgetStatus = viewModel.budgetStatus else {
-            return ThemeProvider(theme).colors.textColors.primary.color
-        }
-        switch budgetStatus {
-        case .onTrack:
-            return ThemeProvider(theme).colors.textColors.primary.color
-        case .nearLimit:
-            return ThemeProvider(theme).colors.semanticColors.warning.color
-        case .overBudget:
-            return ThemeProvider(theme).colors.semanticColors.danger.color
-        }
-    }
-
-    var infoCardBudgetStatusSubtitleTextColor: Color {
-        guard let budgetStatus = viewModel.budgetStatus else {
-            return ThemeProvider(theme).colors.textColors.secondary.color
-        }
-        if !viewModel.hasExpenses {
-            return ThemeProvider(theme).colors.textColors.link.color
-        }
-        switch budgetStatus {
-        case .onTrack:
-            return ThemeProvider(theme).colors.semanticColors.success.color
-        case .nearLimit:
-            return ThemeProvider(theme).colors.semanticColors.warning.color
-        case .overBudget:
-            return ThemeProvider(theme).colors.semanticColors.danger.color
-        }
-    }
-}
 
 #if DEBUG
-#Preview {
-
-    @Previewable @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
-
-    HomeView()
-        .preferredTheme(.defaultTheme)
-}
+//#Preview {
+//    @Previewable @State var sheet: AppSheetRoute? = nil
+//    HomeView(activeSheet: $sheet, navigationHandler: )
+//        .preferredTheme(.defaultTheme)
+//}
 #endif // DEBUG

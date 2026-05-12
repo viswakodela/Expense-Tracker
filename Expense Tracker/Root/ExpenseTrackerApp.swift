@@ -16,7 +16,7 @@ import ExpenseTrackerData
 struct Expense_TrackerApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
-    private let appRouter = AppRouter()
+    @State private var appCoordinator: AppCoordinator = .init()
     private let appDataDependencies: AppDataDependencies
     private let modelContainer: ModelContainer
 
@@ -29,7 +29,7 @@ struct Expense_TrackerApp: App {
         WindowGroup {
             RootTabBarView()
                 .preferredTheme(.defaultTheme)
-                .addRouter(appRouter)
+                .appCoordinator(appCoordinator)
                 .environment(\.appDataDependencies, AppDataDependencies.live(container: modelContainer))
             #if DEBUG
                 .environment(\.previewAppDataDependencies, AppDataDependencies.preview(container: modelContainer))

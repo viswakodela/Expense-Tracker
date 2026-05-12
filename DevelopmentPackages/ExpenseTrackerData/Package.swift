@@ -15,7 +15,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../ExpenseTrackerCore"),
-        .package(name: "Utilities", path: "../Utilities")
+        .package(path: "../Utilities")
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
@@ -24,12 +24,12 @@ let package = Package(
             name: "ExpenseTrackerData",
             dependencies: [
                 "ExpenseTrackerCore",
-                .product(name: "Utilities", package: "Utilities")
+                "Utilities"
             ]
         ),
         .testTarget(
             name: "ExpenseTrackerDataTests",
-            dependencies: ["ExpenseTrackerData", "ExpenseTrackerCore"]
+            dependencies: ["ExpenseTrackerData"]
         ),
     ],
     swiftLanguageModes: [.v6]

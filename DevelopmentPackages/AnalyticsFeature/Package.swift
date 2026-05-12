@@ -21,7 +21,7 @@ let package = Package(
         .target(
             name: "AnalyticsFeature",
             dependencies: [
-                .product(name: "MobileDesignSystem", package: "MobileDesignSystem")
+                "MobileDesignSystem"
             ]
         ),
         .testTarget(

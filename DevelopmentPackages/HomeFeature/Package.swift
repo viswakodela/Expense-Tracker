@@ -13,12 +13,12 @@ let package = Package(
             targets: ["HomeFeature"]
         ),
     ],
-//    dependencies: [.package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main")],
     dependencies: [
         // .package(url: "https://github.com/viswakodela/MobileDesignSystem.git", branch: "main"),
-        .package(name: "MobileDesignSystem", path: "../../../MobileDesignSystem"),
-        .package(name: "ExpenseTrackerCore", path: "../ExpenseTrackerCore"),
-        .package(name: "Utilities", path: "../Utilities")
+        .package(path: "../../../MobileDesignSystem"),
+        .package(path: "../ExpenseTrackerCore"),
+        .package(path: "../Utilities"),
+        .package(path: "../CoreNavigation"),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
@@ -26,9 +26,10 @@ let package = Package(
         .target(
             name: "HomeFeature",
             dependencies: [
-                .product(name: "MobileDesignSystem", package: "MobileDesignSystem"),
-                .product(name: "ExpenseTrackerCore", package: "ExpenseTrackerCore"),
-                .product(name: "Utilities", package: "Utilities")
+                "MobileDesignSystem",
+                "ExpenseTrackerCore",
+                "Utilities",
+                "CoreNavigation"
             ]
         ),
         .testTarget(

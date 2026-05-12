@@ -10,10 +10,11 @@ import MobileDesignSystem
 import ExpenseTrackerCore
 
 struct MonthlyBudgetView: View {
-    
+
     @Environment(\.preferredTheme) var theme: Theme
     @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
     @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
+
     @State private var viewModel: MonthlyBudgetViewModel
     @FocusState private var isTexFieldFocused: Bool
     private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings
@@ -50,12 +51,6 @@ struct MonthlyBudgetView: View {
             }
             .onChange(of: viewModel.amount) { _, amount in
                 viewModel.invalidatePresetSelectionIfNeeded(amount: amount ?? .zero)
-            }
-            .onChange(of: viewModel.savedMonthlyBudget) { _, newValue in
-                guard let newValue else { return }
-                Task {
-                    await parentViewModel.updateBudgetMonth(with: newValue)
-                }
             }
             .onTapGesture {
                 isTexFieldFocused = false
@@ -180,9 +175,9 @@ struct MonthlyBudgetView: View {
 }
 
 #if DEBUG
-#Preview {
-    MonthlyBudgetView(budgetDomain: nil)
-        .preferredTheme(.defaultTheme)
-        .environment(HomeViewModel())
-}
+//#Preview {
+//    MonthlyBudgetView(budgetDomain: nil)
+//        .preferredTheme(.defaultTheme)
+//        .environment(HomeViewModel(navigationHandler: ))
+//}
 #endif
