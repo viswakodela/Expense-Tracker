@@ -11,11 +11,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testHomeWithNoExpensesAndNoBudgetMonth() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
 
         #expect(sut.hasMonthlyBudgetToPresent == false)
@@ -32,11 +33,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testHomeWithNoExpensesAndHasBudgetMonth() async throws {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
 
         #expect(sut.hasMonthlyBudgetToPresent == true)
@@ -51,11 +53,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testHomeWithOrphanedExpensesAndNoBudgetMonth() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .onlyOrphanedExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .onlyOrphanedExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
 
         #expect(sut.hasMonthlyBudgetToPresent == false)
@@ -71,11 +74,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOnTrackExpenses() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .onTrackExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .onTrackExpenses)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .onTrackExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .onTrackExpenses)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
 
         #expect(sut.hasMonthlyBudgetToPresent == true)
@@ -87,11 +91,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testNearLimitExpenses() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .nearLimitExpenses)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .nearLimitExpenses)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
 
         #expect(sut.hasMonthlyBudgetToPresent == true)
@@ -103,11 +108,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOverBudgetExpenses() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .overBudgetExpenses)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .overBudgetExpenses)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
 
         #expect(sut.hasMonthlyBudgetToPresent == true)
@@ -119,11 +125,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOnTapOfSetBudgetFiresSheetAction() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
         sut.onTapOfSetBudget()
 
@@ -132,11 +139,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOnTapOfAddExpenseFiresSheetAction() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
         sut.onTapOfAddNewExpense()
 
@@ -145,11 +153,12 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testDismissBottomSheetFiresDismissAction() async {
-        let mockExpenseRepo: ExpenseRepositoryType = MockExpenseRepository(variation: .noExpenses)
-        let mockBudgetMonthRepo: BudgetMonthRepositoryType = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        let dependencies = AppDataDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
         router = MockNavigationRouter()
-        sut = HomeViewModel(navigationHandler: router)
-        sut.initializeDependencies(.init(expensesRepository: mockExpenseRepo, budgetMonthRepository: mockBudgetMonthRepo))
+        sut = HomeViewModel(navigationHandler: router, dependencies: dependencies)
         await sut.onViewAppear()
         await sut.dismissBottomSheet(withRefresh: false)
 

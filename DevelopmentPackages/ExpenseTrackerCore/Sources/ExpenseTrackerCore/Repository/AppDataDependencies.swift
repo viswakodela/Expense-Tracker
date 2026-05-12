@@ -19,20 +19,20 @@ public struct AppDataDependencies: Sendable {
         self.expensesRepository = expensesRepository
         self.budgetMonthRepository = budgetMonthRepository
     }
-}
 
-private struct AppDataDependenciesKey: EnvironmentKey {
-    static let defaultValue: AppDataDependencies? = nil
-}
+    // MARK: - Shared instance
+    nonisolated(unsafe) private static var _shared: AppDataDependencies?
 
-public extension EnvironmentValues {
-    var appDataDependencies: AppDataDependencies? {
-        get { self[AppDataDependenciesKey.self] }
-        set { self[AppDataDependenciesKey.self] = newValue }
+    /// The single app-wide instance. Crashes with a clear message if accessed before `configure(with:)` is called.
+    public static var shared: AppDataDependencies {
+        guard let instance = _shared else {
+            fatalError("AppDataDependencies.shared accessed before configure(with:) was called. Call AppDataDependencies.configure(with:) in App.init().")
+        }
+        return instance
     }
 
-    var previewAppDataDependencies: AppDataDependencies? {
-        get { self[AppDataDependenciesKey.self] }
-        set { self[AppDataDependenciesKey.self] = newValue }
+    /// Call once from `App.init()` before any view is rendered.
+    public static func configure(with instance: AppDataDependencies) {
+        _shared = instance
     }
 }

@@ -12,7 +12,6 @@ import ExpenseTrackerCore
 struct MonthlyBudgetView: View {
 
     @Environment(\.preferredTheme) var theme: Theme
-    @Environment(\.appDataDependencies) var appDataDependencies: AppDataDependencies?
     @Environment(HomeViewModel.self) var parentViewModel: HomeViewModel
 
     @State private var viewModel: MonthlyBudgetViewModel
@@ -46,7 +45,6 @@ struct MonthlyBudgetView: View {
             }
             .padding(.top, 30)
             .onAppear {
-                viewModel.initializeDependencies(appDataDependencies)
                 viewModel.onViewAppear()
             }
             .onChange(of: viewModel.amount) { _, amount in

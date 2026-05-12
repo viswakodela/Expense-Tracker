@@ -13,7 +13,6 @@ import CoreNavigation
 public struct HomeView: View {
 
     @Environment(\.preferredTheme) private var theme: Theme
-    @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
     @Binding private var activeSheet: AppSheetRoute?
     @State private var viewModel: HomeViewModel
 
@@ -47,7 +46,6 @@ public struct HomeView: View {
         }
         .toolbar(.hidden)
         .task {
-            viewModel.initializeDependencies(dataDependencies)
             await viewModel.onViewAppear()
         }
         .sheet(item: $activeSheet) { route in

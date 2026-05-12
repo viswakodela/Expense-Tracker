@@ -19,20 +19,23 @@ final class MonthlyBudgetViewModel {
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
     private var isUserUpdatingBudget: Bool = false
 
-    private var dataDependencies: AppDataDependencies?
+    private let expensesRepository: any ExpenseRepositoryType
+    private let budgetMonthRepository: any BudgetMonthRepositoryType
     private let calendar: Calendar
 
-    init(calendar: Calendar = .current, budgetDomain: BudgetMonthDomain?) {
+    init(
+        calendar: Calendar = .current,
+        budgetDomain: BudgetMonthDomain?,
+        dependencies: AppDataDependencies = .shared
+    ) {
         self.calendar = calendar
         self.savedMonthlyBudget = budgetDomain
+        self.expensesRepository = dependencies.expensesRepository
+        self.budgetMonthRepository = dependencies.budgetMonthRepository
     }
 
     func onViewAppear() {
         updateMonthlyBudgetIfNeeded()
-    }
-
-    func initializeDependencies(_ dataDependencies: AppDataDependencies?) {
-        self.dataDependencies = dataDependencies
     }
 
     private func updateMonthlyBudgetIfNeeded() {
@@ -58,7 +61,7 @@ final class MonthlyBudgetViewModel {
     }
     
     func onTapOfSaveBudgetLimit() async {
-        guard let amount, let budgetMonthRepository = dataDependencies?.budgetMonthRepository else {
+        guard let amount else {
             return
         }
 
@@ -89,15 +92,11 @@ final class MonthlyBudgetViewModel {
     }
 
     private func checkAnyOrphanedExpensesAvailable() async -> [ExpenseDomain] {
-        guard let expenseRepository = dataDependencies?.expensesRepository else {
-            return []
-        }
-
         let date: Date = .now
         let startDate = calendar.startOfMonth(for: date)
         let endDate = calendar.endOfMonth(for: date)
         do {
-            return try await expenseRepository.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: .max)
+            return try await expensesRepository.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: .max)
         } catch {
             print("Error fetching Orphaned expanses: \(error)")
             return []
@@ -105,11 +104,8 @@ final class MonthlyBudgetViewModel {
     }
 
     private func deleteOrphanedExpenses(expenses: [ExpenseDomain]) async {
-        guard let expenseRepository = dataDependencies?.expensesRepository else {
-            return
-        }
         do {
-            try await expenseRepository.deleteAllOrphanedExpenses(expenses)
+            try await expensesRepository.deleteAllOrphanedExpenses(expenses)
         } catch {
             print("Failed deleting orphaned expenses: \(error)")
         }

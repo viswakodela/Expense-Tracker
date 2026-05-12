@@ -15,7 +15,6 @@ struct AddExpenseBottomSheetView: View {
 
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(HomeViewModel.self) private var parentViewModel: HomeViewModel
-    @Environment(\.appDataDependencies) private var appDataDependencies: AppDataDependencies?
     @State private var viewModel: AddExpenseBottomSheetViewModel
     @FocusState private var isTexFieldFocused: Bool
     @FocusState private var focusFieldState: AddExpenseBottomSheetViewModel.Field?
@@ -59,9 +58,6 @@ struct AddExpenseBottomSheetView: View {
                 viewModel.handleDismissAttempt()
             }
         )
-        .onAppear {
-            viewModel.injectDataDependencies(appDataDependencies)
-        }
     }
 
     // MARK: - Sheet Title

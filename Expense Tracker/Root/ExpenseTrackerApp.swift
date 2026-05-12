@@ -22,7 +22,9 @@ struct Expense_TrackerApp: App {
 
     init() {
         modelContainer = ModelContainerFactory.live
-        appDataDependencies = .live(container: modelContainer)
+        let dependencies = AppDataDependencies.live(container: modelContainer)
+        appDataDependencies = dependencies
+        AppDataDependencies.configure(with: dependencies)
     }
 
     var body: some Scene {
@@ -30,9 +32,7 @@ struct Expense_TrackerApp: App {
             RootTabBarView()
                 .preferredTheme(.defaultTheme)
                 .appCoordinator(appCoordinator)
-                .environment(\.appDataDependencies, AppDataDependencies.live(container: modelContainer))
             #if DEBUG
-                .environment(\.previewAppDataDependencies, AppDataDependencies.preview(container: modelContainer))
                 .onAppear {
                     let coreDataPath: String = URL.applicationSupportDirectory.path(percentEncoded: false)
                     print(coreDataPath)
