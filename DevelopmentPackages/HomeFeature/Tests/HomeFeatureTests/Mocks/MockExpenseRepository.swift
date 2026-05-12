@@ -43,6 +43,18 @@ final class MockExpenseRepository: ExpenseRepositoryType, @unchecked Sendable {
     func deleteAllOrphanedExpenses(_ expenses: [ExpenseDomain]) async throws {
         orphanedExpenses = []
     }
+
+    func fetchDueRecurringExpenses(before date: Date) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
+        []
+    }
+
+    func updateNextOccurrence(id: UUID, to nextDate: Date) async throws {
+
+    }
+
+    func deactivateRecurring(id: UUID) async throws {
+
+    }
 }
 
 extension MockExpenseRepository {
