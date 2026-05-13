@@ -7,7 +7,6 @@
 
 import SwiftUI
 import MobileDesignSystem
-import ExpenseTrackerCore
 
 struct MonthlyBudgetView: View {
 
@@ -18,8 +17,8 @@ struct MonthlyBudgetView: View {
     @FocusState private var isTexFieldFocused: Bool
     private typealias LocalizedStrings = MonthlyBudgetViewModel.LocalizedStrings
     
-    init(budgetDomain: BudgetMonthDomain?) {
-        self._viewModel = State(initialValue: MonthlyBudgetViewModel(budgetDomain: budgetDomain))
+    init(mode: MonthlyBudgetViewModel.Mode) {
+        self._viewModel = State(initialValue: MonthlyBudgetViewModel(mode: mode))
     }
     
     var body: some View {

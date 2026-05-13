@@ -126,6 +126,18 @@ extension HomeViewModel {
     var hasMonthlyBudgetToPresent: Bool {
         budgetMonthDomain?.limit != nil
     }
+
+    var monthlyBudgetMode: MonthlyBudgetViewModel.Mode {
+        guard let domain = budgetMonthDomain, let limit = domain.limit else {
+            return .add
+        }
+        return .edit(
+            limit: limit,
+            rolloverEnabled: domain.rolloverEnabled,
+            month: domain.month,
+            year: domain.year
+        )
+    }
 }
 
 extension HomeViewModel {
