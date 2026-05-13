@@ -10,8 +10,8 @@ struct HomeViewModelTests {
     private var router: MockNavigationRouter!
 
     @Test
-    mutating func testHomeWithNoExpensesAndNoBudgetMonth() async {
-        let dependencies = AppDataDependencies(
+    mutating func testHomeWithNoExpensesAndNoBudgetMonth() async throws {
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -28,12 +28,17 @@ struct HomeViewModelTests {
         #expect(sut.surfaceCardViewModels[1].content == "$0")
         let days = Calendar.current.daysRemaining(in: .now)
         #expect(sut.surfaceCardViewModels[1].subtitle == "\(days) days left")
-        #expect(sut.heroCardViewModel == nil)
+        let heroCardViewModel: HeroCardViewModel = try #require(sut.heroCardViewModel)
+        #expect(heroCardViewModel.cardTitle == "Total spent this month")
+        #expect(heroCardViewModel.totalSpent == "")
+        #expect(heroCardViewModel.overallLimit == "")
+        #expect(heroCardViewModel.percentageUsedText == "")
+        #expect(heroCardViewModel.progressBarValue == .zero)
     }
 
     @Test
     mutating func testHomeWithNoExpensesAndHasBudgetMonth() async throws {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
         )
@@ -52,8 +57,8 @@ struct HomeViewModelTests {
     }
 
     @Test
-    mutating func testHomeWithOrphanedExpensesAndNoBudgetMonth() async {
-        let dependencies = AppDataDependencies(
+    mutating func testHomeWithOrphanedExpensesAndNoBudgetMonth() async throws {
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .onlyOrphanedExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -69,12 +74,17 @@ struct HomeViewModelTests {
         #expect(sut.surfaceCardViewModels[1].title == "Avg. per day")
         let days = Calendar.current.daysRemaining(in: .now)
         #expect(sut.surfaceCardViewModels[1].subtitle == "\(days) days left")
-        #expect(sut.heroCardViewModel == nil)
+        let heroCardViewModel: HeroCardViewModel = try #require(sut.heroCardViewModel)
+        #expect(heroCardViewModel.cardTitle == "Total spent this month")
+        #expect(heroCardViewModel.totalSpent == "")
+        #expect(heroCardViewModel.overallLimit == "")
+        #expect(heroCardViewModel.percentageUsedText == "")
+        #expect(heroCardViewModel.progressBarValue == .zero)
     }
 
     @Test
     mutating func testOnTrackExpenses() async {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .onTrackExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .onTrackExpenses)
         )
@@ -91,7 +101,7 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testNearLimitExpenses() async {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .nearLimitExpenses)
         )
@@ -108,7 +118,7 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOverBudgetExpenses() async {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .overBudgetExpenses)
         )
@@ -125,7 +135,7 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOnTapOfSetBudgetFiresSheetAction() async {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -139,7 +149,7 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testOnTapOfAddExpenseFiresSheetAction() async {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -153,7 +163,7 @@ struct HomeViewModelTests {
 
     @Test
     mutating func testDismissBottomSheetFiresDismissAction() async {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )

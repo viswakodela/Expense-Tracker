@@ -14,7 +14,7 @@ struct MonthlyBudgetViewModelTests {
 
     @Test
     func testAddMonthlyBudget() async throws {
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -29,7 +29,7 @@ struct MonthlyBudgetViewModelTests {
     @Test
     func testUpdateMonthlyBudget() async throws {
         // Given
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -55,7 +55,7 @@ struct MonthlyBudgetViewModelTests {
     @Test
     func invalidatePresetAmountsIfUserUpdateAmount() async throws {
         // Given
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
@@ -76,7 +76,7 @@ struct MonthlyBudgetViewModelTests {
     func addingOrphanedExpensesToBudgetMonth() async throws {
         // Given
         let mockExpenseRepo = MockExpenseRepository(variation: .onlyOrphanedExpenses)
-        let dependencies = AppDataDependencies(
+        let dependencies = AppDependencies(
             expensesRepository: mockExpenseRepo,
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
         )
