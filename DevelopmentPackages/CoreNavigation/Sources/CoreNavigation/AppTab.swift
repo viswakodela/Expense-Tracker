@@ -8,6 +8,7 @@
 public enum AppTab: Int, Hashable, Sendable {
     case home
     case analytics
+    case search
 }
 
 public extension AppTab {
@@ -17,6 +18,8 @@ public extension AppTab {
             "Home"
         case .analytics:
             "Analytics"
+        case .search:
+            "Search"
         }
     }
 
@@ -26,6 +29,8 @@ public extension AppTab {
             "house.fill"
         case .analytics:
             "chart.pie.fill"
+        case .search:
+            "magnifyingglass"
         }
     }
 
@@ -35,6 +40,8 @@ public extension AppTab {
             "house"
         case .analytics:
             "chart.pie"
+        case .search:
+            "magnifyingglass"
         }
     }
 

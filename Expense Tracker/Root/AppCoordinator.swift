@@ -14,6 +14,7 @@ final class AppCoordinator: NavigationRouter {
     var selectedTab: AppTab = .home
     var homePath: [HomeRoutes] = []
     var analyticsPath: [AnalyticsRoutes] = []
+    var searchPath: [SearchRoutes] = []
     var sheet: AppSheetRoute?
     var fullSheet: AppFullSheet?
 
@@ -52,6 +53,8 @@ final class AppCoordinator: NavigationRouter {
             homePath.removeLast()
         case .analytics:
             analyticsPath.removeLast()
+        case .search:
+            searchPath.removeLast()
         }
     }
 
@@ -63,6 +66,9 @@ final class AppCoordinator: NavigationRouter {
         case .analytics:
             guard !analyticsPath.isEmpty else { return }
             analyticsPath.removeLast(analyticsPath.count)
+        case .search:
+            guard !searchPath.isEmpty else { return }
+            searchPath.removeLast(searchPath.count)
         }
     }
 
