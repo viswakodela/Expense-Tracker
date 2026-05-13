@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BD9E18C92FB4070100DE9F8E /* SearchFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD9E18C82FB4070100DE9F8E /* SearchFeature */; };
 		BDBC8A342FB121EA0049FE82 /* Utilities in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0A42FACEC1100EB3B0F /* Utilities */; };
 		BDDC6A2F2FB1225600F69F0F /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */; };
 		BDDC6A302FB1225600F69F0F /* HomeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD598A9A2FACEA22007FDB3F /* HomeFeature */; };
@@ -53,6 +54,7 @@
 				BDDC6A302FB1225600F69F0F /* HomeFeature in Frameworks */,
 				BDDC6A2F2FB1225600F69F0F /* MobileDesignSystem in Frameworks */,
 				BDBC8A342FB121EA0049FE82 /* Utilities in Frameworks */,
+				BD9E18C92FB4070100DE9F8E /* SearchFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -110,6 +112,7 @@
 				BD64D0AA2FACEC3A00EB3B0F /* CoreNavigation */,
 				BD64D0AD2FACEC4B00EB3B0F /* ExpenseTrackerCore */,
 				BD64D0B02FACEC6200EB3B0F /* ExpenseTrackerData */,
+				BD9E18C82FB4070100DE9F8E /* SearchFeature */,
 			);
 			productName = "Expense Tracker";
 			productReference = BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */;
@@ -147,6 +150,7 @@
 				BD64D0A92FACEC3A00EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/CoreNavigation" */,
 				BD64D0AC2FACEC4B00EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/ExpenseTrackerCore" */,
 				BD64D0AF2FACEC6200EB3B0F /* XCLocalSwiftPackageReference "DevelopmentPackages/ExpenseTrackerData" */,
+				BD9E18C72FB4070100DE9F8E /* XCLocalSwiftPackageReference "DevelopmentPackages/SearchFeature" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BDD0B5D62F956D6B007602B5 /* Products */;
@@ -439,6 +443,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = DevelopmentPackages/ExpenseTrackerData;
 		};
+		BD9E18C72FB4070100DE9F8E /* XCLocalSwiftPackageReference "DevelopmentPackages/SearchFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = DevelopmentPackages/SearchFeature;
+		};
 		BDE9D5A42F9D60DB00A9CE64 /* XCLocalSwiftPackageReference "../MobileDesignSystem" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../MobileDesignSystem;
@@ -469,6 +477,10 @@
 		BD64D0B02FACEC6200EB3B0F /* ExpenseTrackerData */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ExpenseTrackerData;
+		};
+		BD9E18C82FB4070100DE9F8E /* SearchFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SearchFeature;
 		};
 		BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;

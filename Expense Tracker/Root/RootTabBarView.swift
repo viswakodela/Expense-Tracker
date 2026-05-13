@@ -11,6 +11,7 @@ import MobileDesignSystem
 import CoreNavigation
 import HomeFeature
 import AnalyticsFeature
+import SearchFeature
 import ExpenseTrackerCore
 
 struct RootTabBarView: View {
@@ -23,6 +24,8 @@ struct RootTabBarView: View {
         TabView(selection: $appCoordinator.selectedTab) {
             homeTab
             analyticsTab
+            searchTab
+                .toolbarRole(.automatic)
         }
         .tint(ThemeProvider(theme).colors.brandColors.active.color)
     }
@@ -49,6 +52,18 @@ struct RootTabBarView: View {
             Text(AppTab.analytics.tabName)
         }
         .tag(AppTab.analytics)
+    }
+
+    private var searchTab: some View {
+        @Bindable var appCoordinator = appCoordinator
+        return NavigationStack(path: $appCoordinator.searchPath) {
+            SearchView()
+        }
+        .tabItem {
+            Image(systemName: AppTab.search.icon(isSelected: appCoordinator.selectedTab == .search))
+            Text(AppTab.search.tabName)
+        }
+        .tag(AppTab.search)
     }
 }
 

@@ -20,6 +20,10 @@ public enum AnalyticsRoutes: Hashable, Sendable {
     case none
 }
 
+public enum SearchRoutes: Hashable, Sendable {
+    case none
+}
+
 public enum AppSheetRoute: Equatable, Sendable, Identifiable {
     public var id: String {
         switch self {
