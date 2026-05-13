@@ -27,6 +27,10 @@ struct MonthlyBudgetView: View {
                 .ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 8) {
+                    if viewModel.showUnsavedWarning {
+                        unsavedChangesWarning
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     screenTitle
                     screenSubtitle
                     currencyInputField
@@ -58,16 +62,41 @@ struct MonthlyBudgetView: View {
                 }
             )
         }
+        .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
+        .background(
+            SheetDismissAttemptDetector {
+                viewModel.handleDismissAttempt()
+            }
+        )
     }
-    
+
+    private var unsavedChangesWarning: some View {
+        UnsavedChangesWarningView(
+            pills: viewModel.unsavedPills,
+            onKeepEditing: {
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    viewModel.showUnsavedWarning = false
+                }
+            },
+            onDiscard: {
+                viewModel.showUnsavedWarning = false
+                Task {
+                    await parentViewModel.dismissBottomSheet(withRefresh: false)
+                }
+            }
+        )
+    }
+
     private var screenTitle: some View {
         HStack(alignment: .center) {
             Text(LocalizedStrings.screenTitle)
                 .textStyle(.pageTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Spacer()
             Button {
-                Task {
-                    await parentViewModel.dismissBottomSheet(withRefresh: false)
+                if viewModel.handleDismissAttempt() {
+                    Task {
+                        await parentViewModel.dismissBottomSheet(withRefresh: false)
+                    }
                 }
             } label: {
                 Image(systemName: "xmark")

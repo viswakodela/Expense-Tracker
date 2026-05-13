@@ -7,6 +7,7 @@
 
 import SwiftUI
 import ExpenseTrackerCore
+import MobileDesignSystem
 
 @MainActor
 @Observable
@@ -24,11 +25,48 @@ final class MonthlyBudgetViewModel {
     var amount: Double?
     var selectedPresetBudgetAmount: Double?
     var isRollOverToggleOn: Bool = false
+    var showUnsavedWarning: Bool = false
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
+
+    var hasUnsavedChanges: Bool {
+        switch mode {
+        case .add:
+            return (amount ?? 0) > 0 || isRollOverToggleOn
+        case .edit(let originalLimit, let originalRollover, _, _):
+            return amount != originalLimit || isRollOverToggleOn != originalRollover
+        }
+    }
+
+    var unsavedPills: [UnsavedPill] {
+        var pills: [UnsavedPill] = []
+        guard let amount, amount > 0 else {
+            return pills
+        }
+        if case .edit(let limit, let originalRollover, let month, let year) = mode {
+            if self.amount != limit {
+                pills.append(
+                    .init(
+                        label: currencyConverter.string(from: amount, maxFractionDigits: 0),
+                        color: ThemeProvider(.defaultTheme).colors.semanticColors.purple.color
+                    )
+                )
+            }
+            if isRollOverToggleOn != originalRollover {
+                pills.append(
+                    .init(
+                        label: "Rollover changed",
+                        color: ThemeProvider(.defaultTheme).colors.brandColors.active.color
+                    )
+                )
+            }
+        }
+        return pills
+    }
 
     // MARK: - Injected
 
     private let mode: Mode
+    private let currencyConverter: CurrencyConverter
     private let expensesRepository: any ExpenseRepositoryType
     private let budgetMonthRepository: any BudgetMonthRepositoryType
     private let calendar: Calendar
@@ -36,10 +74,12 @@ final class MonthlyBudgetViewModel {
     init(
         mode: Mode,
         calendar: Calendar = .current,
+        currencyConverter: CurrencyConverter = .shared,
         dependencies: AppDependencies = .shared
     ) {
         self.mode = mode
         self.calendar = calendar
+        self.currencyConverter = currencyConverter
         self.expensesRepository = dependencies.expensesRepository
         self.budgetMonthRepository = dependencies.budgetMonthRepository
     }
@@ -53,6 +93,17 @@ final class MonthlyBudgetViewModel {
     }
 
     // MARK: - Actions
+
+    /// Returns `true` when the sheet can be dismissed immediately (no unsaved changes).
+    /// Returns `false` and shows the unsaved-changes banner when there are pending edits.
+    @discardableResult
+    func handleDismissAttempt() -> Bool {
+        guard hasUnsavedChanges else { return true }
+        withAnimation(.easeInOut(duration: 0.18)) {
+            showUnsavedWarning = true
+        }
+        return false
+    }
 
     func onTapOfPreset(amount: Double) {
         self.selectedPresetBudgetAmount = amount
