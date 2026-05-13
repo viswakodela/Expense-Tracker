@@ -16,7 +16,6 @@ import CoreNavigation
 final class HomeViewModel {
     // MARK: Observables
     private(set) var budgetMonthDomain: BudgetMonthDomain?
-    private var isViewAppeared: Bool = false
 
     // ChildViewModels
     private(set) var heroCardViewModel: HeroCardViewModel?
@@ -25,7 +24,8 @@ final class HomeViewModel {
 
     // MARK: Injected
     private let navigationHandler: any NavigationRouter
-    private var dataDependency: AppDataDependencies?
+    private let expensesRepository: any ExpenseRepositoryType
+    private let budgetMonthRepository: any BudgetMonthRepositoryType
     let currencyConverter: CurrencyConverter
     private let dateConverter: DateConverter
     private let numericConverter: NumericConverter
@@ -33,37 +33,30 @@ final class HomeViewModel {
 
     init(
         navigationHandler: any NavigationRouter,
+        dependencies: AppDependencies = .shared,
         currencyConverter: CurrencyConverter = .shared,
         dateConverter: DateConverter = .shared,
         numericConverter: NumericConverter = .default,
         calendar: Calendar = .current
     ) {
         self.navigationHandler = navigationHandler
+        self.expensesRepository = dependencies.expensesRepository
+        self.budgetMonthRepository = dependencies.budgetMonthRepository
         self.currencyConverter = currencyConverter
         self.dateConverter = dateConverter
         self.numericConverter = numericConverter
         self.calendar = calendar
-    }
-
-    /// Injects the data layer dependencies required for repository access.
-    func initializeDependencies(_ dataDependency: AppDataDependencies?) {
-        self.dataDependency = dataDependency
-
-        guard !isViewAppeared else {
-            return
-        }
         initializeChildViewModels()
     }
 
     /// Called when the home view appears; triggers an initial budget fetch for the current month.
     func onViewAppear() async {
-        isViewAppeared = true
         await fetchBudgetMonth()
         let orphanedExpenses: [ExpenseDomain] = await fetchOrphanedExpenses()
 
         heroCardViewModel?.update(with: budgetMonthDomain)
         surfaceCardViewModels.forEach { $0.update(with: budgetMonthDomain, orphanedExpenses: orphanedExpenses) }
-        await recentExpensesViewModel?.updateData(with: dataDependency?.expensesRepository)
+        await recentExpensesViewModel?.updateData(with: expensesRepository)
     }
 
     private func initializeChildViewModels() {
@@ -101,10 +94,6 @@ private extension HomeViewModel {
         await onViewAppear()
     }
     func fetchBudgetMonth() async {
-        guard let budgetMonthRepository = dataDependency?.budgetMonthRepository else {
-            return
-        }
-
         do {
             let month: Int = calendar.month(from: .now)
             let year: Int = calendar.year(from: .now)
@@ -120,10 +109,6 @@ private extension HomeViewModel {
     }
 
     func fetchOrphanedExpenses() async -> [ExpenseDomain] {
-        guard let expensesRepository = dataDependency?.expensesRepository else {
-            return []
-        }
-
         let date: Date = .now
         let startDate = calendar.startOfMonth(for: date)
         let endDate = calendar.endOfMonth(for: date)

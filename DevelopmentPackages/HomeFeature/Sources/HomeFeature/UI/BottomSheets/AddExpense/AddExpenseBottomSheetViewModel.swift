@@ -122,20 +122,18 @@ final class AddExpenseBottomSheetViewModel {
     private let calendar: Calendar
     private let currencyConverter: CurrencyConverter
     private let dateConverter: DateConverter
-    private var dataDependencies: AppDataDependencies?
+    private let expensesRepository: any ExpenseRepositoryType
 
     init(
         currencyConverter: CurrencyConverter = .shared,
         dateConverter: DateConverter = .shared,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        dependencies: AppDependencies = .shared
     ) {
         self.currencyConverter = currencyConverter
         self.dateConverter = dateConverter
         self.calendar = calendar
-    }
-
-    func injectDataDependencies(_ dependencies: AppDataDependencies?) {
-        self.dataDependencies = dependencies
+        self.expensesRepository = dependencies.expensesRepository
     }
 
     // MARK: Actions
@@ -164,8 +162,7 @@ final class AddExpenseBottomSheetViewModel {
     }
 
     private func saveAsRecurring(amount: Double, category: ExpenseCategory) async -> Bool {
-        guard let frequency = recurringFrequency,
-              let expensesRepo = dataDependencies?.expensesRepository else {
+        guard let frequency = recurringFrequency else {
             return false
         }
         do {
@@ -181,7 +178,7 @@ final class AddExpenseBottomSheetViewModel {
             )
             let month = calendar.month(from: selectedDate)
             let year = calendar.year(from: selectedDate)
-            try await expensesRepo.addExpense(expense, month: month, year: year)
+            try await expensesRepository.addExpense(expense, month: month, year: year)
             return true
         } catch {
             print("Error saving recurring expense: \(error)")
@@ -190,7 +187,6 @@ final class AddExpenseBottomSheetViewModel {
     }
 
     private func saveAsSingle(amount: Double, category: ExpenseCategory) async -> Bool {
-        guard let expensesRepo = dataDependencies?.expensesRepository else { return false }
         do {
             let expense = ExpenseDomain(
                 amount: amount,
@@ -201,7 +197,7 @@ final class AddExpenseBottomSheetViewModel {
             )
             let month = calendar.month(from: selectedDate)
             let year = calendar.year(from: selectedDate)
-            try await expensesRepo.addExpense(expense, month: month, year: year)
+            try await expensesRepository.addExpense(expense, month: month, year: year)
             return true
         } catch {
             print("Error while saving expense: \(error)")

@@ -59,6 +59,5 @@ import ExpenseTrackerCore
     let container = ModelContainerFactory.preview
     RootTabBarView()
         .appCoordinator(.init())
-        .environment(\.previewAppDataDependencies, .preview(container: container))
 }
 #endif

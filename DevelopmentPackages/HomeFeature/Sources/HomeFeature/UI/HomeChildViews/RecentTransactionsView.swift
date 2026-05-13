@@ -13,7 +13,6 @@ struct RecentTransactionsView: View {
 
     @Environment(\.preferredTheme) private var theme: Theme
     @Environment(HomeViewModel.self) private var parentViewModel: HomeViewModel
-    @Environment(\.appDataDependencies) private var dataDependencies: AppDataDependencies?
 
     @Bindable var viewModel: RecentTransactionsViewModel
 
