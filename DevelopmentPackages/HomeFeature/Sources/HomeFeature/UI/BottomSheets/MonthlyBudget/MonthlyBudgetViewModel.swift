@@ -37,6 +37,15 @@ final class MonthlyBudgetViewModel {
         }
     }
 
+    var canSave: Bool {
+        switch mode {
+        case .add:
+            return (amount ?? 0) > 0
+        case .edit(limit: let originalLimit, rolloverEnabled: let originalRollover, month: _, year: _):
+            return amount != originalLimit || isRollOverToggleOn != originalRollover
+        }
+    }
+
     var unsavedPills: [UnsavedPill] {
         var pills: [UnsavedPill] = []
         guard let amount, amount > 0 else {
@@ -117,8 +126,11 @@ final class MonthlyBudgetViewModel {
         }
     }
 
-    func onTapOfSaveBudgetLimit() async {
-        guard let amount else { return }
+    @discardableResult
+    func onTapOfSaveBudgetLimit() async -> Bool {
+        guard canSave, let amount else {
+            return false
+        }
 
         do {
             let orphanedExpenses = await fetchOrphanedExpenses()
@@ -138,7 +150,7 @@ final class MonthlyBudgetViewModel {
                     expenses: orphanedExpenses
                 )
                 try await budgetMonthRepository.addBudgetMonth(domain)
-
+                return true
             case .edit(_, _, let month, let year):
                 let existingExpenses = (try? await budgetMonthRepository.fetchBudgetFor(month: month, year: year))?.expenses ?? []
                 let domain = BudgetMonthDomain(
@@ -149,9 +161,11 @@ final class MonthlyBudgetViewModel {
                     expenses: existingExpenses + orphanedExpenses
                 )
                 try await budgetMonthRepository.updateBudgetMonth(with: domain)
+                return true
             }
         } catch {
             print(error)
+            return false
         }
     }
 

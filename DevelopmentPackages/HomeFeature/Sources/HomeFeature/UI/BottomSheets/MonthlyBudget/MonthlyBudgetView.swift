@@ -39,9 +39,6 @@ struct MonthlyBudgetView: View {
                         .padding(.bottom, 16)
                     rollOverToggleView
                         .padding(.bottom, 16)
-                    saveBudgetButton
-                        .padding(.bottom, 16)
-                    deleteBudgetButton
                 }
                 .padding(.vertical, 16)
                 .padding(.horizontal, 20)
@@ -62,6 +59,13 @@ struct MonthlyBudgetView: View {
                 }
             )
         }
+        .safeAreaInset(edge: .bottom, content: {
+            VStack(spacing: 16) {
+                saveBudgetButton
+                    .padding(.all, 16)
+                deleteBudgetButton
+            }
+        })
         .interactiveDismissDisabled(viewModel.hasUnsavedChanges)
         .background(
             SheetDismissAttemptDetector {
@@ -171,8 +175,9 @@ struct MonthlyBudgetView: View {
     private var saveBudgetButton: some View {
         Button {
             Task {
-                await viewModel.onTapOfSaveBudgetLimit()
-                await parentViewModel.dismissBottomSheet()
+                if await viewModel.onTapOfSaveBudgetLimit() {
+                    await parentViewModel.dismissBottomSheet()
+                }
             }
         } label: {
             Text(LocalizedStrings.saveBudgetLimitString)
@@ -180,7 +185,8 @@ struct MonthlyBudgetView: View {
                 .textStyle(.primaryButton(color: ThemeProvider(theme).colors.textColors.onHero.color))
         }
         .buttonStyle(.primary)
-
+        .opacity(viewModel.canSave ? 1 : 0.4)
+        .animation(.easeInOut(duration: 0.18), value: viewModel.canSave)
     }
 
     private var deleteBudgetButton: some View {
