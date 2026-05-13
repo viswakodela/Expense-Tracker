@@ -54,7 +54,7 @@ struct NoExpensesCardView: View {
         static let adddExpenses: String = "Add expenses"
         static let noExpensesTitle: String = "No expenses yet"
         static func noExpenseSubtitle(with month: AttributedString) -> AttributedString {
-            AttributedString("Tap + to log your first expense for + \(month).")
+            AttributedString("Tap + to log your first expense for ") + month + "."
         }
     }
 
