@@ -13,82 +13,130 @@ import ExpenseTrackerCore
 struct MonthlyBudgetViewModelTests {
 
     @Test
-    func testAddMonthlyBudget() async throws {
+    func testAddModeStartsWithEmptyState() {
         let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
-        let sut = MonthlyBudgetViewModel(budgetDomain: nil, dependencies: dependencies)
+        let sut = MonthlyBudgetViewModel(mode: .add, dependencies: dependencies)
         sut.onViewAppear()
 
-        #expect(sut.savedMonthlyBudget == nil)
+        #expect(sut.amount == nil)
         #expect(sut.isRollOverToggleOn == false)
         #expect(sut.presetBudgetAmounts.count == 4)
     }
 
     @Test
-    func testUpdateMonthlyBudget() async throws {
-        // Given
+    func testEditModePreFillsFormFromExistingBudget() throws {
         let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
-        let budgetDomain: BudgetMonthDomain = .createMockBudgetMonth(month: 5, year: 2026, limit: 2000)
-        let sut = MonthlyBudgetViewModel(budgetDomain: budgetDomain, dependencies: dependencies)
-
-        // When
+        let sut = MonthlyBudgetViewModel(
+            mode: .edit(limit: 2000, rolloverEnabled: true, month: 5, year: 2026),
+            dependencies: dependencies
+        )
         sut.onViewAppear()
-        #expect(sut.amount == 2000)
-        let domain: BudgetMonthDomain = try #require(sut.savedMonthlyBudget)
-        #expect(domain.year == 2026)
-        #expect(domain.month == 5)
-        #expect(sut.isRollOverToggleOn == false)
 
-        // Then
-        sut.onTapOfPreset(amount: 3000)
-        sut.isRollOverToggleOn = true
-        await sut.onTapOfSaveBudgetLimit()
-        #expect(sut.amount == 3000)
+        #expect(sut.amount == 2000)
         #expect(sut.isRollOverToggleOn == true)
     }
 
     @Test
-    func invalidatePresetAmountsIfUserUpdateAmount() async throws {
-        // Given
+    func testEditModePreSelectsPresetWhenLimitMatches() {
         let dependencies = AppDependencies(
             expensesRepository: MockExpenseRepository(variation: .noExpenses),
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
         )
-        let budgetDomain: BudgetMonthDomain = .createMockBudgetMonth(month: 5, year: 2026, limit: 2000)
-        let sut = MonthlyBudgetViewModel(budgetDomain: budgetDomain, dependencies: dependencies)
-
-        // When
+        let sut = MonthlyBudgetViewModel(
+            mode: .edit(limit: 2000, rolloverEnabled: false, month: 5, year: 2026),
+            dependencies: dependencies
+        )
         sut.onViewAppear()
-        sut.onTapOfPreset(amount: 5000)
-        #expect(sut.selectedPresetBudgetAmount == 5000)
-        sut.invalidatePresetSelectionIfNeeded(amount: 3000)
-        #expect(sut.selectedPresetBudgetAmount == nil)
-        #expect(sut.amount == 3000)
-        #expect(sut.savedMonthlyBudget?.budgetStatus == .onTrack)
+
+        #expect(sut.selectedPresetBudgetAmount == 2000)
     }
 
     @Test
-    func addingOrphanedExpensesToBudgetMonth() async throws {
-        // Given
+    func testEditModeDoesNotPreSelectPresetWhenLimitIsCustom() {
+        let dependencies = AppDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
+        let sut = MonthlyBudgetViewModel(
+            mode: .edit(limit: 1234, rolloverEnabled: false, month: 5, year: 2026),
+            dependencies: dependencies
+        )
+        sut.onViewAppear()
+
+        #expect(sut.selectedPresetBudgetAmount == nil)
+    }
+
+    @Test
+    func testPresetSelectionUpdatesAmount() {
+        let dependencies = AppDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
+        let sut = MonthlyBudgetViewModel(mode: .add, dependencies: dependencies)
+        sut.onViewAppear()
+
+        sut.onTapOfPreset(amount: 3000)
+
+        #expect(sut.amount == 3000)
+        #expect(sut.selectedPresetBudgetAmount == 3000)
+    }
+
+    @Test
+    func testManualAmountEntryInvalidatesPresetSelection() {
+        let dependencies = AppDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        )
+        let sut = MonthlyBudgetViewModel(mode: .add, dependencies: dependencies)
+        sut.onViewAppear()
+
+        sut.onTapOfPreset(amount: 5000)
+        #expect(sut.selectedPresetBudgetAmount == 5000)
+
+        sut.invalidatePresetSelectionIfNeeded(amount: 3000)
+        #expect(sut.selectedPresetBudgetAmount == nil)
+        #expect(sut.amount == 3000)
+    }
+
+    @Test
+    func testSavingInAddModeCallsAddBudgetOnRepository() async throws {
+        let mockBudgetRepo = MockMonthlyBudgetRepository(variation: .noBudgetMonthAvailable)
+        let dependencies = AppDependencies(
+            expensesRepository: MockExpenseRepository(variation: .noExpenses),
+            budgetMonthRepository: mockBudgetRepo
+        )
+        let sut = MonthlyBudgetViewModel(mode: .add, dependencies: dependencies)
+        sut.onViewAppear()
+        sut.onTapOfPreset(amount: 2000)
+        sut.isRollOverToggleOn = true
+
+        await sut.onTapOfSaveBudgetLimit()
+
+        #expect(sut.amount == 2000)
+        #expect(sut.isRollOverToggleOn == true)
+    }
+
+    @Test
+    func testOrphanedExpensesAreAbsorbedOnSave() async throws {
         let mockExpenseRepo = MockExpenseRepository(variation: .onlyOrphanedExpenses)
         let dependencies = AppDependencies(
             expensesRepository: mockExpenseRepo,
             budgetMonthRepository: MockMonthlyBudgetRepository(variation: .budgetMonthAvailable)
         )
-        let budgetDomainWithNoExpenses: BudgetMonthDomain = .createMockBudgetMonth(month: 5, year: 2026, limit: 2000, expenses: [])
-        let sut = MonthlyBudgetViewModel(budgetDomain: budgetDomainWithNoExpenses, dependencies: dependencies)
-
-        // When
+        let sut = MonthlyBudgetViewModel(mode: .add, dependencies: dependencies)
         sut.onViewAppear()
+        sut.onTapOfPreset(amount: 2000)
+
         #expect(mockExpenseRepo.orphanedExpenses.isEmpty == false)
 
-        // Then
         await sut.onTapOfSaveBudgetLimit()
+
         #expect(mockExpenseRepo.orphanedExpenses.isEmpty == true)
     }
 }

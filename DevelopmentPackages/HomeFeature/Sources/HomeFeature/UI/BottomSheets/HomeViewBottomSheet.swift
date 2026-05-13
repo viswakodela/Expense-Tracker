@@ -18,7 +18,7 @@ struct HomeViewBottomSheet: View {
         case .addExpense:
             AddExpenseBottomSheetView()
         case .monthlyBudget:
-            MonthlyBudgetView(budgetDomain: viewModel.budgetMonthDomain)
+            MonthlyBudgetView(mode: viewModel.monthlyBudgetMode)
         }
     }
 }

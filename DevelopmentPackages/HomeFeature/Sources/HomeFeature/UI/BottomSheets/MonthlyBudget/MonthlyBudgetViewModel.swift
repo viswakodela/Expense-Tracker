@@ -7,107 +7,165 @@
 
 import SwiftUI
 import ExpenseTrackerCore
+import MobileDesignSystem
 
 @MainActor
 @Observable
 final class MonthlyBudgetViewModel {
 
-    private(set) var savedMonthlyBudget: BudgetMonthDomain?
+    // MARK: - Mode
+
+    enum Mode {
+        case add
+        case edit(limit: Double, rolloverEnabled: Bool, month: Int, year: Int)
+    }
+
+    // MARK: - State
+
     var amount: Double?
     var selectedPresetBudgetAmount: Double?
     var isRollOverToggleOn: Bool = false
+    var showUnsavedWarning: Bool = false
     let presetBudgetAmounts: [Double] = [1_500, 2_000, 3_000, 5_000]
-    private var isUserUpdatingBudget: Bool = false
 
+    var hasUnsavedChanges: Bool {
+        switch mode {
+        case .add:
+            return (amount ?? 0) > 0 || isRollOverToggleOn
+        case .edit(let originalLimit, let originalRollover, _, _):
+            return amount != originalLimit || isRollOverToggleOn != originalRollover
+        }
+    }
+
+    var canSave: Bool {
+        switch mode {
+        case .add:
+            return (amount ?? 0) > 0
+        case .edit(limit: let originalLimit, rolloverEnabled: let originalRollover, month: _, year: _):
+            return amount != originalLimit || isRollOverToggleOn != originalRollover
+        }
+    }
+
+    var unsavedPills: [UnsavedPill] {
+        var pills: [UnsavedPill] = []
+        guard let amount, amount > 0 else {
+            return pills
+        }
+        if case .edit(let limit, let originalRollover, let month, let year) = mode {
+            if self.amount != limit {
+                pills.append(
+                    .init(
+                        label: currencyConverter.string(from: amount, maxFractionDigits: 0),
+                        color: ThemeProvider(.defaultTheme).colors.semanticColors.purple.color
+                    )
+                )
+            }
+            if isRollOverToggleOn != originalRollover {
+                pills.append(
+                    .init(
+                        label: "Rollover changed",
+                        color: ThemeProvider(.defaultTheme).colors.brandColors.active.color
+                    )
+                )
+            }
+        }
+        return pills
+    }
+
+    // MARK: - Injected
+
+    private let mode: Mode
+    private let currencyConverter: CurrencyConverter
     private let expensesRepository: any ExpenseRepositoryType
     private let budgetMonthRepository: any BudgetMonthRepositoryType
     private let calendar: Calendar
 
     init(
+        mode: Mode,
         calendar: Calendar = .current,
-        budgetDomain: BudgetMonthDomain?,
+        currencyConverter: CurrencyConverter = .shared,
         dependencies: AppDependencies = .shared
     ) {
+        self.mode = mode
         self.calendar = calendar
-        self.savedMonthlyBudget = budgetDomain
+        self.currencyConverter = currencyConverter
         self.expensesRepository = dependencies.expensesRepository
         self.budgetMonthRepository = dependencies.budgetMonthRepository
     }
 
     func onViewAppear() {
-        updateMonthlyBudgetIfNeeded()
-    }
-
-    private func updateMonthlyBudgetIfNeeded() {
-        if let savedMonthlyBudget {
-            isUserUpdatingBudget = true
-            amount = savedMonthlyBudget.limit
-            isRollOverToggleOn = savedMonthlyBudget.rolloverEnabled
+        if case .edit(let limit, let rolloverEnabled, _, _) = mode {
+            amount = limit
+            isRollOverToggleOn = rolloverEnabled
+            selectedPresetBudgetAmount = presetBudgetAmounts.contains(limit) ? limit : nil
         }
     }
 
-    // This will be triggered when a preset is selected
+    // MARK: - Actions
+
+    /// Returns `true` when the sheet can be dismissed immediately (no unsaved changes).
+    /// Returns `false` and shows the unsaved-changes banner when there are pending edits.
+    @discardableResult
+    func handleDismissAttempt() -> Bool {
+        guard hasUnsavedChanges else { return true }
+        withAnimation(.easeInOut(duration: 0.18)) {
+            showUnsavedWarning = true
+        }
+        return false
+    }
+
     func onTapOfPreset(amount: Double) {
         self.selectedPresetBudgetAmount = amount
         self.amount = amount
     }
-    
-    // This is used to invalidated the preset selection as soon as user started updating the amount in the TextField
+
     func invalidatePresetSelectionIfNeeded(amount: Double) {
         if let selectedPresetBudgetAmount, amount != selectedPresetBudgetAmount {
             self.selectedPresetBudgetAmount = nil
             self.amount = amount
         }
     }
-    
-    func onTapOfSaveBudgetLimit() async {
-        guard let amount else {
-            return
+
+    @discardableResult
+    func onTapOfSaveBudgetLimit() async -> Bool {
+        guard canSave, let amount else {
+            return false
         }
 
         do {
-            let now: Date = .now
-            let month: Int = calendar.component(.month, from: now)
-            let year: Int = calendar.component(.year, from: now)
-            let existingExpenses: [ExpenseDomain] = self.savedMonthlyBudget?.expenses ?? []
-            let orphanedExpenses: [ExpenseDomain] = await checkAnyOrphanedExpensesAvailable()
+            let orphanedExpenses = await fetchOrphanedExpenses()
             if !orphanedExpenses.isEmpty {
-                await deleteOrphanedExpenses(expenses: orphanedExpenses)
+                await deleteOrphanedExpenses(orphanedExpenses)
             }
-            let budgetMonthDomain: BudgetMonthDomain = .init(
-                month: month,
-                year: year,
-                limit: amount,
-                rolloverEnabled: isRollOverToggleOn,
-                expenses: existingExpenses + orphanedExpenses
-            )
-            if isUserUpdatingBudget {
-                try await budgetMonthRepository.updateBudgetMonth(with: budgetMonthDomain)
-            } else {
-                self.savedMonthlyBudget = try await budgetMonthRepository.addBudgetMonth(budgetMonthDomain)
+
+            switch mode {
+            case .add:
+                let month = calendar.component(.month, from: .now)
+                let year = calendar.component(.year, from: .now)
+                let domain = BudgetMonthDomain(
+                    month: month,
+                    year: year,
+                    limit: amount,
+                    rolloverEnabled: isRollOverToggleOn,
+                    expenses: orphanedExpenses
+                )
+                try await budgetMonthRepository.addBudgetMonth(domain)
+                return true
+            case .edit(_, _, let month, let year):
+                let existingExpenses = (try? await budgetMonthRepository.fetchBudgetFor(month: month, year: year))?.expenses ?? []
+                let domain = BudgetMonthDomain(
+                    month: month,
+                    year: year,
+                    limit: amount,
+                    rolloverEnabled: isRollOverToggleOn,
+                    expenses: existingExpenses + orphanedExpenses
+                )
+                try await budgetMonthRepository.updateBudgetMonth(with: domain)
+                return true
             }
         } catch {
             print(error)
-        }
-    }
-
-    private func checkAnyOrphanedExpensesAvailable() async -> [ExpenseDomain] {
-        let date: Date = .now
-        let startDate = calendar.startOfMonth(for: date)
-        let endDate = calendar.endOfMonth(for: date)
-        do {
-            return try await expensesRepository.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: .max)
-        } catch {
-            print("Error fetching Orphaned expanses: \(error)")
-            return []
-        }
-    }
-
-    private func deleteOrphanedExpenses(expenses: [ExpenseDomain]) async {
-        do {
-            try await expensesRepository.deleteAllOrphanedExpenses(expenses)
-        } catch {
-            print("Failed deleting orphaned expenses: \(error)")
+            return false
         }
     }
 
@@ -116,7 +174,38 @@ final class MonthlyBudgetViewModel {
     }
 }
 
-// MARK: Localized String
+// MARK: - Private helpers
+
+private extension MonthlyBudgetViewModel {
+
+    func fetchOrphanedExpenses() async -> [ExpenseDomain] {
+        let date: Date = .now
+        let startDate = calendar.startOfMonth(for: date)
+        let endDate = calendar.endOfMonth(for: date)
+        do {
+            return try await expensesRepository.fetchOrphanedExpenses(
+                between: startDate,
+                and: endDate,
+                sortOption: .dateDescending,
+                fetchLimit: .max
+            )
+        } catch {
+            print("Error fetching orphaned expenses: \(error)")
+            return []
+        }
+    }
+
+    func deleteOrphanedExpenses(_ expenses: [ExpenseDomain]) async {
+        do {
+            try await expensesRepository.deleteAllOrphanedExpenses(expenses)
+        } catch {
+            print("Failed deleting orphaned expenses: \(error)")
+        }
+    }
+}
+
+// MARK: - Localized Strings
+
 extension MonthlyBudgetViewModel {
     enum LocalizedStrings {
         static let screenTitle: String = "Monthly Budget"
