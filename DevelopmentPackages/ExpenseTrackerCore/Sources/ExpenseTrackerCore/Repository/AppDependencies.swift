@@ -8,7 +8,7 @@
 import SwiftData
 import SwiftUI
 
-public struct AppDataDependencies: Sendable {
+public struct AppDependencies: Sendable {
     public let expensesRepository: any ExpenseRepositoryType
     public let budgetMonthRepository: any BudgetMonthRepositoryType
 
@@ -21,10 +21,10 @@ public struct AppDataDependencies: Sendable {
     }
 
     // MARK: - Shared instance
-    nonisolated(unsafe) private static var _shared: AppDataDependencies?
+    nonisolated(unsafe) private static var _shared: AppDependencies?
 
     /// The single app-wide instance. Crashes with a clear message if accessed before `configure(with:)` is called.
-    public static var shared: AppDataDependencies {
+    public static var shared: AppDependencies {
         guard let instance = _shared else {
             fatalError("AppDataDependencies.shared accessed before configure(with:) was called. Call AppDataDependencies.configure(with:) in App.init().")
         }
@@ -32,7 +32,7 @@ public struct AppDataDependencies: Sendable {
     }
 
     /// Call once from `App.init()` before any view is rendered.
-    public static func configure(with instance: AppDataDependencies) {
+    public static func configure(with instance: AppDependencies) {
         _shared = instance
     }
 }

@@ -33,7 +33,7 @@ final class HomeViewModel {
 
     init(
         navigationHandler: any NavigationRouter,
-        dependencies: AppDataDependencies = .shared,
+        dependencies: AppDependencies = .shared,
         currencyConverter: CurrencyConverter = .shared,
         dateConverter: DateConverter = .shared,
         numericConverter: NumericConverter = .default,

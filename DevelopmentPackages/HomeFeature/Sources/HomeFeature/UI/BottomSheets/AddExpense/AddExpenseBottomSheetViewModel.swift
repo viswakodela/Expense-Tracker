@@ -128,7 +128,7 @@ final class AddExpenseBottomSheetViewModel {
         currencyConverter: CurrencyConverter = .shared,
         dateConverter: DateConverter = .shared,
         calendar: Calendar = .current,
-        dependencies: AppDataDependencies = .shared
+        dependencies: AppDependencies = .shared
     ) {
         self.currencyConverter = currencyConverter
         self.dateConverter = dateConverter

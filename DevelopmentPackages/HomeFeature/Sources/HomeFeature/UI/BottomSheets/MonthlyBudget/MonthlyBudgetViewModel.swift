@@ -26,7 +26,7 @@ final class MonthlyBudgetViewModel {
     init(
         calendar: Calendar = .current,
         budgetDomain: BudgetMonthDomain?,
-        dependencies: AppDataDependencies = .shared
+        dependencies: AppDependencies = .shared
     ) {
         self.calendar = calendar
         self.savedMonthlyBudget = budgetDomain

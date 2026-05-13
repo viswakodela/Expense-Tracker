@@ -9,9 +9,9 @@ import ExpenseTrackerCore
 import SwiftData
 import SwiftUI
 
-public extension AppDataDependencies {
+public extension AppDependencies {
 
-    static func live(container: ModelContainer) -> AppDataDependencies {
+    static func live(container: ModelContainer) -> AppDependencies {
         .init(
             expensesRepository: ExpenseRepository(modelContainer: container),
             budgetMonthRepository: BudgetMonthRepository(modelContainer: container)
@@ -19,7 +19,7 @@ public extension AppDataDependencies {
     }
 
     #if DEBUG
-    static func preview(container: ModelContainer) -> AppDataDependencies {
+    static func preview(container: ModelContainer) -> AppDependencies {
         .init(
             expensesRepository: PreviewMockExpenseRepository(hasExpenses: true),
             budgetMonthRepository: PreviewMockBudgetMonthRepository(hasBudgetMonth: true)
