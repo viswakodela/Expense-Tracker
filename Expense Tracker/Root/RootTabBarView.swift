@@ -17,11 +17,11 @@ import ExpenseTrackerCore
 struct RootTabBarView: View {
 
     @Environment(\.preferredTheme) var theme: Theme
-    @Environment(\.appCoordinator) var appCoordinator: AppCoordinator
+    @Environment(\.appCoordinator) var navigationCoordinator: AppNavigationCoordinator
 
     var body: some View {
-        @Bindable var appCoordinator = appCoordinator
-        TabView(selection: $appCoordinator.selectedTab) {
+        @Bindable var navigationCoordinator = navigationCoordinator
+        TabView(selection: $navigationCoordinator.selectedTab) {
             homeTab
             analyticsTab
             searchTab
@@ -31,36 +31,36 @@ struct RootTabBarView: View {
     }
 
     private var homeTab: some View {
-        @Bindable var appCoordinator = appCoordinator
-        return NavigationStack(path: $appCoordinator.homePath) {
-            HomeView(activeSheet: $appCoordinator.sheet, navigationHandler: appCoordinator)
+        @Bindable var navigationCoordinator = navigationCoordinator
+        return NavigationStack(path: $navigationCoordinator.homePath) {
+            HomeView(activeSheet: $navigationCoordinator.sheet, navigationHandler: navigationCoordinator)
         }
         .tabItem {
-            Image(systemName: AppTab.home.icon(isSelected: appCoordinator.selectedTab == .home))
+            Image(systemName: AppTab.home.icon(isSelected: navigationCoordinator.selectedTab == .home))
             Text(AppTab.home.tabName)
         }
         .tag(AppTab.home)
     }
 
     private var analyticsTab: some View {
-        @Bindable var appCoordinator = appCoordinator
-        return NavigationStack(path: $appCoordinator.analyticsPath) {
+        @Bindable var navigationCoordinator = navigationCoordinator
+        return NavigationStack(path: $navigationCoordinator.analyticsPath) {
             AnalyticsView()
         }
         .tabItem {
-            Image(systemName: AppTab.analytics.icon(isSelected: appCoordinator.selectedTab == .analytics))
+            Image(systemName: AppTab.analytics.icon(isSelected: navigationCoordinator.selectedTab == .analytics))
             Text(AppTab.analytics.tabName)
         }
         .tag(AppTab.analytics)
     }
 
     private var searchTab: some View {
-        @Bindable var appCoordinator = appCoordinator
-        return NavigationStack(path: $appCoordinator.searchPath) {
+        @Bindable var navigationCoordinator = navigationCoordinator
+        return NavigationStack(path: $navigationCoordinator.searchPath) {
             SearchView()
         }
         .tabItem {
-            Image(systemName: AppTab.search.icon(isSelected: appCoordinator.selectedTab == .search))
+            Image(systemName: AppTab.search.icon(isSelected: navigationCoordinator.selectedTab == .search))
             Text(AppTab.search.tabName)
         }
         .tag(AppTab.search)
