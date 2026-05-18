@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Utilities
 
 public struct ExpenseDomain: Identifiable, Sendable, Hashable {
     public let id: UUID
@@ -48,16 +49,16 @@ public extension [ExpenseDomain] {
         self.reduce(0) { $0 + $1.amount}
     }
 
-    var averagePerDay: Double? {
+    func averagePerDay(_ dateConverter: DateConverter) -> Double? {
         let calendar  = Calendar.current
         let date: Date = .now
-        let year: Int  = calendar.year(from: date)
-        let month: Int = calendar.month(from: date)
+        let year: Int = dateConverter.year(from: date)
+        let month: Int = dateConverter.month(from: date)
 
         guard let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else {
             return nil
         }
-        let daysPassed = calendar.daysPassed(in: .now)
+        let daysPassed = dateConverter.daysPassed(in: .now)
         guard daysPassed > 0 else {
             return 0
         }

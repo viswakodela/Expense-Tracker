@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Utilities
 
 public enum RecurringFrequency: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case daily = "Daily"

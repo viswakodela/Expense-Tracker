@@ -18,7 +18,8 @@ final class MockMonthlyBudgetRepository: BudgetMonthRepositoryType {
     }
 
     func addBudgetMonth(_ budgetMonthDomain: ExpenseTrackerCore.BudgetMonthDomain) async throws -> BudgetMonthDomain {
-        variation.budgetMonth!
+        // Return the domain that was passed in so callers get back what they saved.
+        budgetMonthDomain
     }
 
     func fetchBudgetFor(month: Int, year: Int) async throws -> BudgetMonthDomain? {

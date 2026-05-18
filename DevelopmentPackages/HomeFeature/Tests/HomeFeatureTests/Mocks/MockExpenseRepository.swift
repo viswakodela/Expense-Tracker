@@ -11,7 +11,7 @@ import ExpenseTrackerCore
 final class MockExpenseRepository: ExpenseRepositoryType, @unchecked Sendable {
 
     private let variation: ExpenseRepositoryStubVariation
-    private(set) var orphanedExpenses: [ExpenseDomain] = .orphanedExpensesMockDate
+    private(set) var orphanedExpenses: [ExpenseDomain] = .orphanedMockExpenses
 
     init(variation: ExpenseRepositoryStubVariation) {
         self.variation = variation
@@ -23,7 +23,7 @@ final class MockExpenseRepository: ExpenseRepositoryType, @unchecked Sendable {
 
     func fetchOrphanedExpenses(between startDate: Date, and endDate: Date, sortOption: ExpenseTrackerCore.ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
         if variation == .onlyOrphanedExpenses {
-            return .orphanedExpensesMockDate
+            return .orphanedMockExpenses
         }
         return []
     }
@@ -73,7 +73,7 @@ extension MockExpenseRepository {
             case .availableExpenses:
                 return .mockExpenses()
             case .onlyOrphanedExpenses:
-                return .orphanedExpensesMockDate
+                return .orphanedMockExpenses
             case .onTrackExpenses:
                 return .onTrackMockExpenses
             case .nearLimitExpenses:

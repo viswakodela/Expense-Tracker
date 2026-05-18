@@ -8,6 +8,7 @@
 import SwiftUI
 import ExpenseTrackerCore
 import MobileDesignSystem
+import Utilities
 
 @MainActor
 @Observable
@@ -78,16 +79,16 @@ final class MonthlyBudgetViewModel {
     private let currencyConverter: CurrencyConverter
     private let expensesRepository: any ExpenseRepositoryType
     private let budgetMonthRepository: any BudgetMonthRepositoryType
-    private let calendar: Calendar
+    private let dateConverter: DateConverter
 
     init(
         mode: Mode,
-        calendar: Calendar = .current,
+        dateConverter: DateConverter = .shared,
         currencyConverter: CurrencyConverter = .shared,
         dependencies: AppDependencies = .shared
     ) {
         self.mode = mode
-        self.calendar = calendar
+        self.dateConverter = dateConverter
         self.currencyConverter = currencyConverter
         self.expensesRepository = dependencies.expensesRepository
         self.budgetMonthRepository = dependencies.budgetMonthRepository
@@ -140,8 +141,8 @@ final class MonthlyBudgetViewModel {
 
             switch mode {
             case .add:
-                let month = calendar.component(.month, from: .now)
-                let year = calendar.component(.year, from: .now)
+                let month = dateConverter.month(from: .now)
+                let year = dateConverter.year(from: .now)
                 let domain = BudgetMonthDomain(
                     month: month,
                     year: year,
@@ -180,8 +181,8 @@ private extension MonthlyBudgetViewModel {
 
     func fetchOrphanedExpenses() async -> [ExpenseDomain] {
         let date: Date = .now
-        let startDate = calendar.startOfMonth(for: date)
-        let endDate = calendar.endOfMonth(for: date)
+        let startDate = dateConverter.startOfMonth(for: date)
+        let endDate = dateConverter.endOfMonth(for: date)
         do {
             return try await expensesRepository.fetchOrphanedExpenses(
                 between: startDate,

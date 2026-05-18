@@ -52,22 +52,22 @@ final class RecentTransactionsViewModel {
     }
 
     private func fetchLatestTransactions(upTo count: Int, dateConverter: DateConverter = .shared) async -> [TransactionRowItem] {
-        let month: Int = calendar.month(from: .now)
-        let year: Int = calendar.year(from: .now)
+        let month: Int = dateConverter.month(from: .now)
+        let year: Int = dateConverter.year(from: .now)
         do {
             // Fetch expenses if they fetched expenses are empty then check Orphaned expenses to display.
             // If there no expenses at all the show No expenses card.
             var sortedExpenses: [ExpenseDomain] = try await expenseMonthRepo?.fetchExpenses(month: month, year: year, sortOption: .dateDescending, fetchLimit: count) ?? []
             if sortedExpenses.isEmpty {
                 let date: Date = .now
-                let startDate = calendar.startOfMonth(for: date)
-                let endDate = calendar.endOfMonth(for: date)
+                let startDate = dateConverter.startOfMonth(for: date)
+                let endDate = dateConverter.endOfMonth(for: date)
                 sortedExpenses = try await expenseMonthRepo?.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: 5) ?? []
             }
             return sortedExpenses.map {
                 let amount: String = currencyConverter.string(from: $0.amount)
-                let dateString: String = dateConverter.shortMonthAndDate(from: $0.date)
-                let description: String = $0.category.rawValue + " - " + dateString
+                let dateString: String = createDescription(from: $0.date)
+                let description: String = $0.category.rawValue + " • " + dateString
                 return TransactionRowItem(
                     title: $0.merchantName,
                     description: description,
@@ -80,5 +80,32 @@ final class RecentTransactionsViewModel {
             print("Error fetching expenses: \(error)")
             return []
         }
+    }
+
+    private func createDescription(from date: Date) -> String {
+
+        if calendar.isDateInToday(date) {
+            return "Today"
+        }
+
+        if calendar.isDateInYesterday(date) {
+            return "Yesterday"
+        }
+
+        let daysDifference: Int = calendar.dateComponents(
+            [.day],
+            from: calendar.startOfDay(for: date),
+            to: calendar.startOfDay(for: Date())
+        ).day ?? 0
+
+        if daysDifference > 7 {
+            return dateConverter.shortMonthAndDate(from: date)
+        }
+
+        if !dateConverter.isInCurrentYear(date) {
+            return dateConverter.shortMonthShortDateFullYear(from: date)
+        }
+
+        return dateConverter.day(from: date)
     }
 }
