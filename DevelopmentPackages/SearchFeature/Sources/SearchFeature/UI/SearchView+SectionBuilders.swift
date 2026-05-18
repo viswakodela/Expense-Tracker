@@ -9,6 +9,73 @@ import SwiftUI
 import MobileDesignSystem
 import ExpenseTrackerCore
 
+// MARK: - State sections
+extension SearchView {
+
+    var defaultEmptyContent: some View {
+        VStack(spacing: 28) {
+            heroPrompt
+            quickFiltersGrid
+            categoryBrowseSection(compact: false)
+        }
+        .padding(.top, 24)
+        .padding(.bottom, 32)
+    }
+
+    var defaultWithHistoryContent: some View {
+        VStack(spacing: 28) {
+            recentSearchesSection
+            quickFiltersGrid
+            categoryBrowseSection(compact: true)
+        }
+        .padding(.top, 16)
+        .padding(.bottom, 32)
+    }
+
+    var resultsContent: some View {
+        VStack(spacing: 0) {
+            if viewModelHandler().activeFilter != nil {
+                filterChipRow
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+            }
+
+            contextBanners
+
+            resultsMetaBar
+
+            if viewModelHandler().visibleExpenses.isEmpty && viewModelHandler().isFetching {
+                ProgressView().padding(.top, 40)
+            } else {
+                expenseList
+            }
+
+            Spacer(minLength: 32)
+        }
+        .padding(.top, 8)
+    }
+
+    var noResultsView: some View {
+        VStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(ThemeProvider(theme).colors.backgroundColors.secondary.color)
+                .frame(width: 56, height: 56)
+                .overlay(
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(ThemeProvider(theme).colors.textColors.secondary.color)
+                )
+            Text("No results found")
+                .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+            Text("Try a different search term or remove filters")
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 32)
+        .padding(.top, 80)
+    }
+}
+
 // MARK: - Section builders
 extension SearchView {
     var heroPrompt: some View {
@@ -327,73 +394,6 @@ extension SearchView {
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         //        .onTapGesture { viewModel.onTapExpense(expense) }
-    }
-}
-
-// MARK: - State sections
-extension SearchView {
-
-    var defaultEmptyContent: some View {
-        VStack(spacing: 28) {
-            heroPrompt
-            quickFiltersGrid
-            categoryBrowseSection(compact: false)
-        }
-        .padding(.top, 24)
-        .padding(.bottom, 32)
-    }
-
-    var defaultWithHistoryContent: some View {
-        VStack(spacing: 28) {
-            recentSearchesSection
-            quickFiltersGrid
-            categoryBrowseSection(compact: true)
-        }
-        .padding(.top, 16)
-        .padding(.bottom, 32)
-    }
-
-    var resultsContent: some View {
-        VStack(spacing: 0) {
-            if viewModelHandler().activeFilter != nil {
-                filterChipRow
-                    .padding(.top, 12)
-                    .padding(.bottom, 8)
-            }
-
-            contextBanners
-
-            resultsMetaBar
-
-            if viewModelHandler().visibleExpenses.isEmpty && viewModelHandler().isFetching {
-                ProgressView().padding(.top, 40)
-            } else {
-                expenseList
-            }
-
-            Spacer(minLength: 32)
-        }
-        .padding(.top, 8)
-    }
-
-    var noResultsView: some View {
-        VStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(ThemeProvider(theme).colors.backgroundColors.secondary.color)
-                .frame(width: 56, height: 56)
-                .overlay(
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(ThemeProvider(theme).colors.textColors.secondary.color)
-                )
-            Text("No results found")
-                .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
-            Text("Try a different search term or remove filters")
-                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, 32)
-        .padding(.top, 80)
     }
 }
 
