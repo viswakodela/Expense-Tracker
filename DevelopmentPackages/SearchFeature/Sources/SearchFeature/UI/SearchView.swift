@@ -17,6 +17,8 @@ public struct SearchView: View {
             backgroundColor
             mainContent
         }
+        .navigationTitle("Search")
+        .searchable(text: $viewModel.searchText)
     }
 
     private var backgroundColor: some View {
@@ -38,11 +40,23 @@ public struct SearchView: View {
 
     @ViewBuilder
     private var contentUnavailableView: some View {
-        ContentUnavailableView(
-            LocalizedStrings.emptySearchTitle,
-            systemImage: SFSymbols.search,
-            description: Text(LocalizedStrings.emptySearchDescription)
-        )
+        ContentUnavailableView {
+            Image(systemName: SFSymbols.search)
+                .resizable()
+                .frame(width: 32, height: 32)
+                .padding(20)
+                .background {
+                    ThemeProvider(theme).colors.categoryColors.entertainmentBackground.color
+                }
+                .foregroundStyle(ThemeProvider(theme).colors.categoryColors.entertainmentIcon.color)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .padding(.bottom, 16)
+            Text(LocalizedStrings.emptySearchTitle)
+                .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+            Text(LocalizedStrings.emptySearchDescription)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+        }
+        .padding(.top, 32)
     }
 }
 
