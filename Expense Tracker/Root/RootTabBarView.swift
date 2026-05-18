@@ -57,7 +57,7 @@ struct RootTabBarView: View {
     private var searchTab: some View {
         @Bindable var navigationCoordinator = navigationCoordinator
         return NavigationStack(path: $navigationCoordinator.searchPath) {
-            SearchView()
+            SearchView(navigationRouter: navigationCoordinator)
         }
         .tabItem {
             Image(systemName: AppTab.search.icon(isSelected: navigationCoordinator.selectedTab == .search))
