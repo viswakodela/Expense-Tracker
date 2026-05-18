@@ -59,7 +59,7 @@ final class AddExpenseBottomSheetViewModel {
 
     var hasUnsavedChanges: Bool {
         (expenseAmount.map { $0 > 0 } ?? false)
-        || !merchantName.isEmpty
+        || !merchantName.trimmingCharacters(in: .whitespaces).isEmpty
         || !notes.isEmpty
         || selectedCategory != nil
         || isRecurring
