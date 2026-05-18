@@ -62,6 +62,11 @@ actor PreviewMockExpenseRepository: ExpenseRepositoryType {
     func updateNextOccurrence(id: UUID, to nextDate: Date) async throws {}
 
     func deactivateRecurring(id: UUID) async throws {}
+
+    func searchExpenses(filter: ExpenseTrackerCore.SearchFilter?, sortOrder: ExpenseTrackerCore.SearchSortOrder, fetchLimit: Int, fetchOffset: Int) async throws -> [ExpenseTrackerCore.ExpenseDomain] {
+        []
+    }
+
 }
 
 actor PreviewMockBudgetMonthRepository: BudgetMonthRepositoryType {

@@ -19,7 +19,26 @@ public protocol RecurringExpenseRepository: Sendable {
     func deactivateRecurring(id: UUID) async throws
 }
 
-public protocol ExpenseRepositoryType: Sendable, RecurringExpenseRepository {
+public protocol SearchExpenseRepository: Sendable {
+    /// Fetch a paginated slice of expenses matching an optional filter and sort order.
+    ///
+    /// Text matching is intentionally excluded — SwiftData predicates do not support
+    /// `localizedCaseInsensitiveContains`. Callers apply text filtering on the returned page.
+    ///
+    /// - Parameters:
+    ///   - filter: DB-level predicate to apply, or `nil` to fetch all expenses.
+    ///   - sortOrder: Determines the `SortDescriptor` applied before slicing.
+    ///   - fetchLimit: Maximum number of records to return (page size).
+    ///   - fetchOffset: Number of records to skip before returning results (page pointer).
+    func searchExpenses(
+        filter: SearchFilter?,
+        sortOrder: SearchSortOrder,
+        fetchLimit: Int,
+        fetchOffset: Int
+    ) async throws -> [ExpenseDomain]
+}
+
+public protocol ExpenseRepositoryType: Sendable, RecurringExpenseRepository, SearchExpenseRepository {
     
     /// Fetch all expenses for a given month/year, sorted by the given option.
     func fetchExpenses(month: Int, year: Int, sortOption: ExpenseSortOption, fetchLimit: Int?) async throws -> [ExpenseDomain]
