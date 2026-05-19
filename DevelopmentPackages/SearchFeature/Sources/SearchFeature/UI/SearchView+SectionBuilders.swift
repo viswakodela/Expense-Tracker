@@ -14,7 +14,7 @@ extension SearchView {
 
     var defaultEmptyContent: some View {
         VStack(spacing: 28) {
-            heroPrompt
+            defaultEmptySateView
             quickFiltersGrid
             categoryBrowseSection(compact: false)
         }
@@ -56,29 +56,6 @@ extension SearchView {
     }
 
     var noResultsView: some View {
-        VStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(ThemeProvider(theme).colors.backgroundColors.secondary.color)
-                .frame(width: 56, height: 56)
-                .overlay(
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(ThemeProvider(theme).colors.textColors.secondary.color)
-                )
-            Text("No results found")
-                .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
-            Text("Try a different search term or remove filters")
-                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                .multilineTextAlignment(.center)
-        }
-        .padding(.horizontal, 32)
-        .padding(.top, 80)
-    }
-}
-
-// MARK: - Section builders
-extension SearchView {
-    var heroPrompt: some View {
         ContentUnavailableView {
             Image(systemName: SFSymbols.search)
                 .resizable()
@@ -89,46 +66,34 @@ extension SearchView {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .padding(10)
+            Text(LocalizedStrings.noResultsFoundTitle)
+                .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
+            Text(LocalizedStrings.noResultsFoundDescription)
+                .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
+        }
+    }
+}
+
+// MARK: - Section builders
+extension SearchView {
+    var defaultEmptySateView: some View {
+        ContentUnavailableView {
+            Image(systemName: SFSymbols.search)
+                .resizable()
+                .frame(width: 32, height: 32)
+                .padding(20)
+                .background {
+                    ThemeProvider(theme).colors.categoryColors.entertainmentBackground.color
+                }
+                .foregroundStyle(
+                    ThemeProvider(theme).colors.categoryColors.entertainmentIcon.color
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .padding(10)
             Text(LocalizedStrings.emptyContentTitle)
                 .textStyle(.sectionTitle(color: ThemeProvider(theme).colors.textColors.primary.color))
             Text(LocalizedStrings.emptyContentDescription)
                 .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.secondary.color))
-        }
-    }
-
-    var quickFiltersGrid: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Quick Filters")
-                .textStyle(.overline(color: ThemeProvider(theme).colors.textColors.secondary.color))
-                .padding(.horizontal, 16)
-
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                QuickFilterCard(
-                    icon: "calendar",
-                    title: "This month",
-                    color: ThemeProvider(theme).colors.brandColors.primary.color,
-                    action: { viewModelHandler().applyFilter(.thisMonth) }
-                )
-                QuickFilterCard(
-                    icon: "dollarsign.circle",
-                    title: "Over $100",
-                    color: ThemeProvider(theme).colors.semanticColors.warning.color,
-                    action: { viewModelHandler().applyFilter(.overAmount(100)) }
-                )
-                QuickFilterCard(
-                    icon: "clock.arrow.circlepath",
-                    title: "Last 7 days",
-                    color: ThemeProvider(theme).colors.semanticColors.success.color,
-                    action: { viewModelHandler().applyFilter(.lastDays(7)) }
-                )
-                QuickFilterCard(
-                    icon: "chart.bar.fill",
-                    title: "Largest spend",
-                    color: ThemeProvider(theme).colors.textColors.primary.color,
-                    action: { viewModelHandler().applyFilter(.largestSpend) }
-                )
-            }
-            .padding(.horizontal, 16)
         }
     }
 
@@ -144,21 +109,19 @@ extension SearchView {
                     HStack(spacing: 16) {
                         ForEach(ExpenseCategory.allCases) { category in
                             CompactCategoryTile(category: category) {
-                                viewModelHandler().applyFilter(.category(category))
+                                viewModelHandler().onQuickFilter(.category(category))
                             }
                         }
                     }
-                    .padding(.horizontal, 16)
                 }
             } else {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                     ForEach(ExpenseCategory.allCases) { category in
                         FullCategoryTile(category: category) {
-                            viewModelHandler().applyFilter(.category(category))
+                            viewModelHandler().onQuickFilter(.category(category))
                         }
                     }
                 }
-                .padding(.horizontal, 16)
             }
         }
     }
@@ -172,12 +135,13 @@ extension SearchView {
                 Button("Clear") { viewModelHandler().clearRecentSearches() }
                     .textStyle(.caption(color: ThemeProvider(theme).colors.textColors.link.color, bold: true))
             }
-            .padding(.horizontal, 16)
 
             CardBase(elevation: .low, style: .surface, padding: .zero) {
-                VStack(spacing: 0) {
+                VStack(spacing: .zero) {
                     ForEach(Array(viewModelHandler().recentSearches.enumerated()), id: \.offset) { index, query in
-                        Button { viewModelHandler().applyRecentSearch(query) } label: {
+                        Button {
+                            viewModelHandler().applyRecentSearch(query)
+                        } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "clock")
                                     .font(.system(size: 14, weight: .medium))
@@ -200,7 +164,6 @@ extension SearchView {
                     }
                 }
             }
-            .padding(.horizontal, 16)
         }
     }
 
@@ -219,7 +182,6 @@ extension SearchView {
                         )
                 }
             }
-            .padding(.horizontal, 16)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: viewModelHandler().activeFilter)
     }
@@ -266,7 +228,6 @@ extension SearchView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ThemeProvider(theme).colors.semanticColors.success.color.opacity(0.10))
             .clipShape(RoundedRectangle(cornerRadius: 10))
-            .padding(.horizontal, 16)
             .padding(.bottom, 8)
         }
 
@@ -283,7 +244,6 @@ extension SearchView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ThemeProvider(theme).colors.semanticColors.warning.color.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 10))
-            .padding(.horizontal, 16)
             .padding(.bottom, 8)
         }
     }
@@ -351,7 +311,6 @@ extension SearchView {
                     }
                 }
             }
-            .padding(.horizontal, 16)
 
             if viewModelHandler().isFetching {
                 ProgressView().padding(.vertical, 16)
@@ -389,7 +348,6 @@ extension SearchView {
             Text(formattedAmount(expense.amount))
                 .textStyle(.rowLabel(color: ThemeProvider(theme).colors.textColors.primary.color))
         }
-        .padding(.horizontal, 16)
         .padding(.vertical, 13)
         .frame(minHeight: 44)
         .contentShape(Rectangle())

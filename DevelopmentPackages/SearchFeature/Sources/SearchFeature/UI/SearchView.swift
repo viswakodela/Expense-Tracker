@@ -34,6 +34,7 @@ public struct SearchView: View {
                         noResultsView
                     }
                 }
+                .padding(.horizontal, 16)
                 .animation(.easeInOut(duration: 0.2), value: viewModel.viewState)
             }
         }
@@ -105,7 +106,6 @@ extension SearchView {
     func formattedAmount(_ amount: Double) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
         formatter.maximumFractionDigits = 2
         return formatter.string(from: NSNumber(value: amount)) ?? "$\(amount)"
     }
@@ -273,6 +273,9 @@ extension SearchView {
         static let navigationTitle: String = "Search"
         static let emptyContentTitle: String = "Search your expenses"
         static let emptyContentDescription: String = "Find any transaction by merchant, category, or note"
+        static let quickFiltersLabel: String = "Quick Filters"
+        static let noResultsFoundTitle: String = "No results found"
+        static let noResultsFoundDescription: String = "Try a different search term or remove filters"
     }
 
     struct SFSymbols {

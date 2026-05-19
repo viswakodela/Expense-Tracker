@@ -36,6 +36,9 @@ final class SearchViewModel {
     private(set) var viewState: SearchViewState = .defaultEmpty
     private var isViewAppeared = false
 
+    // Quick Filters
+    private(set) var quickFilters: [SearchFilter] = .quickFilter
+
     // Pagination
     private(set) var loadedExpenses: [ExpenseDomain] = []
     private(set) var hasMore: Bool = false
@@ -115,7 +118,7 @@ final class SearchViewModel {
 
     // MARK: - Filters
 
-    func applyFilter(_ filter: SearchFilter) {
+    func onQuickFilter(_ filter: SearchFilter) {
         activeFilter = filter
         sortOrder = defaultSortOrder(for: filter)
         resetAndFetch()
