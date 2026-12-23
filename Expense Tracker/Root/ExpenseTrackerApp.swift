@@ -16,13 +16,13 @@ import ExpenseTrackerData
 struct Expense_TrackerApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var appCoordinator: AppCoordinator = .init()
+    @State private var appCoordinator: AppNavigationCoordinator = .init()
     private let appDataDependencies: AppDependencies
     private let modelContainer: ModelContainer
 
     init() {
         modelContainer = ModelContainerFactory.live
-        let dependencies = AppDependencies.live(container: modelContainer)
+        let dependencies: AppDependencies = .live(container: modelContainer)
         appDataDependencies = dependencies
         AppDependencies.configure(with: dependencies)
     }

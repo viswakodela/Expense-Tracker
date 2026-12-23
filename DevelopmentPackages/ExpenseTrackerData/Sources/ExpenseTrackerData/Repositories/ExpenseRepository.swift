@@ -138,6 +138,59 @@ public actor ExpenseRepository: ExpenseRepositoryType {
         try modelContext.save()
     }
 
+    public func searchExpenses(
+        filter: SearchFilter?,
+        sortOrder: SearchSortOrder,
+        fetchLimit: Int,
+        fetchOffset: Int
+    ) async throws -> [ExpenseDomain] {
+        var descriptor = FetchDescriptor<ExpenseRecord>(
+            predicate: makePredicate(for: filter),
+            sortBy: [makeSortDescriptor(for: sortOrder)]
+        )
+        descriptor.fetchLimit = fetchLimit
+        descriptor.fetchOffset = fetchOffset
+        return try modelContext.fetch(descriptor).map { $0.toDomain() }
+    }
+
+    // MARK: - Search helpers
+
+    /// Builds a SwiftData predicate from a `SearchFilter`.
+    /// Returns `nil` for cases that carry no predicate (`.largestSpend`, `nil`).
+    private func makePredicate(for filter: SearchFilter?) -> Predicate<ExpenseRecord>? {
+        let now: Date = .now
+        switch filter {
+        case .thisMonth:
+            let components = Calendar.current.dateComponents([.year, .month], from: now)
+            if let start: Date = Calendar.current.date(from: components),
+               let end: Date = Calendar.current.date(byAdding: DateComponents(month: 1), to: start) {
+                return #Predicate<ExpenseRecord> { $0.date >= start && $0.date < end }
+            }
+            return nil
+        case .overAmount(let threshold):
+            return #Predicate<ExpenseRecord> { $0.amount >= threshold }
+
+        case .lastDays(let days):
+            if let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: now) {
+                return #Predicate<ExpenseRecord> { $0.date >= cutoff }
+            }
+            return nil
+        case .category(let cat):
+            let rawValue = cat.rawValue
+            return #Predicate<ExpenseRecord> { $0.category == rawValue }
+        case .largestSpend, nil:
+            return nil
+        }
+    }
+
+    private func makeSortDescriptor(for sortOrder: SearchSortOrder) -> SortDescriptor<ExpenseRecord> {
+        switch sortOrder {
+        case .date: SortDescriptor(\ExpenseRecord.date, order: .reverse)
+        case .amount: SortDescriptor(\ExpenseRecord.amount, order: .reverse)
+        case .category: SortDescriptor(\ExpenseRecord.category, order: .forward)
+        }
+    }
+
     /// Returns the `BudgetMonthRecord` for the given month and year, only if it has a spending limit set.
     /// - Parameters:
     ///   - month: The calendar month (1–12) to look up.

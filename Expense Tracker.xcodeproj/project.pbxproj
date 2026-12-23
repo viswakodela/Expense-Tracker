@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BD732A2F30B3C33A00C9B2F0 /* TwoColumnGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD732A2E30B3C33A00C9B2F0 /* TwoColumnGrid.swift */; };
 		BD9E18C92FB4070100DE9F8E /* SearchFeature in Frameworks */ = {isa = PBXBuildFile; productRef = BD9E18C82FB4070100DE9F8E /* SearchFeature */; };
 		BDBC8A342FB121EA0049FE82 /* Utilities in Frameworks */ = {isa = PBXBuildFile; productRef = BD64D0A42FACEC1100EB3B0F /* Utilities */; };
 		BDDC6A2F2FB1225600F69F0F /* MobileDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BDE9D5A52F9D60DB00A9CE64 /* MobileDesignSystem */; };
@@ -18,6 +19,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		BD732A2E30B3C33A00C9B2F0 /* TwoColumnGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoColumnGrid.swift; sourceTree = "<group>"; };
 		BDD0B5D52F956D6B007602B5 /* Expense Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Expense Tracker.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -73,6 +75,7 @@
 			children = (
 				BDD0B5D72F956D6B007602B5 /* Expense Tracker */,
 				BD7342532F9ACE8B0049A766 /* Frameworks */,
+				BD732A2E30B3C33A00C9B2F0 /* TwoColumnGrid.swift */,
 				BDD0B5D62F956D6B007602B5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -177,6 +180,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD732A2F30B3C33A00C9B2F0 /* TwoColumnGrid.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

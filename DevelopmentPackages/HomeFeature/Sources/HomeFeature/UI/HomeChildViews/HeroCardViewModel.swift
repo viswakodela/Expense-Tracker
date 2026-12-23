@@ -10,6 +10,7 @@ final class HeroCardViewModel {
     private var budget: BudgetMonthDomain?
     private let currencyConverter: CurrencyConverter
     private let numericConverter: NumericConverter
+    private let dateConverter: DateConverter
 
     // Explicit stored state for animated fields
     private(set) var totalSpent: String = ""
@@ -35,7 +36,7 @@ final class HeroCardViewModel {
     }
 
     var rollOverText: String? {
-        let previousMonth: String = Calendar.current.getPreviousMonthString(of: .now)
+        let previousMonth: String = dateConverter.getPreviousMonthString(of: .now)
         switch rollOverStatus {
         case .negative(let value):
             return "\(currencyConverter.string(from: value)) from \(previousMonth)"
@@ -48,8 +49,9 @@ final class HeroCardViewModel {
         }
     }
 
-    init(currencyConverter: CurrencyConverter = .shared, numericConverter: NumericConverter = .default) {
+    init(currencyConverter: CurrencyConverter = .shared, dateConverter: DateConverter = .shared, numericConverter: NumericConverter = .default) {
         self.currencyConverter = currencyConverter
+        self.dateConverter = dateConverter
         self.numericConverter = numericConverter
     }
 

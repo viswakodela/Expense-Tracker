@@ -15,14 +15,18 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../../MobileDesignSystem"),
+        .package(path: "../ExpenseTrackerCore"),
+        .package(path: "../CoreNavigation"),
+        .package(path: "../Utilities"),
     ],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "SearchFeature",
             dependencies: [
-                .product(name: "MobileDesignSystem", package: "MobileDesignSystem")
+                .product(name: "MobileDesignSystem", package: "MobileDesignSystem"),
+                "ExpenseTrackerCore",
+                "CoreNavigation",
+                "Utilities",
             ]
         ),
         .testTarget(

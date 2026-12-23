@@ -10,7 +10,7 @@ import CoreNavigation
 
 @MainActor
 @Observable
-final class AppCoordinator: NavigationRouter {
+final class AppNavigationCoordinator: NavigationRouter {
     var selectedTab: AppTab = .home
     var homePath: [HomeRoutes] = []
     var analyticsPath: [AnalyticsRoutes] = []
@@ -83,11 +83,11 @@ final class AppCoordinator: NavigationRouter {
 }
 
 extension EnvironmentValues {
-    @Entry var appCoordinator: AppCoordinator = .init()
+    @Entry var appCoordinator: AppNavigationCoordinator = .init()
 }
 
 extension View {
-    func appCoordinator(_ coordinator: AppCoordinator) -> some View {
+    func appCoordinator(_ coordinator: AppNavigationCoordinator) -> some View {
         environment(\.appCoordinator, coordinator)
     }
 }

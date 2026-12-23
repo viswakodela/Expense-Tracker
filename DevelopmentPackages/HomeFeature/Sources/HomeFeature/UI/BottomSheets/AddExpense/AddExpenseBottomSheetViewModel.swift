@@ -31,16 +31,16 @@ final class AddExpenseBottomSheetViewModel {
 
     // MARK: Date
     var selectedDate: Date = .now
-    var dayIntigerForIcon: Int { calendar.day(from: .now) }
+    var dayIntigerForIcon: Int { dateConverter.integerDay(from: .now) }
     var isDatePickerPresented: Bool = false
     var dateRange: ClosedRange<Date> {
         if isRecurring {
             let today: Date = .now
             /// Latest date that the recurring expense will end is 5 years from today
-            let nextFiveYearsRange: Date = calendar.date(byAdding: .year, value: 1, to: .now) ?? .now
+            let nextFiveYearsRange: Date = dateConverter.createDate(byAdding: .year, value: 5, to: Date())
             return today...nextFiveYearsRange
         } else {
-            let startOfTheMonth: Date = calendar.startOfMonth(for: .now)
+            let startOfTheMonth: Date = dateConverter.starOfYear(of: .now)
             return startOfTheMonth...Date()
         }
     }
@@ -59,7 +59,7 @@ final class AddExpenseBottomSheetViewModel {
 
     var hasUnsavedChanges: Bool {
         (expenseAmount.map { $0 > 0 } ?? false)
-        || !merchantName.isEmpty
+        || !merchantName.trimmingCharacters(in: .whitespaces).isEmpty
         || !notes.isEmpty
         || selectedCategory != nil
         || isRecurring
@@ -119,7 +119,6 @@ final class AddExpenseBottomSheetViewModel {
     }
 
     // MARK: Injected
-    private let calendar: Calendar
     private let currencyConverter: CurrencyConverter
     private let dateConverter: DateConverter
     private let expensesRepository: any ExpenseRepositoryType
@@ -127,12 +126,10 @@ final class AddExpenseBottomSheetViewModel {
     init(
         currencyConverter: CurrencyConverter = .shared,
         dateConverter: DateConverter = .shared,
-        calendar: Calendar = .current,
         dependencies: AppDependencies = .shared
     ) {
         self.currencyConverter = currencyConverter
         self.dateConverter = dateConverter
-        self.calendar = calendar
         self.expensesRepository = dependencies.expensesRepository
     }
 
@@ -176,8 +173,8 @@ final class AddExpenseBottomSheetViewModel {
                 nextOccurrenceDate: frequency.nextDate(after: selectedDate),
                 recurringIsActive: true
             )
-            let month = calendar.month(from: selectedDate)
-            let year = calendar.year(from: selectedDate)
+            let month = dateConverter.month(from: selectedDate)
+            let year = dateConverter.year(from: selectedDate)
             try await expensesRepository.addExpense(expense, month: month, year: year)
             return true
         } catch {
@@ -195,8 +192,8 @@ final class AddExpenseBottomSheetViewModel {
                 merchantName: merchantName,
                 notes: notes.isEmpty ? nil : notes
             )
-            let month = calendar.month(from: selectedDate)
-            let year = calendar.year(from: selectedDate)
+            let month = dateConverter.month(from: selectedDate)
+            let year = dateConverter.year(from: selectedDate)
             try await expensesRepository.addExpense(expense, month: month, year: year)
             return true
         } catch {

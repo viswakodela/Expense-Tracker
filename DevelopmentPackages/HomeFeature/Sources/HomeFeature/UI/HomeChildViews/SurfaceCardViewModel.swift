@@ -14,6 +14,7 @@ final class SurfaceCardViewModel: Identifiable {
 
     private let role: Role
     private let currencyConverter: CurrencyConverter
+    private let dateConverter: DateConverter
     private let calendar: Calendar
 
     private(set) var title: String = ""
@@ -24,9 +25,10 @@ final class SurfaceCardViewModel: Identifiable {
     private(set) var needsColorForAmountField: Bool = false
     private(set) var needsColorForSubtitleField: Bool = false
 
-    init(role: Role, currencyConverter: CurrencyConverter = .shared, calendar: Calendar = .current) {
+    init(role: Role, currencyConverter: CurrencyConverter = .shared, dateConverter: DateConverter, calendar: Calendar = .current) {
         self.role = role
         self.currencyConverter = currencyConverter
+        self.dateConverter = dateConverter
         self.calendar = calendar
     }
 
@@ -63,10 +65,10 @@ final class SurfaceCardViewModel: Identifiable {
 
     private func updateAvgPerDay(from budgetMonth: BudgetMonthDomain?, orphanedExpenses: [ExpenseDomain]) {
         title = LocalizedStrings.avgPerDayText
-        subtitle = "\(calendar.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
+        subtitle = "\(dateConverter.daysRemaining(in: .now)) \(LocalizedStrings.daysLeftText)"
         content = budgetMonth != nil
-            ? currencyConverter.string(from: budgetMonth?.averagePerDay, maxFractionDigits: 0)
-            : currencyConverter.string(from: orphanedExpenses.averagePerDay, maxFractionDigits: 0)
+            ? currencyConverter.string(from: budgetMonth?.averagePerDay(dateConverter), maxFractionDigits: 0)
+            : currencyConverter.string(from: orphanedExpenses.averagePerDay(dateConverter), maxFractionDigits: 0)
         needsColorForAmountField = false
         needsColorForSubtitleField = false
     }

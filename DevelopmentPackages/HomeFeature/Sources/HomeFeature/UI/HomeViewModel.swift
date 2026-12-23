@@ -63,8 +63,8 @@ final class HomeViewModel {
         self.heroCardViewModel = HeroCardViewModel(currencyConverter: currencyConverter, numericConverter: numericConverter)
         self.recentExpensesViewModel = RecentTransactionsViewModel(dateConverter: dateConverter, currencyConverter: currencyConverter, calendar: calendar)
         self.surfaceCardViewModels = [
-            SurfaceCardViewModel(role: .budgetStatus, currencyConverter: currencyConverter, calendar: calendar),
-            SurfaceCardViewModel(role: .avgPerDay, currencyConverter: currencyConverter, calendar: calendar)
+            SurfaceCardViewModel(role: .budgetStatus, currencyConverter: currencyConverter, dateConverter: dateConverter, calendar: calendar),
+            SurfaceCardViewModel(role: .avgPerDay, currencyConverter: currencyConverter, dateConverter: dateConverter, calendar: calendar)
         ]
     }
 
@@ -95,8 +95,8 @@ private extension HomeViewModel {
     }
     func fetchBudgetMonth() async {
         do {
-            let month: Int = calendar.month(from: .now)
-            let year: Int = calendar.year(from: .now)
+            let month: Int = dateConverter.month(from: .now)
+            let year: Int = dateConverter.year(from: .now)
             self.budgetMonthDomain = try await budgetMonthRepository.fetchBudgetFor(month: month, year: year)
 //            #if DEBUG
 //            self.budgetMonthDomain = .createMockBudgetMonth(month: 4, year: 2026, limit: 2000, rolloverEnabled: true, rolloverAmount: 0, expenses: .onTrackMockExpenses)
@@ -110,8 +110,8 @@ private extension HomeViewModel {
 
     func fetchOrphanedExpenses() async -> [ExpenseDomain] {
         let date: Date = .now
-        let startDate = calendar.startOfMonth(for: date)
-        let endDate = calendar.endOfMonth(for: date)
+        let startDate = dateConverter.startOfMonth(for: date)
+        let endDate = dateConverter.endOfMonth(for: date)
         do {
             return try await expensesRepository.fetchOrphanedExpenses(between: startDate, and: endDate, sortOption: .dateDescending, fetchLimit: .max)
         } catch {
